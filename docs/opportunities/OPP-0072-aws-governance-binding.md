@@ -6,10 +6,10 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # OPP-0072 — Govern agent access to AWS through the AWS MCP Server: an IAM-anchored `agents/aws-mcp` binding
 
-**Status:** proposed
+**Status:** accepted
 **Owner:** @unclenate
 **Created:** 2026-11-17
-**Last Updated:** 2026-11-19
+**Last Updated:** 2026-12-03
 **Confidence:** low (the design is in its third revision. Its agent-role policy was exercised by hand in a sandbox account on 2026-11-19 and the explicit denies held; the generator, the validator, credential isolation, and the write path are untested, and there is no AWS consumer to try the contract against. The factual base is firmer than the design: the tool surface, IAM context keys, and audit events were re-read from AWS's current documentation and a live tool listing on 2026-11-17, and a first account test that day recorded what CloudTrail captures for `aws___run_script` calls, in one region and on the proxy path only)
 
 ---
@@ -219,7 +219,7 @@ Four reviewers checked the second revision against the test evidence, this repo,
 - **Side effects of the environment denies.** A deny on resources outside the role's own account is expected to block reads of AWS-owned and shared resources, such as public machine images and AWS-managed policies. The seven reads in the second account test were unaffected, but none touched such a resource. The PRD must find the exceptions by test.
 - **The script text has no AWS-side record.** The reference host binding records it before the call is sent. On a host with no binding nothing does, and the tool stays at Tier 5.
 - **Limits of the account test.** One account, one region, one day, and the proxy path only; neither OAuth path was exercised, and six of the eight tools were not called. Whether read-only tools are unrecorded or are logged somewhere the test trail did not capture was not followed up. The event shape is undocumented in any API reference and can change server-side.
-- **No AWS consumer exists yet.** Operating-principles § 9 says to ship a contract and validate it against real adoption before building enforcement on it. The PRD should stage the posture contract and reference policies first, and the validator second.
+- **A first AWS consumer now exists (2026-12-03), and nothing has been validated against it yet.** Operating-principles § 9 says to ship a contract and validate it against real adoption before building enforcement on it. The PRD should stage the posture contract and reference policies first, and the validator second.
 - **The managed server cannot be pinned.** A proxy version can be pinned; the server changes underneath every client, as the `call_aws` removal showed, and the OAuth direct path, which this revision does not support, has no proxy and no `--read-only` flag. The binding does not depend on any one tool's shape, and the posture records the tool listing it was last verified against.
 - **What the script tool can reach.** The tool's description says the sandbox has no network access except through its AWS call helper. AWS documents no restriction on which services a script may call (a toolkit issue reports an undocumented per-script service cap) and no completeness guarantee for the `api_calls` list in its response. The design assumes a script can call anything the role allows and treats `api_calls` as informational.
 - **Hosts without a permission hook.** A headless agent has no prompt to answer and may have no binding. On such hosts the agent role is the only control, which is the reason it is the anchor.
@@ -245,15 +245,27 @@ Corrections made during verification: `sso-admin:CreateAccountAssignment` is `ss
 
 ## Disposition
 
-<!--
-Empty while Status: proposed. Populated when status flips to exploring,
-accepted, declined, or superseded — on acceptance, a pointer to the spawned PRD.
--->
+**Accepted 2026-12-03** by the maintainer, on the condition this record set for itself: an AWS project is now
+under way, so the binding has a first consumer to be validated against.
+
+What acceptance covers: the direction (anchor the control in a dedicated agent role with explicit denies, keep
+writes off the agent's path, flat host tiering, a validator that generates and compares and never interprets
+IAM) and promotion to a PRD. What it does not cover: any claim that the untested parts work. Everything under
+"Still open" carries into the PRD unchanged, and the PRD stages the posture contract and reference policies
+before the validator, per operating-principles § 9.
+
+Checked on the day of the decision (2026-12-03), against AWS's user guide and the toolkit README:
+
+- The managed server's tool listing is unchanged from the table above: the same eight tools,
+  `aws___run_script` still the only one that runs AWS API calls, and no `call_aws`.
+- New since this record was last verified: the proxy documents multi-profile use (version 1.6.0 or later;
+  1.6.3 is current), adding an optional `aws_profile` parameter to the three API tools. The design's rule that
+  the agent environment resolves only the agent role must hold with that parameter present; the PRD must test
+  it.
+- Not re-read on the day: the two condition keys and their sources, the CloudTrail event shape, and the
+  action snapshot counts. They stand as of 2026-11-17 to 2026-11-19 and must be re-read before the PRD cites
+  them.
 
 ## Promotion
 
-<!--
-Empty until accepted. Then a link to PRD-NNNN. The breadth is well over a
-half-day, so acceptance promotes to a PRD with staged implementation PRs,
-each held at the merge gate.
--->
+A PRD follows; its number is assigned when it is filed. No PRD exists yet.

@@ -21,6 +21,16 @@ something the PRD must test against the credential-isolation rule; the condition
 and the action snapshot were not re-read. The PRD is not yet filed. Generalized in
 `docs/knowledge/shared-observations.md`.
 
+## 2026-12-03 — OPP-0073 filed: post-quantum cryptography as a governed migration
+
+The maintainer asked for post-quantum cryptography to be added as a technology to assess, with an AWS project
+under way. **OPP-0073** (proposed) answers with a design-only record: an opt-in cross-cutting overlay,
+`management/crypto-agility`, whose required artifacts are a cryptographic inventory and a consumer-declared
+migration posture, checked for shape by a validator and kept current by companion rules on cryptographic
+surfaces. The harness would not implement, select, or evaluate cryptography. The record marks each external
+fact by how it was read; most are below primary level and must be re-read before a PRD cites them. Nothing is
+built. Generalized in `docs/knowledge/shared-observations.md`.
+
 ## 2026-11-19 — OPP-0072: second account test; the ceiling becomes action-level
 
 A second test in the sandbox account, authorized by the maintainer, exercised the third revision's agent-role

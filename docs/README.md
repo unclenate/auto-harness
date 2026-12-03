@@ -114,6 +114,7 @@ originating opportunity records.
 | [0039](requirements/PRD-0039-agent-coordination-control-loop.md) | Inter-Agent Control-Loop & Cross-Vendor Bus (`management/agent-coordination`) | Accepted | [OPP-0059](opportunities/OPP-0059-inter-agent-control-loop-cross-vendor-bus.md) |
 | [0040](requirements/PRD-0040-acp-audit-bridge.md) | ACP Audit → Knowledge-Capture Bridge, with a Tamper-Evident Audit Record (`agents/acp` follow-on) | Accepted | [OPP-0057](opportunities/OPP-0057-acp-audit-knowledge-capture-bridge.md) |
 | [0041](requirements/PRD-0041-out-of-band-memory-consolidation-dreaming.md) | Out-of-Band Memory Consolidation ("Dreaming") (`management/memory-consolidation`) | Accepted | [OPP-0058](opportunities/OPP-0058-out-of-band-memory-consolidation-dreaming.md) |
+| [0042](requirements/PRD-0042-aws-mcp-governance-binding.md) | AWS MCP Server Governance Binding (`agents/aws-mcp`) | Proposed | [OPP-0072](opportunities/OPP-0072-aws-governance-binding.md) |
 
 ---
 

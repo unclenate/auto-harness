@@ -268,4 +268,4 @@ Checked on the day of the decision (2026-12-03), against AWS's user guide and th
 
 ## Promotion
 
-A PRD follows; its number is assigned when it is filed. No PRD exists yet.
+- See [PRD-0042](../requirements/PRD-0042-aws-mcp-governance-binding.md) (proposed 2026-12-03): four stages, each gated on use by the first consumer.

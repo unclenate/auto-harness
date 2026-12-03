@@ -622,6 +622,7 @@ Specifications for substantive new capabilities, paired with their originating o
 * [PRD-0039: Inter-Agent Control-Loop & Cross-Vendor Bus (`management/agent-coordination`)](docs/requirements/PRD-0039-agent-coordination-control-loop.md)
 * [PRD-0040: ACP Audit → Knowledge-Capture Bridge, with a Tamper-Evident Audit Record](docs/requirements/PRD-0040-acp-audit-bridge.md)
 * [PRD-0041: Out-of-Band Memory Consolidation ("Dreaming")](docs/requirements/PRD-0041-out-of-band-memory-consolidation-dreaming.md)
+* [PRD-0042: AWS MCP Server Governance Binding](docs/requirements/PRD-0042-aws-mcp-governance-binding.md)
 
 ### Opportunity Records (this project)
 

@@ -11,6 +11,15 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-03 — PRD-0042 filed: the AWS binding, built in four stages
+
+**PRD-0042** (proposed) promotes the accepted OPP-0072. It does not restate the design; it stages the build:
+the posture contract and reference policies first with no validator, then the policy generator and repo-mode
+validator, then the Claude Code host binding, then live mode and its attestation. Each stage must be used by
+the first consumer before the next starts, and each states which claims are checked and which are only
+asserted. Account tests need the maintainer's go-ahead each time. The proxy's new multi-profile parameter is
+refused by the binding. Nothing is built. Generalized in `docs/knowledge/shared-observations.md`.
+
 ## 2026-12-03 — OPP-0072 accepted: the AWS binding has a first consumer
 
 The maintainer accepted **OPP-0072**. The record had been parked on its own condition, that no AWS consumer

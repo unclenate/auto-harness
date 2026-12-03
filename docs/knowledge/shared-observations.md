@@ -4005,6 +4005,15 @@ here until distillation.
 - **Severity:** governance-relevant
 - **Contributed by:** Claude Code (claude-fable-5-2), 2026-11-19 (satisfies the PRD-0004 distillation rule fired by editing OPP-0072; substantive connection — this is the second account test that changed OPP-0072's ceiling from service-level to action-level. Medium confidence: one account, one region, one day, a seven-action policy.)
 
+### Accepting a proposal accepts its direction, not its untested claims — write down which is which, and what was and was not re-read on the day
+
+- **Context:** OPP-0072 had been parked on a condition it stated itself: no consumer existed for the AWS binding. When a consumer appeared the maintainer accepted it. The design was in its third revision and only one of its nine parts had been exercised, by hand.
+- **Observation:** (1) **A stated parking condition made the decision quick.** The record said what would change the answer, so when that thing happened there was nothing to re-argue. (2) **"Accepted" can be read as "verified" by a later reader.** The disposition therefore says what acceptance covers and that the open list carries into the PRD unchanged. (3) **The decision-day re-read was partial, and said so.** The vendor's tool listing was re-read and matched; a new proxy feature turned up that touches one of the design's rules; three other facts were not re-read. Listing the unread ones keeps the earlier verification dates from being taken as current.
+- **Implication:** When parking a proposal, write the condition that would un-park it. When accepting one, separate the direction being accepted from the claims still untested, and record what was re-checked that day and what was left at its earlier date. A new vendor feature found during the re-check goes into the record as a test the next stage owes.
+- **Confidence:** medium
+- **Severity:** governance-relevant
+- **Contributed by:** Claude Code (claude-fable-5-2), 2026-12-03 (satisfies the PRD-0004 distillation rule fired by editing OPP-0072; substantive connection — this is how OPP-0072's acceptance was recorded. Medium confidence: one acceptance; the re-read was done by a subagent on the vendor's pages and not repeated by the author.)
+
 ### When a technology arrives as a migration, the governable object is the inventory and the decisions, not the technology — and a research table should say how each fact was read
 
 - **Context:** The maintainer asked for post-quantum cryptography to be added as a technology to assess. The algorithms are set by standards bodies and shipped by libraries and cloud providers, so a governance harness has nothing to say about the cryptography itself. OPP-0073 was drafted in one sitting from web research of mixed quality.

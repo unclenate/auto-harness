@@ -11,6 +11,16 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-03 — OPP-0072 accepted: the AWS binding has a first consumer
+
+The maintainer accepted **OPP-0072**. The record had been parked on its own condition, that no AWS consumer
+existed; an AWS project is now under way. Acceptance covers the direction and promotion to a PRD, and not the
+untested parts: only the agent-role policy has been exercised, by hand. On the day of the decision the managed
+server's tool listing was re-read and is unchanged; the proxy's new multi-profile parameter is recorded as
+something the PRD must test against the credential-isolation rule; the condition keys, the audit event shape,
+and the action snapshot were not re-read. The PRD is not yet filed. Generalized in
+`docs/knowledge/shared-observations.md`.
+
 ## 2026-12-03 — OPP-0073 filed: post-quantum cryptography as a governed migration
 
 The maintainer asked for post-quantum cryptography to be added as a technology to assess, with an AWS project

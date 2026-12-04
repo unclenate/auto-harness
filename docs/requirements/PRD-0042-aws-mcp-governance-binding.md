@@ -6,7 +6,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # PRD-0042: AWS MCP Server Governance Binding — `agents/aws-mcp`
 
-**Version:** 1.0 | **Owner:** @unclenate | **Last Updated:** 2026-12-03 | **Review Cycle:** On-change
+**Version:** 1.0 | **Owner:** @unclenate | **Last Updated:** 2026-12-04 | **Review Cycle:** On-change
 
 **Status:** Proposed
 **Date:** 2026-12-03
@@ -193,8 +193,12 @@ Still open, carried from OPP-0072 and owed an answer by the stage named:
 - Whether a presigned URL obtained by the agent role fails when used through the tool itself (Stage 3).
 - Whether read-only tool calls are recorded anywhere in CloudTrail (Stage 4).
 - The exact tier values for the module's baseline and ceiling (Stage 1, against `validate-trust-tier.sh`).
-- Whether agents will run against the first consumer's account at all, or only people and pipelines. If only
-  the latter, Stage 1 and Stage 2 still apply to the pipeline's role model and Stages 3 and 4 wait.
+- Which AWS services the first consumer uses, which picks the starter read set (Stage 1).
+
+Answered 2026-12-04 by the maintainer: AI assistants will call AWS in the first consumer project, so all four
+stages apply. The account inventory proposed in
+[OPP-0074](../opportunities/OPP-0074-aws-project-awareness.md) is the intended source for the posture's
+accounts and regions.
 
 ## Technical Constraints
 

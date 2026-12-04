@@ -11,6 +11,16 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-04 — OPP-0074 filed: AWS project awareness; and the first consumer will run assistants against AWS
+
+The maintainer confirmed two things. AI assistants will call AWS in the first consumer project, which answers
+the question PRD-0042 left open, so all four of its stages apply. And the harness must be able to instantiate,
+assess, and onboard any AWS-based project, which nothing in the catalog does today. **OPP-0074** (proposed)
+covers the second: a `domains/aws` provider overlay with an account inventory as its required artifact, AWS
+signals and findings in the onboarding assessment, two starter compositions, and templates and a skill shared
+with PRD-0042. Assessment reads a repository and never an account. Nothing is built. Generalized in
+`docs/knowledge/shared-observations.md`.
+
 ## 2026-12-03 — PRD-0042 filed: the AWS binding, built in four stages
 
 **PRD-0042** (proposed) promotes the accepted OPP-0072. It does not restate the design; it stages the build:

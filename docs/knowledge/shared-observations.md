@@ -4031,3 +4031,12 @@ here until distillation.
 - **Confidence:** medium
 - **Severity:** governance-relevant
 - **Contributed by:** Claude Code (claude-fable-5-2), 2026-12-03 (satisfies the PRD-0004 distillation rule fired by editing OPP-0072 and filing PRD-0042; substantive connection — this is how PRD-0042 is structured. Medium confidence: the staging is a plan and no stage has been run.)
+
+### Governing a tool's access to a platform is not the same as recognizing a project on that platform — check which one was asked for before building the first
+
+- **Context:** A request to add AWS awareness to the harness had been taken as governing an AI assistant's access to AWS, and two design records and two account tests followed. When the first build stage was about to start, a question about its first user showed the maintainer also meant something broader: recognizing, starting, and onboarding any AWS-based project.
+- **Observation:** (1) **The narrow reading was the harder and more interesting problem, which is how it came to stand for the whole.** The broad reading is plain catalog work the repo already has a shape for, and nobody had checked that the onboarding assessment could even see an AWS project. It could not. (2) **A word used in the records meant something else to the reader.** The records said "agents"; the maintainer, correctly, saw no agents in the harness. The term had been carrying "AI assistants working in a governed project" without saying so. (3) **The two halves share one fact base.** The accounts and regions a project declares are the ones the assistant's role is scoped to, so finding the second half before building the first let both use one inventory.
+- **Implication:** When a request names a platform, ask early whether it means access to the platform, projects on the platform, or both, and check the plain half against the repo before designing the hard half. Before a build starts, ask who its first user is; the answer tests the scope. Define the working nouns in the first record that uses them.
+- **Confidence:** medium
+- **Severity:** governance-relevant
+- **Contributed by:** Claude Code (claude-fable-5-2), 2026-12-04 (satisfies the PRD-0004 distillation rule fired by filing OPP-0074; substantive connection — this is why OPP-0074 exists and why it shares an inventory with PRD-0042. Medium confidence: one request, one maintainer.)

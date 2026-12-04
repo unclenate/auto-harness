@@ -4022,3 +4022,12 @@ here until distillation.
 - **Confidence:** medium
 - **Severity:** governance-relevant
 - **Contributed by:** Claude Code (claude-fable-5-2), 2026-12-03 (satisfies the PRD-0004 distillation rule fired by filing OPP-0073; substantive connection — these are the framing choice and the evidence-marking practice used in OPP-0073. Medium confidence: one proposal, untested, no consumer.)
+
+### Stage an untested design by exit conditions that a real user must meet, and give the enforcement table one column per stage
+
+- **Context:** OPP-0072 was accepted with one of its nine parts tested. Its requirements document, PRD-0042, had to turn a large untested design into buildable work without implying more was known than was.
+- **Observation:** (1) **A stage defined by what ships can be finished without anyone using it.** Each stage was instead given an exit condition that the first consumer must meet, such as a filled-in posture and a deployed role, so the next stage is built on something that was used. (2) **One enforcement table for the finished design hides the long middle.** Giving the table a column per stage showed that after the first stage almost everything is only asserted, and that some claims never rise above asserted at all. (3) **The requirements document did not copy the design.** It points at the proposal for the design and holds only the order, the proofs owed, and the questions each stage must answer.
+- **Implication:** For a design that is mostly untested, write each stage's exit as something a real adopter does, and show the enforcement level after each stage so no reader takes the end state for the current one. Let the proposal stay the single home of the design. If the first adopter's situation is not yet known, make sure the first stage is useful under each answer and say which later stages wait.
+- **Confidence:** medium
+- **Severity:** governance-relevant
+- **Contributed by:** Claude Code (claude-fable-5-2), 2026-12-03 (satisfies the PRD-0004 distillation rule fired by editing OPP-0072 and filing PRD-0042; substantive connection — this is how PRD-0042 is structured. Medium confidence: the staging is a plan and no stage has been run.)

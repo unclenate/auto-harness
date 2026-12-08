@@ -69,7 +69,7 @@ met, and the next does not start before that.
 
 - The module: `module.yaml` and `README.md`, with a low declared tier and an equal low ceiling, the
   sensitive paths and companion rule from OPP-0072 part 8, and review gates stating the role model.
-- Templates under `platform/templates/aws/`: the posture, the agent deny set, a starter reviewed read set, a
+- Templates under `platform/templates/aws/`: the posture, the agent deny set, wave 1 of the reviewed read set, a
   hand-written reference agent policy and trust policy, a risk register, and an AWS entry for the
   consumer-facing tools template.
 - A `harness-aws` skill carrying the tool tiers, the role model, the untrusted-input rules, and what the audit
@@ -90,7 +90,7 @@ is Asserted-only, and the module's README says so.
 - The tests OPP-0072 lists: the canary corpus, shape rejection, default deny with a failing snapshot bump, and
   failure on malformed or missing documents.
 - The generated policy must be shown to fit the measured limits (6,144 characters managed, 10,240 inline) for
-  the starter set, and the generator must fall back to the service ceiling, and say so, when it does not.
+  a project declaring a handful of wave 1 services, and the generator must fall back to the service ceiling, and say so, when it does not.
 
 **Exit condition:** the first consumer's committed policy is the generated one and passes repo mode in its own
 CI; and one account test, run with the maintainer's explicit go-ahead, confirms a generated policy behaves as

@@ -6,7 +6,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # PRD-0042: AWS MCP Server Governance Binding — `agents/aws-mcp`
 
-**Version:** 1.0 | **Owner:** @unclenate | **Last Updated:** 2026-12-04 | **Review Cycle:** On-change
+**Version:** 1.1 | **Owner:** @unclenate | **Last Updated:** 2026-12-07 | **Review Cycle:** On-change
 
 **Status:** Proposed
 **Date:** 2026-12-03
@@ -69,7 +69,7 @@ met, and the next does not start before that.
 
 - The module: `module.yaml` and `README.md`, with a low declared tier and an equal low ceiling, the
   sensitive paths and companion rule from OPP-0072 part 8, and review gates stating the role model.
-- Templates under `platform/templates/aws/`: the posture, the agent deny set, a starter reviewed read set, a
+- Templates under `platform/templates/aws/`: the posture, the agent deny set, wave 1 of the reviewed read set, a
   hand-written reference agent policy and trust policy, a risk register, and an AWS entry for the
   consumer-facing tools template.
 - A `harness-aws` skill carrying the tool tiers, the role model, the untrusted-input rules, and what the audit
@@ -90,7 +90,7 @@ is Asserted-only, and the module's README says so.
 - The tests OPP-0072 lists: the canary corpus, shape rejection, default deny with a failing snapshot bump, and
   failure on malformed or missing documents.
 - The generated policy must be shown to fit the measured limits (6,144 characters managed, 10,240 inline) for
-  the starter set, and the generator must fall back to the service ceiling, and say so, when it does not.
+  a project declaring a handful of wave 1 services, and the generator must fall back to the service ceiling, and say so, when it does not.
 
 **Exit condition:** the first consumer's committed policy is the generated one and passes repo mode in its own
 CI; and one account test, run with the maintainer's explicit go-ahead, confirms a generated policy behaves as
@@ -122,6 +122,59 @@ before it is sent and that a call carrying `aws_profile` is refused.
 account test with explicit go-ahead has shown it fails on an added attachment and on a second resolvable
 credential.
 
+## The reviewed read set
+
+The maintainer decided on 2026-12-07 that the read set targets the entire catalog of AWS services, ranked from
+most to least used, with the work prioritized in that order.
+
+**Library and policy are different things.** The library is the harness's reviewed list of read actions for
+every service it has reached. A project's agent policy is generated from the library for only the services
+that project's posture declares. The policy size limits (6,144 characters managed, 10,240 inline) bind the
+policy, not the library; a project that declares more services than the action ceiling can hold uses the
+service ceiling, as OPP-0072 describes.
+
+**The catalog.** AWS's Service Authorization Reference listed 473 services on 2026-12-07, up from 458 on
+2026-11-17. The catalog grows by several services a month, so "the entire catalog" is a standing queue and
+not a task that finishes.
+
+**The ranking.** AWS publishes no usage ranking. The proxy used here is public and reproducible: downloads of
+each service's JavaScript SDK client package (`@aws-sdk/client-*`) from the npm registry over 30 days
+(2026-11-07 to 2026-12-06), for the 457 client packages in the SDK's repository. Its known biases:
+
+- It measures one language's SDK. Services used mostly from the console, the CLI, or infrastructure code rank
+  lower than their real use.
+- Four packages (`sso`, `sts`, `sso-oidc`, `cognito-identity`) are installed with the SDK's credential
+  providers, so their counts are inflated.
+- A package is not always one IAM service. Mapping each client to its IAM service prefix is part of each
+  wave's work, and catalog services with no client package are placed in the last wave.
+
+A second, independent proxy would make the order more trustworthy and none has been taken. The ranking sets
+the order of review only; it admits nothing.
+
+**The waves.**
+
+| Wave | Ranks | Cumulative share of downloads | Ships with |
+|---|---|---|---|
+| 1 | 1–25 | 77.2% | Stage 1 |
+| 2 | 26–50 | 89.5% | after Stage 2, so the validator checks it |
+| 3 | 51–100 | 96.2% | as reviewed |
+| 4 | 101–200 | 98.9% | as reviewed |
+| 5 | 201–457, then catalog services with no client package | 100% | as reviewed |
+
+**What a wave is.** For each service: map it to its IAM prefix; take AWS's List-level and Read-level actions
+as candidates; remove anything in the deny set; have a person review what remains and admit or refuse each
+action; record the snapshot hash. An assistant may prepare the candidates and the mapping. It does not admit
+an action.
+
+**Expect high-ranked services to admit little.** Several of the top ten exist to hand out credentials,
+secrets, or model output (`sts`, `sso`, `secrets-manager`, `kms`, `bedrock-runtime`, `cognito-identity`), and
+most of their actions are in the deny set. Their rank puts them first in the queue because they are the ones
+an assistant is most likely to reach for and most needs a recorded answer on.
+
+**Cost, stated plainly.** The 2026-11-17 snapshot held 9,838 List and Read actions. Reviewing all of them is
+months of a person's attention at a few services a sitting, and the queue keeps growing. Wave 1 covers about
+three quarters of measured use; whether to continue past wave 3 is a decision to take when wave 3 is done.
+
 ## § 10 Claim Classification
 
 | Claim | After Stage 1 | After Stage 2 | After Stage 3 | After Stage 4 |
@@ -146,7 +199,7 @@ and the comparisons.
 |---|---|---|---|
 | FR-001 | 1 | Module ships | `platform/agents/aws-mcp/module.yaml` and `README.md` pass `validate-agent-pack`, `validate-module-graph`, `validate-manifest`, `validate-trust-tier`, and `validate-sensitive-paths` (the module's sensitive paths are covered by its own trigger paths). |
 | FR-002 | 1 | Posture template | Frontmatter carries every field OPP-0072 part 2 lists. Isolation accepts `none`, and the README states that `none` keeps `aws___run_script` at Tier 5. |
-| FR-003 | 1 | Deny set and starter read set | The deny set is seeded from OPP-0072's appendix. The starter read set covers at most five services, chosen from what the first consumer declares, each action reviewed by a person and recorded with the snapshot hash it was reviewed against. |
+| FR-003 | 1 | Deny set and reviewed read set | The deny set is seeded from OPP-0072's appendix. The reviewed read set is a library that targets the whole AWS catalog, reviewed in ranked waves (see "The reviewed read set"). Stage 1 ships the ranking, the wave plan, and wave 1. Each admitted action is reviewed by a person and recorded with the snapshot hash it was reviewed against. A service reviewed with nothing admitted is recorded as reviewed. |
 | FR-004 | 1 | Reference policies | A hand-written agent policy with the action ceiling, the deny set, the enumerated allow, and the region and account denies; a trust policy; and the human-assumed role's trust policy with its write-path exclusions. Each uses only documented condition forms. |
 | FR-005 | 1 | Skill | `harness-aws` passes `validate-skill-content` and states the § 10 level of each part as of the stage shipped. |
 | FR-006 | 1 | Registration | Every list and count surface is updated in the same PR and the full chain is green. |
@@ -182,8 +235,10 @@ Resolved here:
   first consumer.
 - **Generator language** → Python standard library, invoked by a shell validator, as the other reference
   tools are.
-- **Starter read set size** → at most five services, picked from the first consumer's posture. The harness
-  maintainer owns it; a snapshot bump that adds actions in those services fails CI until triaged.
+- **Reviewed read set scope** → the whole AWS catalog, ranked from most to least used and reviewed in that
+  order (maintainer decision, 2026-12-07; this replaces the earlier limit of five services). The harness
+  maintainer owns the library; a snapshot bump that adds actions in a reviewed service fails CI until
+  triaged.
 - **The proxy's multi-profile parameter** → refused by the binding and by repo mode (Stage 3).
 
 Still open, carried from OPP-0072 and owed an answer by the stage named:
@@ -193,7 +248,6 @@ Still open, carried from OPP-0072 and owed an answer by the stage named:
 - Whether a presigned URL obtained by the agent role fails when used through the tool itself (Stage 3).
 - Whether read-only tool calls are recorded anywhere in CloudTrail (Stage 4).
 - The exact tier values for the module's baseline and ceiling (Stage 1, against `validate-trust-tier.sh`).
-- Which AWS services the first consumer uses, which picks the starter read set (Stage 1).
 
 Answered 2026-12-04 by the maintainer: AI assistants will call AWS in the first consumer project, so all four
 stages apply. The account inventory proposed in
@@ -237,3 +291,61 @@ directories, across Stages 1 and 2.
 Each stage is accepted when its exit condition is met and recorded. The PRD is complete when Stage 4's exit
 condition is met, or when the maintainer closes it early with the remaining stages named as deferred and the
 § 10 table left at the level actually reached.
+
+## Appendix — service ranking, waves 1 and 2
+
+npm registry downloads of `@aws-sdk/client-*` packages, 2026-11-07 to 2026-12-06, read on 2026-12-07. Total
+across 457 packages: 2,059,273,693. The full ranked file and the script that regenerates it ship with Stage 1.
+
+| Rank | SDK client | Downloads, 30 days | Cumulative share | Note |
+|---|---|---|---|---|
+| 1 | `s3` | 319,027,482 | 15.5% |  |
+| 2 | `sso` | 122,057,314 | 21.4% | installed with the credential providers |
+| 3 | `sts` | 120,310,729 | 27.3% | installed with the credential providers |
+| 4 | `bedrock-runtime` | 101,675,078 | 32.2% |  |
+| 5 | `secrets-manager` | 91,262,508 | 36.6% |  |
+| 6 | `sqs` | 88,933,837 | 40.9% |  |
+| 7 | `lambda` | 78,984,631 | 44.8% |  |
+| 8 | `dynamodb` | 78,791,624 | 48.6% |  |
+| 9 | `cognito-identity` | 61,551,806 | 51.6% | installed with the credential providers |
+| 10 | `ssm` | 58,076,948 | 54.4% |  |
+| 11 | `kms` | 53,152,021 | 57.0% |  |
+| 12 | `sesv2` | 43,486,418 | 59.1% |  |
+| 13 | `cloudwatch-logs` | 39,681,856 | 61.0% |  |
+| 14 | `cloudwatch` | 34,709,005 | 62.7% |  |
+| 15 | `cloudfront` | 33,986,101 | 64.4% |  |
+| 16 | `sns` | 33,640,619 | 66.0% |  |
+| 17 | `ecs` | 32,505,195 | 67.6% |  |
+| 18 | `sso-oidc` | 28,524,053 | 69.0% | installed with the credential providers |
+| 19 | `cognito-identity-provider` | 26,539,932 | 70.3% |  |
+| 20 | `iam` | 26,393,627 | 71.5% |  |
+| 21 | `ec2` | 25,104,023 | 72.8% |  |
+| 22 | `ses` | 24,921,248 | 74.0% |  |
+| 23 | `firehose` | 22,834,865 | 75.1% |  |
+| 24 | `ecr` | 21,749,707 | 76.1% |  |
+| 25 | `eventbridge` | 21,663,008 | 77.2% |  |
+| 26 | `cloudformation` | 20,386,612 | 78.2% |  |
+| 27 | `sfn` | 19,406,019 | 79.1% |  |
+| 28 | `kinesis` | 17,583,692 | 80.0% |  |
+| 29 | `rds` | 16,068,817 | 80.8% |  |
+| 30 | `bedrock-agent-runtime` | 15,768,583 | 81.5% |  |
+| 31 | `route-53` | 13,900,029 | 82.2% |  |
+| 32 | `bedrock` | 11,499,041 | 82.8% |  |
+| 33 | `personalize-events` | 11,302,725 | 83.3% |  |
+| 34 | `scheduler` | 11,279,923 | 83.9% |  |
+| 35 | `athena` | 10,265,038 | 84.4% |  |
+| 36 | `elastic-load-balancing-v2` | 9,751,180 | 84.8% |  |
+| 37 | `api-gateway` | 9,231,575 | 85.3% |  |
+| 38 | `textract` | 9,226,230 | 85.7% |  |
+| 39 | `rds-data` | 7,667,944 | 86.1% |  |
+| 40 | `sagemaker-runtime` | 7,591,373 | 86.5% |  |
+| 41 | `cost-explorer` | 7,437,581 | 86.8% |  |
+| 42 | `acm` | 7,088,190 | 87.2% |  |
+| 43 | `bedrock-agentcore` | 6,828,684 | 87.5% |  |
+| 44 | `eks` | 6,797,021 | 87.8% |  |
+| 45 | `codebuild` | 6,340,371 | 88.1% |  |
+| 46 | `kendra` | 6,127,004 | 88.4% |  |
+| 47 | `cloudtrail` | 5,736,224 | 88.7% |  |
+| 48 | `rekognition` | 5,702,955 | 89.0% |  |
+| 49 | `service-quotas` | 5,045,145 | 89.2% |  |
+| 50 | `codecommit` | 4,861,241 | 89.5% |  |

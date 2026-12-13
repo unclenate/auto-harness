@@ -1,0 +1,94 @@
+# Copyright 2026 Nate DiNiro <UncleNate@gmail.com>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+id: aws
+type: domain
+version: 0.1.0
+stability: experimental
+summary: AWS provider overlay for projects that run on Amazon Web Services — an account inventory, sensitive paths on AWS infrastructure definitions (CDK, CloudFormation, SAM, Serverless, build and deploy specs, IAM and trust policy documents), and a companion rule requiring a decision or inventory record when they change. Governs what a project records and reviews; does not scan accounts, evaluate IAM policy, or provision anything. Per OPP-0074.
+tier:
+  declared: 4
+  rationale: >
+    The paths this overlay marks sensitive define cloud environments and the identities that can change
+    them, so editing them is environment construction (Tier 4). Applying them to an account is Tier 5 and
+    is not work this overlay authorizes for an agent: an agent proposes the change as code and the
+    project's reviewed pipeline applies it. The generic ^infra/, ^deploy/, and ^terraform/ paths, which
+    the trust-tier validator treats as production deployment, stay with delivery/production-saas, so a
+    low-criticality project can activate this overlay. (validate-trust-tier requires a rationale for
+    declared >= 3.)
+dependsOn:
+  - kernel/base
+conflictsWith: []
+requiredArtifacts:
+  - docs/aws/account-inventory.md
+optionalArtifacts:
+  - docs/aws/deploy-identity.md
+  - docs/security/risk-register.md
+  - docs/ops/environment-inventory.md
+sensitivePaths:
+  - description: AWS infrastructure definitions (CDK, CloudFormation, SAM, Serverless Framework)
+    patterns:
+      - (^|/)cdk\.json$
+      - (^|/)cdk\.context\.json$
+      - ^cdk/
+      - ^cloudformation/
+      - ^cfn/
+      - (^|/)template\.(ya?ml|json)$
+      - \.template\.(ya?ml|json)$
+      - (^|/)samconfig\.(toml|ya?ml)$
+      - (^|/)serverless\.(ya?ml|ts|js)$
+      - \.tfvars$
+  - description: AWS build and deploy specifications
+    patterns:
+      - (^|/)buildspec[^/]*\.ya?ml$
+      - (^|/)appspec\.ya?ml$
+      - ^amplify/
+      - ^copilot/
+  - description: IAM, trust, and service-control policy documents
+    patterns:
+      - ^iam/
+      - ^policies/
+      - (^|/)[^/]*(iam|trust|scp|boundary)[-_]polic[^/]*\.json$
+companionRules:
+  - description: AWS infrastructure, deploy, and policy changes require a risk, decision, or inventory record in the same change
+    triggerPaths:
+      - (^|/)cdk\.json$
+      - (^|/)cdk\.context\.json$
+      - ^cdk/
+      - ^cloudformation/
+      - ^cfn/
+      - (^|/)template\.(ya?ml|json)$
+      - \.template\.(ya?ml|json)$
+      - (^|/)samconfig\.(toml|ya?ml)$
+      - (^|/)serverless\.(ya?ml|ts|js)$
+      - \.tfvars$
+      - (^|/)buildspec[^/]*\.ya?ml$
+      - (^|/)appspec\.ya?ml$
+      - ^amplify/
+      - ^copilot/
+      - ^iam/
+      - ^policies/
+      - (^|/)[^/]*(iam|trust|scp|boundary)[-_]polic[^/]*\.json$
+    requiredAny:
+      - ^docs/security/risk-register\.md$
+      - ^docs/adr/ADR-
+      - ^docs/aws/account-inventory\.md$
+      - ^docs/aws/deploy-identity\.md$
+      - ^docs/ops/environment-inventory\.md$
+      - ^docs/ops/release-checklist\.md$
+      - ^docs/ops/rollback-checklist\.md$
+    humanReview: Reviewers verify which accounts and regions the change reaches, whether it widens any role's permissions or trust, and whether the account inventory still describes what is deployed.
+validators:
+  - validate-required-artifacts
+  - validate-companions
+reviewGates:
+  - IAM, trust-policy, and service-control-policy changes require human review; a widened permission or trust relationship is a security decision, not an implementation detail.
+  - Long-lived AWS access keys are not committed and not stored in CI configuration; pipelines obtain credentials by federation, and the deploy identity is recorded.
+  - An agent does not apply, deploy, or destroy AWS infrastructure. It proposes the change as code; the project's reviewed pipeline applies it. Applying to an account is a Tier 5 action.
+  - The account inventory names accounts by alias; a public repository does not carry AWS account identifiers.
+agentAdapters:
+  - platform/agents/base
+compiledFragments:
+  - platform/profiles/domains/aws/README.md
+recommendedSkills:
+  - harness-governance   # trust tiers and companion rules (source: platform/skills/)
+  - harness-onboarding   # AWS signals and findings in the repository assessment

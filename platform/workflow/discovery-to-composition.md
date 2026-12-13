@@ -244,6 +244,7 @@ modules. Use it to populate `harness.manifest.yaml`.
 | Server-side embedded key-value store (LevelDB / LMDB / RocksDB / SQLite-as-KV)? (§8.1) | `data/embedded-key-value` |
 | Blockchain / smart-contract integration? (§8.1) | `domains/web3` |
 | Cryptographic keys, HD wallets, or DID/SSI identity (non-Ethereum)? (§8.1) | `domains/cryptographic-identity` |
+| Runs on Amazon Web Services — AWS accounts, infrastructure definitions, or deploy roles? (§8.1) | `domains/aws` |
 | Publishing human-navigable docs via GitBook? (§8.3) | `domains/gitbook` |
 | Formal test strategy with enforced coverage thresholds? (§8.4) | `management/testing-standard` |
 | Small team / hackathon-tier with a single monolithic PRD + plan? (§7.1) | `management/interview-driven` |

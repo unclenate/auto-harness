@@ -11,6 +11,17 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-07 — OPP-0074 accepted; the reviewed read set now targets the whole AWS catalog, ranked
+
+Two maintainer decisions. **OPP-0074** (AWS project awareness) is accepted and is built directly from its
+record in two PRs, starting with the Tier 5 criticality question. And the assistant's reviewed read set in
+**PRD-0042** no longer stops at five services: it targets the entire AWS catalog (473 services on this date),
+ranked from most to least used and reviewed in that order. AWS publishes no usage ranking, so the order comes
+from a public proxy, 30 days of npm downloads for each service's SDK client package, with its biases stated.
+The work is split into five waves; wave 1 is the top 25 services and about 77% of measured use. The PRD
+states the cost: the full catalog is months of human review and a queue that keeps growing. Nothing is built.
+Generalized in `docs/knowledge/shared-observations.md`.
+
 ## 2026-12-04 — OPP-0074 filed: AWS project awareness; and the first consumer will run assistants against AWS
 
 The maintainer confirmed two things. AI assistants will call AWS in the first consumer project, which answers

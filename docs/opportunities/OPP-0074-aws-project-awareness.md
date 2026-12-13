@@ -6,10 +6,10 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # OPP-0074 — AWS project awareness: instantiate, assess, and onboard AWS-based projects with a `domains/aws` provider overlay
 
-**Status:** proposed
+**Status:** accepted
 **Owner:** @unclenate
 **Created:** 2026-12-04
-**Last Updated:** 2026-12-04
+**Last Updated:** 2026-12-07
 **Confidence:** medium (the gap is read from the repo on 2026-12-04; the design follows a shape the catalog already has in `domains/supabase`; the detection signals and the tier question are untested against a real AWS project)
 
 ---
@@ -170,4 +170,16 @@ governance.
 
 ## Disposition
 
+**Accepted 2026-12-07** by the maintainer. It is built directly from this record, without a PRD, in two PRs as
+open question 7 recommends: the module, the account inventory, the templates, and the onboarding additions;
+then the compositions. The first PR starts by settling open question 1, the Tier 5 criticality rule, because
+the module cannot be activated by a small project until that is answered.
+
+The maintainer also decided on 2026-12-07 that the assistant's reviewed read set targets the whole AWS
+catalog in ranked order (PRD-0042). The onboarding signals in part 3 follow the same ranking where they name
+individual services.
+
 ## Promotion
+
+Built from this record (OPP-direct); no PRD. The assistant-access half is
+[PRD-0042](../requirements/PRD-0042-aws-mcp-governance-binding.md).

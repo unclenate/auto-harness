@@ -11,6 +11,14 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-13 — Two AWS starter compositions
+
+Second build PR for **OPP-0074**. Adds `aws-serverless-api-typescript` (TypeScript API service and
+event-driven functions, document and object storage) and `aws-container-service-python-postgres` (Python API
+service with a relational database), both selecting `domains/aws` and `delivery/production-saas`. A new AWS
+project can now start from a composition. Neither has a sample project, so they are validated for structure,
+module graph, tiers, and sensitive-path coverage only. Generalized in `docs/knowledge/shared-observations.md`.
+
 ## 2026-12-13 — `domains/aws` shipped: the harness can recognize and onboard an AWS project
 
 First build PR for the accepted **OPP-0074**. Adds the `domains/aws` provider overlay (experimental): an

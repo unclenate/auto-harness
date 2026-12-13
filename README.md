@@ -321,6 +321,8 @@ Pre-built manifests for common project types. Copy the closest match and adjust:
 | [`python-api-service-postgres.yaml`](platform/compositions/python-api-service-postgres.yaml) | Python | API service with PostgreSQL |
 | [`research-pipeline-python-object-storage.yaml`](platform/compositions/research-pipeline-python-object-storage.yaml) | Python | Data / ML pipeline |
 | [`web3-risk-analytics.yaml`](platform/compositions/web3-risk-analytics.yaml) | Python | Blockchain-integrated platform |
+| [`aws-serverless-api-typescript.yaml`](platform/compositions/aws-serverless-api-typescript.yaml) | Node / TS | Serverless API on AWS with a document or object store (`domains/aws`) |
+| [`aws-container-service-python-postgres.yaml`](platform/compositions/aws-container-service-python-postgres.yaml) | Python | Containerized service on AWS with PostgreSQL (`domains/aws`) |
 | [`agentic-ui-saas.yaml`](platform/compositions/agentic-ui-saas.yaml) | Node / TS | SaaS web-app shipping an in-product agentic interface (copilot or generative UI) |
 | [`mcp-server-typescript.yaml`](platform/compositions/mcp-server-typescript.yaml) | Node / TS | Projects shipping their own MCP server (producer-side: tools, transports, prompt-injection defense) |
 | [`mcp-server-typescript-oss.yaml`](platform/compositions/mcp-server-typescript-oss.yaml) | Node / TS | OSS-released MCP server (producer-side + `delivery/self-hosted-oss` + project-standard + knowledge-capture) |

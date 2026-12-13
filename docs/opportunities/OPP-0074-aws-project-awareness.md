@@ -9,7 +9,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 **Status:** accepted
 **Owner:** @unclenate
 **Created:** 2026-12-04
-**Last Updated:** 2026-12-13 *(first build PR: module, templates, onboarding additions)*
+**Last Updated:** 2026-12-13 *(second build PR: the two starter compositions)*
 **Confidence:** medium (the gap is read from the repo on 2026-12-04; the design follows a shape the catalog already has in `domains/supabase`; the detection signals and the tier question are untested against a real AWS project)
 
 ---
@@ -195,8 +195,15 @@ project not using `delivery/production-saas` gets no rule from this module; the 
 Open question 3 is answered in part: the companion rule accepts the records `delivery/production-saas` asks
 for, so one record satisfies both.
 
-Not in this PR: the two compositions (second PR), and the `harness-aws` skill, which ships with PRD-0042
-Stage 1 so that one skill carries both halves.
+Not in the first PR: the two compositions, and the `harness-aws` skill, which ships with PRD-0042 Stage 1
+so that one skill carries both halves.
+
+**Second build PR (2026-12-13).** Shipped the two starter compositions, `aws-serverless-api-typescript` and
+`aws-container-service-python-postgres`, with their index rows. Each passes the manifest, module-graph,
+trust-tier, and sensitive-path validators; CI runs the sensitive-path check over every shipped composition.
+Neither has a sample project, so nothing exercises them with filled-in artifacts; a sample project is the
+remaining piece of part 4 and is not scheduled. With this PR the work this record proposed is built, apart
+from the skill.
 
 ## Promotion
 

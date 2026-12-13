@@ -29,6 +29,8 @@ cp platform/compositions/node-web-saas-postgres.yaml harness.manifest.yaml
 | [python-api-service-postgres.yaml](python-api-service-postgres.yaml) | Python | API service with PostgreSQL |
 | [research-pipeline-python-object-storage.yaml](research-pipeline-python-object-storage.yaml) | Python | Data / ML pipeline |
 | [web3-risk-analytics.yaml](web3-risk-analytics.yaml) | Python | Blockchain-integrated platform |
+| [aws-serverless-api-typescript.yaml](aws-serverless-api-typescript.yaml) | Node / TS | Serverless API on AWS — API service + event-driven, document and object storage, `domains/aws` (account inventory required) |
+| [aws-container-service-python-postgres.yaml](aws-container-service-python-postgres.yaml) | Python | Containerized service on AWS with PostgreSQL — API service, relational SQL, `domains/aws` (account inventory required) |
 | [healthcare-fhir-app.yaml](healthcare-fhir-app.yaml) | Any | FHIR + SMART-on-FHIR application — healthcare data layer + SMART app-launch/scopes, provider-launch + patient-access roles |
 | [aec-bim-project.yaml](aec-bim-project.yaml) | ISO 19650 IM + openBIM exchange + ISO 19650-5 security + privacy-by-design | Delivering built-environment information under ISO 19650 with openBIM model exchange |
 | [digital-twin-prototype.yaml](digital-twin-prototype.yaml) | digital-twin + privacy-by-design + ISO 19650 IM | Scenario-driven digital-twin / decision-support project (municipal, real-estate, datacenter, civic) |

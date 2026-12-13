@@ -320,6 +320,8 @@ Bootstrap Complete vs. Harness Ready.
 | Node.js + TypeScript + PostgreSQL web app | `node-web-saas-postgres.yaml` |
 | Python API service with PostgreSQL | `python-api-service-postgres.yaml` |
 | Python data or ML pipeline with object storage | `research-pipeline-python-object-storage.yaml` |
+| Serverless API on AWS (TypeScript) | `aws-serverless-api-typescript.yaml` |
+| Containerized service on AWS (Python + PostgreSQL) | `aws-container-service-python-postgres.yaml` |
 | None of the above | Start from `new-product-discovery.yaml` and add modules per `discovery-to-composition.md` Step 6 |
 
 ---

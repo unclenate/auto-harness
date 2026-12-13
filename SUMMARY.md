@@ -284,6 +284,8 @@ Pre-built manifests for common project types. Copy the closest match to
 * [Python API Service + Postgres](platform/compositions/python-api-service-postgres.yaml)
 * [Research Pipeline (Python + Object Storage)](platform/compositions/research-pipeline-python-object-storage.yaml)
 * [Web3 Risk Analytics](platform/compositions/web3-risk-analytics.yaml)
+* [AWS Serverless API (TypeScript)](platform/compositions/aws-serverless-api-typescript.yaml)
+* [AWS Container Service (Python + Postgres)](platform/compositions/aws-container-service-python-postgres.yaml)
 * [Agentic UI SaaS](platform/compositions/agentic-ui-saas.yaml) — Node/TS SaaS shipping an in-product copilot or generative UI
 * [MCP Server (TypeScript)](platform/compositions/mcp-server-typescript.yaml) — projects that produce their own MCP server
 * [MCP Server (TypeScript, OSS)](platform/compositions/mcp-server-typescript-oss.yaml) — OSS-released MCP server with `delivery/self-hosted-oss` + project-standard + knowledge-capture

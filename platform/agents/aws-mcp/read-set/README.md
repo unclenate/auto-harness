@@ -13,8 +13,8 @@ service prefixes.
 
 | File | What it is |
 | --- | --- |
-| `deny-set-seed.txt` | The 141 actions from OPP-0072's appendix, one per line. Every one is refused. |
-| `build_candidates.py` | Fetches each wave 1 service from AWS's Service Authorization Reference and lists the actions AWS labels List or Read. Usage: `python3 -I build_candidates.py services.json deny-set-seed.txt out.json`, where `services.json` is the index at `https://servicereference.us-east-1.amazonaws.com/`. |
+| `../deny-set.txt` | The 141 actions from OPP-0072's appendix, one per line. Every one is refused. Lives one level up, with the module. |
+| `build_candidates.py` | Fetches each wave 1 service from AWS's Service Authorization Reference and lists the actions AWS labels List or Read. Usage: `python3 -I build_candidates.py services.json ../deny-set.txt out.json`, where `services.json` is the index at `https://servicereference.us-east-1.amazonaws.com/`. |
 | `wave-1-candidates.tsv` | 1,410 List and Read actions, read on 2026-12-13. `decision` is blank except for the 25 that are in the deny set. |
 
 `name_flag` marks an action whose name suggests it may return content, a secret, a policy, or a

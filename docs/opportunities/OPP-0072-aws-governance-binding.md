@@ -9,7 +9,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 **Status:** accepted
 **Owner:** @unclenate
 **Created:** 2026-11-17
-**Last Updated:** 2026-12-07
+**Last Updated:** 2026-12-13
 **Confidence:** low (the design is in its third revision. Its agent-role policy was exercised by hand in a sandbox account on 2026-11-19 and the explicit denies held; the generator, the validator, credential isolation, and the write path are untested, and there is no AWS consumer to try the contract against. The factual base is firmer than the design: the tool surface, IAM context keys, and audit events were re-read from AWS's current documentation and a live tool listing on 2026-11-17, and a first account test that day recorded what CloudTrail captures for `aws___run_script` calls, in one region and on the proxy path only)
 
 ---
@@ -259,7 +259,9 @@ Checked on the day of the decision (2026-12-03), against AWS's user guide and th
 - The managed server's tool listing is unchanged from the table above: the same eight tools,
   `aws___run_script` still the only one that runs AWS API calls, and no `call_aws`.
 - New since this record was last verified: the proxy documents multi-profile use (version 1.6.0 or later;
-  1.6.3 is current), adding an optional `aws_profile` parameter to the three API tools. The design's rule that
+  1.6.3 is current — **corrected 2026-12-13:** that was wrong. The package index shows 1.6.3 was released
+  2026-06-26 and the current release on 2026-12-03 was 2.0.0, released 2026-11-18; 2.0.1 followed on
+  2026-12-08. The first account test's 1.8.0 was the current release on its day), adding an optional `aws_profile` parameter to the three API tools. The design's rule that
   the agent environment resolves only the agent role must hold with that parameter present; the PRD must test
   it.
 - Not re-read on the day: the two condition keys and their sources, the CloudTrail event shape, and the

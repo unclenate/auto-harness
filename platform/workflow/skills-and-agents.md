@@ -96,7 +96,7 @@ skills-ref validate ./my-skill
 
 ## Harness-Native Skills
 
-The harness provides eight skills in Agent Skills format, defined at `platform/skills/`.
+The harness provides nine skills in Agent Skills format, defined at `platform/skills/`.
 These encapsulate governance knowledge as first-class skills that any compliant agent can
 discover and activate.
 
@@ -110,6 +110,7 @@ discover and activate.
 | `harness-agentic-interfaces` | `platform/skills/harness-agentic-interfaces/` | In-product copilot / generative-UI / conversational-primary governance: flavor map, tier discipline for agent-callable actions, prompt-injection and renderer-contract threat model |
 | `harness-mcp` | `platform/skills/harness-mcp/` | Producer-side MCP work: three-mode map (consumer / producer / exposed-governance), per-tool consumer-tier mapping, prompt-injection defense surface, capability and transport posture |
 | `harness-digital-twin` | `platform/skills/harness-digital-twin/` | Digital-twin / scenario-runtime governance: maturity honesty, world / scenario / run separation, provenance and uncertainty disclosure, publication boundaries |
+| `harness-aws` | `platform/skills/harness-aws/` | AWS work under the trust tiers: account inventory, editing versus applying infrastructure, AWS MCP Server tool tiers, the read-only agent role, untrusted AWS output, what CloudTrail records (`domains/aws` or `agents/aws-mcp` active) |
 
 **Why skills instead of (only) compiled fragments?**
 

@@ -4067,3 +4067,12 @@ here until distillation.
 - **Confidence:** medium
 - **Severity:** governance-relevant
 - **Contributed by:** Claude Code (claude-fable-5-2), 2026-12-13 (satisfies the PRD-0004 distillation rule fired by editing OPP-0074; substantive connection — this is what adding OPP-0074's compositions showed. Medium confidence: two compositions, one module.)
+
+### A dated external fact is only as good as the source it was read from — record the source beside the date, and prefer the registry to the prose about it
+
+- **Context:** OPP-0072 and PRD-0042 both stated, dated 2026-12-03, that version 1.6.3 of AWS's MCP proxy was current. While setting the `agents/aws-mcp` module's proxy floor ten days later, the package index and the project's changelog were read directly.
+- **Observation:** (1) **The fact was wrong on the day it was dated.** 1.6.3 was released in June; the current release on 2026-12-03 was 2.0.0, a new major version, and the same record elsewhere said an account test two weeks earlier had run 1.8.0. The two statements sat in one document and nothing compared them. (2) **The date made it look verified.** The line said what was checked and when, but not where the version number came from; it most likely came from a documentation page that named a version in an example. (3) **The authoritative source took one request.** A package index lists every release with its date, and the changelog says what each release fixed, which is what a version floor has to be argued from. (4) **The error would have set a wrong floor.** A floor chosen from "1.6.3 is current" sits below the release that began enforcing read-only mode on direct tool calls.
+- **Implication:** When recording a version, a count, or a limit from outside the repository, write the source next to the date, and read the registry or the reference itself in preference to a guide that mentions it. Before relying on a dated fact for a decision, check it against other dated facts in the same record. A dated claim with no named source should be read as unverified.
+- **Confidence:** high
+- **Severity:** governance-relevant
+- **Contributed by:** Claude Code (claude-fable-5-2), 2026-12-13 (satisfies the PRD-0004 distillation rule fired by editing OPP-0072 and OPP-0074 and adding the `agents/aws-mcp` module; substantive connection — this is the correction made to OPP-0072 in the same change. High confidence in the facts, read from the package index and changelog on the day; one instance.)

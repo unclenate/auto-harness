@@ -9,7 +9,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 **Status:** accepted
 **Owner:** @unclenate
 **Created:** 2026-12-04
-**Last Updated:** 2026-12-13 *(second build PR: the two starter compositions)*
+**Last Updated:** 2026-12-13 *(the `harness-aws` skill, shipped with PRD-0042 Stage 1)*
 **Confidence:** medium (the gap is read from the repo on 2026-12-04; the design follows a shape the catalog already has in `domains/supabase`; the detection signals and the tier question are untested against a real AWS project)
 
 ---
@@ -204,6 +204,10 @@ trust-tier, and sensitive-path validators; CI runs the sensitive-path check over
 Neither has a sample project, so nothing exercises them with filled-in artifacts; a sample project is the
 remaining piece of part 4 and is not scheduled. With this PR the work this record proposed is built, apart
 from the skill.
+
+**The skill (2026-12-13).** `harness-aws` ships with the first PRD-0042 Stage 1 PR. Part 1 is this record's
+half: read the account inventory first, editing infrastructure is not applying it, name accounts by alias.
+`domains/aws` now recommends it. That completes what this record proposed.
 
 ## Promotion
 

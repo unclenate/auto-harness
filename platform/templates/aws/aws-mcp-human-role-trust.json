@@ -1,0 +1,26 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "NamedHumanWithMfaAndSourceIdentity",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": [
+          "[[HUMAN_PRINCIPAL_ARN]]"
+        ]
+      },
+      "Action": [
+        "sts:AssumeRole",
+        "sts:SetSourceIdentity"
+      ],
+      "Condition": {
+        "Bool": {
+          "aws:MultiFactorAuthPresent": "true"
+        },
+        "StringLike": {
+          "sts:SourceIdentity": "[[HUMAN_SOURCE_IDENTITY]]"
+        }
+      }
+    }
+  ]
+}

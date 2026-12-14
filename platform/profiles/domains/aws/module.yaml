@@ -92,3 +92,4 @@ compiledFragments:
 recommendedSkills:
   - harness-governance   # trust tiers and companion rules (source: platform/skills/)
   - harness-onboarding   # AWS signals and findings in the repository assessment
+  - harness-aws          # how the tiers apply to AWS work (source: platform/skills/)

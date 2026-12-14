@@ -11,6 +11,24 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-13 — `agents/aws-mcp` contract shipped (PRD-0042 Stage 1, first PR)
+
+First build PR for **PRD-0042**. Adds the `agents/aws-mcp` module (experimental, declared Tier 1 with an equal
+ceiling): a required posture at `docs/aws/aws-mcp-posture.md`, sensitive paths on the posture, the agent's
+policy documents, the attestation, MCP client configuration, and the host binding, and a companion rule asking
+for a risk or decision record when they change. Adds the posture and risk-register templates, four reference
+IAM documents (agent policy, agent trust, human-role trust, human-role exclusions), an AWS MCP Server section
+in the tools template, the 141-action deny set, and the `harness-aws` skill, which `domains/aws` now also
+recommends (its `module.yaml` changed for that one line). Every claim but the companion rule is Asserted-only
+and each shipped file says so.
+
+Three things are deliberately unfinished. The reviewed read set has candidates for wave 1 and no admitted
+action, because admission is a person's decision that has not been taken; the reference agent policy carries a
+placeholder for its allowed actions. The optional service control policy template is not included. And the
+template policy as written has not been run in an account. A fact recorded on 2026-12-03 was found wrong and
+corrected in OPP-0072 and PRD-0042: the proxy's current version was given as 1.6.3 when it was 2.0.0. The
+module's proxy floor is 1.8.0. Generalized in `docs/knowledge/shared-observations.md`.
+
 ## 2026-12-13 — Two AWS starter compositions
 
 Second build PR for **OPP-0074**. Adds `aws-serverless-api-typescript` (TypeScript API service and

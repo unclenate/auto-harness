@@ -1,0 +1,32 @@
+# Copyright 2026 Nate DiNiro <UncleNate@gmail.com>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+schemaVersion: 1
+project:
+  id: aws-container-service-python-postgres
+  name: AWS Container Service Python Postgres
+  maturity: production
+  criticality: medium
+modules:
+  core:
+    - kernel/base
+  stacks:
+    - python
+  architectures:
+    - api-service
+  data:
+    - relational-sql
+  delivery:
+    - production-saas
+  management:
+    - product-lite
+    - project-standard
+    - testing-standard
+    - privacy-by-design
+  domains:
+    - aws
+  agents:
+    - base
+    - generic-llm
+overrides:
+  requiredArtifacts: []
+  disabledValidations: []

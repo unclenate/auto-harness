@@ -117,6 +117,19 @@ it. The kernel's rule that Tier 5 work requires high criticality still applies t
 
 ---
 
+## Starter compositions
+
+| Composition | Shape |
+| --- | --- |
+| [`aws-serverless-api-typescript.yaml`](../../../compositions/aws-serverless-api-typescript.yaml) | TypeScript API service and event-driven functions, document and object storage |
+| [`aws-container-service-python-postgres.yaml`](../../../compositions/aws-container-service-python-postgres.yaml) | Python API service in containers with a relational database |
+
+Both select `delivery/production-saas` and declare medium criticality. For a prototype, start from one
+of them and change the delivery module to `delivery/prototype`. A new, empty project goes through the
+discovery baseline first, as the onboarding skill describes.
+
+---
+
 ## Related modules
 
 | Module | Relationship |

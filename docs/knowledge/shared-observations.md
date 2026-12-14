@@ -4058,3 +4058,12 @@ here until distillation.
 - **Confidence:** medium
 - **Severity:** governance-relevant
 - **Contributed by:** Claude Code (claude-fable-5-2), 2026-12-13 (satisfies the PRD-0004 distillation rule fired by editing OPP-0074 and adding the `domains/aws` module; substantive connection — this is how OPP-0074's first open question was answered. Medium confidence: one module, one scratch manifest; the sample-based inference is a property of the validator worth its own review.)
+
+### A starter composition is the cheapest integration test of a new module, and it tests less than it appears to
+
+- **Context:** After the `domains/aws` module shipped, two starter compositions were added that select it beside the stack, architecture, data, and delivery modules an AWS project would really use. Each was run through the manifest, module-graph, trust-tier, and sensitive-path validators.
+- **Observation:** (1) **Composing found nothing wrong, which is itself information**: the module depends only on the kernel and conflicts with nothing, so it sat beside nine or ten other modules on the first try, with 62 and 71 sensitive-path patterns all covered. A module with wider dependencies would have needed this test more. (2) **The validators that ran are structural.** No required artifact was present or checked, no companion rule fired, and no file in a real layout was matched, because a composition is a manifest with no project around it. Only a sample project exercises those. (3) **The tier validator printed four warnings on each composition, none about the new module**: sibling modules that declare no tier. Warnings that appear on every run stop being read.
+- **Implication:** Add a composition with every new module as a first integration check, and say in the record that it proves structure only. Treat "no sample project" as a stated gap. When a validator warns on every composition for the same pre-existing reason, either fix the cause or accept that the warning carries no signal.
+- **Confidence:** medium
+- **Severity:** governance-relevant
+- **Contributed by:** Claude Code (claude-fable-5-2), 2026-12-13 (satisfies the PRD-0004 distillation rule fired by editing OPP-0074; substantive connection — this is what adding OPP-0074's compositions showed. Medium confidence: two compositions, one module.)

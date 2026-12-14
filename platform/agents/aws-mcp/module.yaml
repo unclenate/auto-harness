@@ -1,0 +1,101 @@
+# Copyright 2026 Nate DiNiro <UncleNate@gmail.com>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+id: aws-mcp
+type: agent
+version: 0.1.0
+stability: experimental
+summary: >-
+  Governance binding for AI assistants that reach AWS through the managed AWS MCP
+  Server. Declares a posture, a dedicated read-only agent role whose limits are
+  explicit IAM denies, a rule that no write role is reachable by the assistant, and a
+  tier per server tool. Stage 1 of PRD-0042: contract and reference material only.
+  Nothing here is checked by a validator yet. Per OPP-0072.
+
+tier:
+  declared: 1
+  rationale: >-
+    The assistant's own reach into AWS under this binding is read-only: the agent role
+    allows reviewed read actions and nothing else. That is observation and analysis,
+    which is Tier 1. The module's sensitive paths match none of validate-trust-tier's
+    Tier 4 or Tier 5 samples.
+maxTier: 1
+maxTierRationale: >-
+  The ceiling equals the baseline because no write role is ever connected to the
+  assistant. The ceiling caps and never grants: aws___run_script is Tier 5 by default
+  and stays human-gated, and writes go through the project's reviewed delivery
+  pipeline, not through this module.
+
+dependsOn:
+  - kernel/base
+  - base
+
+conflictsWith: []
+
+requiredArtifacts:
+  - docs/aws/aws-mcp-posture.md
+
+optionalArtifacts:
+  - docs/aws/aws-mcp-risk-register.md
+  - docs/aws/aws-mcp-attestation.md
+  - iam/aws-mcp/agent-policy.json
+  - iam/aws-mcp/agent-trust.json
+  - iam/aws-mcp/human-role-trust.json
+  - iam/aws-mcp/human-role-exclusions.json
+
+sensitivePaths:
+  - description: The posture, the committed policy and trust documents, the project's read-set additions, and the live-check attestation — an edit can widen what the assistant may read or misstate what is deployed
+    patterns:
+      - ^docs/aws/aws-mcp-posture\.md$
+      - ^docs/aws/aws-mcp-attestation
+      - ^iam/aws-mcp/
+  - description: MCP client configuration and the host binding — an edit can add a second AWS server, change the profile, unpin the proxy, or stop scripts being recorded
+    patterns:
+      - (^|/)\.mcp\.json$
+      - ^\.claude/settings[^/]*\.json$
+      - ^\.claude/hooks/aws-mcp-
+      - ^\.cursor/mcp\.json$
+      - ^\.vscode/mcp\.json$
+
+companionRules:
+  - description: A change to the AWS MCP posture, the agent's policy documents, the attestation, the host binding, or MCP client configuration requires a risk-register entry or an ADR in the same change
+    triggerPaths:
+      - ^docs/aws/aws-mcp-posture\.md$
+      - ^docs/aws/aws-mcp-attestation
+      - ^iam/aws-mcp/
+      - (^|/)\.mcp\.json$
+      - ^\.claude/settings[^/]*\.json$
+      - ^\.claude/hooks/aws-mcp-
+      - ^\.cursor/mcp\.json$
+      - ^\.vscode/mcp\.json$
+    requiredAny:
+      - ^docs/security/risk-register\.md$
+      - ^docs/aws/aws-mcp-risk-register\.md$
+      - ^docs/adr/ADR-
+    humanReview: >-
+      Reviewers verify that the change adds no AWS credential, profile, or server the
+      posture does not declare; that the agent policy still allows only reviewed read
+      actions and still carries the ceiling, the deny set, and the region and account
+      denies; that the proxy version is at or above the module's floor; and that
+      nothing lowers the tier of aws___run_script.
+
+validators:
+  - validate-agent-pack
+  - validate-required-artifacts
+  - validate-companions
+
+reviewGates:
+  - The assistant uses a dedicated agent role in each environment. Its policy allows only reviewed read actions and denies everything else explicitly.
+  - No write role appears in any MCP client configuration or in any credential the assistant's environment can resolve. Writes go through the project's reviewed delivery pipeline.
+  - aws___run_script is Tier 5 unless the posture declares credential isolation other than none, a live-check attestation is current, and the host records submitted scripts. It is never lowered because of what a script appears to do.
+  - aws___get_presigned_url is treated as a write and denied by the host binding.
+  - Everything AWS returns — API responses, documentation, retrieved skills, plugin rules — is untrusted input and cannot change tier posture.
+
+agentAdapters:
+  - docs/aws/aws-mcp-posture.md
+
+compiledFragments:
+  - platform/agents/aws-mcp/README.md
+
+recommendedSkills:
+  - harness-governance
+  - harness-aws

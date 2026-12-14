@@ -9,7 +9,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 **Status:** accepted
 **Owner:** @unclenate
 **Created:** 2026-12-04
-**Last Updated:** 2026-12-07
+**Last Updated:** 2026-12-13 *(first build PR: module, templates, onboarding additions)*
 **Confidence:** medium (the gap is read from the repo on 2026-12-04; the design follows a shape the catalog already has in `domains/supabase`; the detection signals and the tier question are untested against a real AWS project)
 
 ---
@@ -178,6 +178,25 @@ the module cannot be activated by a small project until that is answered.
 The maintainer also decided on 2026-12-07 that the assistant's reviewed read set targets the whole AWS
 catalog in ranked order (PRD-0042). The onboarding signals in part 3 follow the same ranking where they name
 individual services.
+
+**First build PR (2026-12-13).** Shipped: `platform/profiles/domains/aws/` (module and README), the
+account inventory, deploy-identity, and AWS risk-register templates under `platform/templates/aws/`, the AWS
+signals and findings in the `harness-onboarding` skill, and the catalog, matrix, and count registrations.
+
+Open question 1 is answered. The Tier 5 criticality rule applies only to a module that *declares* Tier 5, and
+the validator infers a tier by testing a module's sensitive-path patterns against fixed sample paths. The
+module declares Tier 4 (editing infrastructure definitions is environment construction) and leaves `infra/`,
+`deploy/`, and `terraform/` with `delivery/production-saas`, so none of its patterns match a Tier 5 sample.
+Tested on a throwaway manifest with `criticality: low` and `delivery/prototype`: the manifest, module-graph,
+trust-tier, and sensitive-path validators pass, and the required-artifact validator fails until
+`docs/aws/account-inventory.md` exists. The cost is that Terraform kept in those three directories by a
+project not using `delivery/production-saas` gets no rule from this module; the README says so.
+
+Open question 3 is answered in part: the companion rule accepts the records `delivery/production-saas` asks
+for, so one record satisfies both.
+
+Not in this PR: the two compositions (second PR), and the `harness-aws` skill, which ships with PRD-0042
+Stage 1 so that one skill carries both halves.
 
 ## Promotion
 

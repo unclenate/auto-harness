@@ -207,7 +207,7 @@ Templates that share a category directory keep the subdirectory structure intact
 Jump to: [Discovery](#discovery) | [Product](#product) | [Project](#project) |
 [Program](#program) | [Testing](#testing) | [Governance](#governance) |
 [Architecture and Operations](#architecture-and-operations) | [Database](#database) |
-[Web3](#web3-templates) | [Healthcare](#healthcare-templates) |
+[Web3](#web3-templates) | [AWS](#aws-templates) | [Healthcare](#healthcare-templates) |
 [Privacy](#privacy-templates)
 
 > [!NOTE]
@@ -388,6 +388,14 @@ for projects with the `architectures/intelligent-model-routing` overlay
 | Token strategy | `domains/web3` (optional) | `templates/web3/token-strategy.md` |
 | Web3 ADR | `domains/web3` | `templates/web3/adr-web3.md` |
 | Web3 intake supplement | `domains/web3` | `templates/web3/web3-intake-supplement.md` |
+
+### AWS Templates
+
+| Template | Required By Module | Path |
+| -------- | ------------------ | ---- |
+| AWS account inventory | `domains/aws` | `templates/aws/account-inventory.md` |
+| AWS deploy identity | `domains/aws` (optional) | `templates/aws/deploy-identity.md` |
+| AWS risk register | `domains/aws` (optional) | `templates/aws/risk-register-aws.md` |
 
 ### Healthcare Templates
 

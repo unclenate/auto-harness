@@ -252,6 +252,28 @@ Scan the repository before making any recommendations. For each item, record the
 - `terraform/`, `*.tf` → infrastructure as code
 - `Procfile` → Heroku / process-based
 
+**AWS signals:**
+
+- `cdk.json`, `cdk.context.json` → AWS CDK
+- `template.yaml` / `template.json` with `AWSTemplateFormatVersion` or `Transform: AWS::Serverless` → CloudFormation / SAM
+- `samconfig.toml` → SAM
+- `serverless.yml` with `provider: name: aws` → Serverless Framework on AWS
+- `*.tf` containing `provider "aws"` or `hashicorp/aws` → Terraform on AWS
+- `buildspec.yml`, `appspec.yml` → CodeBuild / CodeDeploy
+- `amplify/`, `copilot/` → Amplify / Copilot
+- `@aws-sdk/*`, `aws-sdk`, `boto3`, `aws-sdk-go-v2`, `software.amazon.awssdk` in dependencies → AWS SDK use; record which service clients (the most-used are S3, SQS, Lambda, DynamoDB, Secrets Manager, SSM, KMS)
+- `aws-actions/configure-aws-credentials` in a workflow → AWS credentials in CI; record whether it uses `role-to-assume` (federation) or stored access keys
+- An MCP client configuration (`.mcp.json`, `.claude/settings*.json`, `.cursor/mcp.json`, `.vscode/mcp.json`) naming an AWS server → an AI assistant can call AWS
+
+Record these as findings in Step 5, with the file path, when present:
+
+- No `docs/aws/account-inventory.md` on a project with AWS signals
+- Stored AWS access keys in CI configuration, a committed credentials file, or an access-key pattern (`AKIA…`, `ASIA…`) anywhere in the tree — report the path only, never the value
+- AWS infrastructure or policy files in locations no active module marks sensitive
+- An AWS MCP server configured with no agent posture document
+
+This inventory reads the repository only. Do not call AWS, and do not run `cdk`, `sam`, `terraform`, or `aws` commands, to answer an assessment question.
+
 **Existing documentation:**
 
 - List every file found under `docs/`, `documentation/`, `.github/`
@@ -613,6 +635,7 @@ Dependency: `management/program-lite` requires `management/project-standard`. `m
 | `domains/geospatial-bim-georeference` | BIM↔GIS georeferencing bridge; activate when pinning a Revit/IFC model to real-world coordinates (IfcMapConversion, survey point). First cross-family dependency. | `domains/geospatial-foundation`, `domains/aec-openbim-exchange` | `docs/geospatial/georeference-map.md` |
 | `domains/agentic-interfaces` | The product ships an in-product agentic interface — a copilot, generative UI, or conversational-primary surface — governing prompt-injection defense, action-approval gating, renderer contracts, and the agent-callable tool registry. Vendor-neutral. | — | `docs/agentic-interface/design.md`, `docs/agentic-interface/risk-register.md` |
 | `domains/cryptographic-identity` | The project handles cryptographic keys, derivation paths, or identity attestations — BIP32/BIP39 HD wallets, DID/SSI, key custody, signature schemes. Orthogonal to `domains/web3` (Ethereum-specific). | — | `docs/crypto/library-audit-log.md`, `docs/crypto/key-management-policy.md` |
+| `domains/aws` | AWS signals found (see **AWS signals** in Step 1): `cdk.json`, a CloudFormation/SAM template, `samconfig.toml`, `serverless.yml`, Terraform with the AWS provider, `buildspec.yml` / `appspec.yml`, `amplify/`, `copilot/`, AWS credential setup in CI, or AWS SDK use beyond a single data store | — | `docs/aws/account-inventory.md` |
 
 ---
 

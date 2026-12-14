@@ -11,6 +11,19 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-13 — `domains/aws` shipped: the harness can recognize and onboard an AWS project
+
+First build PR for the accepted **OPP-0074**. Adds the `domains/aws` provider overlay (experimental): an
+account inventory as its required artifact, sensitive paths on AWS infrastructure definitions, build and
+deploy specs, and IAM policy documents, a companion rule asking for a risk, decision, or inventory record when
+they change, and review gates that keep long-lived keys out of the repository and keep agents from applying
+infrastructure. Adds three templates under `platform/templates/aws/`, and AWS signals and findings to the
+`harness-onboarding` assessment, which reads the repository and never an account. The module declares Tier 4
+and leaves `infra/`, `deploy/`, and `terraform/` with `delivery/production-saas`, so a low-criticality project
+can activate it; this was tested on a throwaway manifest. Counts: profile modules 54 → 55, all modules
+64 → 65, templates 98 → 101. Compositions follow in a second PR, and the `harness-aws` skill ships with
+PRD-0042 Stage 1. Generalized in `docs/knowledge/shared-observations.md`.
+
 ## 2026-12-07 — OPP-0074 accepted; the reviewed read set now targets the whole AWS catalog, ranked
 
 Two maintainer decisions. **OPP-0074** (AWS project awareness) is accepted and is built directly from its

@@ -145,6 +145,7 @@ required artifacts.
 | `stacks/node-javascript` (+ `stacks/coffeescript`) | OPP-0008 | Sibling to the existing `stacks/node-typescript`; no required artifacts |
 | `data/embedded-key-value` (+ `data/browser-storage`) | OPP-0009 | LevelDB/LMDB/RocksDB/SQLite-as-KV (server) + IndexedDB/localStorage/OPFS (browser); no required artifacts |
 | `domains/cryptographic-identity` | OPP-0010 | BIP32/BIP39 HD wallets + DID/SSI + key-custody primitives (orthogonal to `domains/web3`); no required artifacts |
+| `domains/aws` | OPP-0074 | AWS provider overlay: account inventory (required), sensitive paths on AWS infrastructure and policy files, onboarding signals; experimental |
 
 **Effort estimate:** ~3 hours engineering + ~1-2 hours dogfood
 validation. Single PR, single working session.

@@ -13,6 +13,25 @@ Templates for projects that run on Amazon Web Services. Used by the `domains/aws
 | `deploy-identity.md` | How each pipeline obtains AWS credentials, and what each deploy role can reach | Optional |
 | `risk-register-aws.md` | AWS-specific risks to carry alongside the main risk register | Optional |
 
+## Assistant access through the AWS MCP Server
+
+Used by the `agents/aws-mcp` module. Everything here is reference material: no
+validator checks it yet (PRD-0042 Stage 1).
+
+| Template | Purpose | Required by `agents/aws-mcp` |
+|----------|---------|------------------------------|
+| `aws-mcp-posture.md` | Accounts, services in scope, the agent role, credential isolation, write path, host, and audit | Yes |
+| `risk-register-aws-mcp.md` | Risks specific to assistant access | Optional |
+| `aws-mcp-agent-policy.json` | The agent role's policy: action ceiling, deny set, region and account denies, enumerated allow | Reference |
+| `aws-mcp-agent-trust.json` | The agent role's trust policy | Reference |
+| `aws-mcp-human-role-trust.json` | Trust policy for a human-assumed write role: named people, MFA, source identity | Reference |
+| `aws-mcp-human-role-exclusions.json` | Denies attached to the human-assumed role: identity, organization, and audit-plane changes | Reference |
+
+Copy the posture to `docs/aws/` and the JSON documents to `iam/aws-mcp/`, dropping the
+`aws-mcp-` prefix. Read
+[`platform/agents/aws-mcp/README.md`](../../agents/aws-mcp/README.md) before filling
+them in: it explains each statement and what has and has not been tested.
+
 ## How to Use
 
 1. Add `domains/aws` to your `harness.manifest.yaml`.

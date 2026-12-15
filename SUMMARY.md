@@ -192,6 +192,7 @@ Vendor, ecosystem, or specialist overlays.
 AI-tool packs and operating adapters.
 
 * [ACP (Agent Client Protocol)](platform/agents/acp/README.md)
+* [AWS MCP Server](platform/agents/aws-mcp/README.md)
 * [Base](platform/agents/base/README.md)
 * [Claude Code](platform/agents/claude-code/README.md)
 * [Codex CLI](platform/agents/codex-cli/README.md)
@@ -268,6 +269,7 @@ other compliant clients. Install to `.agents/skills/` or `.claude/skills/`.
 * [harness-agentic-interfaces](platform/skills/harness-agentic-interfaces/SKILL.md)
 * [harness-mcp](platform/skills/harness-mcp/SKILL.md)
 * [harness-digital-twin](platform/skills/harness-digital-twin/SKILL.md)
+* [harness-aws](platform/skills/harness-aws/SKILL.md)
 
 ## Compositions and Examples
 

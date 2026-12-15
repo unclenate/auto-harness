@@ -269,7 +269,7 @@ declares its governance contract. You compose them to match your project.
 | **Delivery** | Lifecycle posture | `prototype`, `production-saas`, `internal-platform`, `self-hosted-oss`, `managed-fleet` |
 | **Management** | Product, project, program, knowledge, opportunity, and testing governance | `discovery-intake`, `interview-driven`, `product-lite`, `project-standard`, `program-lite`, `testing-standard`, `eval-gated-testing`, `knowledge-capture`, `opportunity-capture`, `security-static-analysis`, `privacy-by-design`, `digital-twin`, `work-package`, `canonical-position`, `agent-coordination`, `memory-consolidation` |
 | **Domains** | Vendor or specialist overlays | `supabase`, `web3`, `media-pipeline`, `gitbook`, `agentic-interfaces`, `cryptographic-identity`, `aws`, `healthcare-fhir`, `healthcare-smart-on-fhir`, `aec-iso19650-im`, `aec-openbim-exchange`, `aec-iso19650-5-security`, `geospatial-foundation`, `geospatial-exchange`, `geospatial-bim-georeference` |
-| **Agents** | AI-tool operating packs | `acp`, `base`, `claude-code`, `codex-cli`, `copilot-cli`, `cursor`, `gemini-cli`, `generic-llm`, `openclaw` |
+| **Agents** | AI-tool operating packs | `acp`, `aws-mcp`, `base`, `claude-code`, `codex-cli`, `copilot-cli`, `cursor`, `gemini-cli`, `generic-llm`, `openclaw` |
 
 Each `module.yaml` specifies:
 
@@ -383,7 +383,7 @@ A consumer project that adopts the harness once needs the maintenance guide inde
 
 ## Agent Skills
 
-The harness provides eight skills in [Agent Skills](https://agentskills.io/specification) format
+The harness provides nine skills in [Agent Skills](https://agentskills.io/specification) format
 — the open standard supported by Claude Code, VS Code Copilot, GitHub Copilot, Cursor,
 Gemini CLI, and others:
 
@@ -397,6 +397,7 @@ Gemini CLI, and others:
 | [`harness-agentic-interfaces`](platform/skills/harness-agentic-interfaces/SKILL.md) | Projects with `domains/agentic-interfaces` active | In-product copilot / generative-UI / conversational-primary governance: flavor map, tier discipline for agent-callable actions, prompt-injection and renderer-contract threat model |
 | [`harness-mcp`](platform/skills/harness-mcp/SKILL.md) | Projects with `architectures/mcp-server` active | Producer-side MCP work: three-mode map (consumer / producer / exposed-governance), per-tool consumer-tier mapping, prompt-injection defense surface, capability and transport posture |
 | [`harness-digital-twin`](platform/skills/harness-digital-twin/SKILL.md) | Projects with `management/digital-twin` active | Digital-twin / scenario-runtime governance: maturity honesty, world / scenario / run separation, provenance and uncertainty disclosure, publication boundaries |
+| [`harness-aws`](platform/skills/harness-aws/SKILL.md) | Projects with `domains/aws` or `agents/aws-mcp` active | AWS work under the trust tiers: account inventory, editing versus applying infrastructure, AWS MCP Server tool tiers, the read-only agent role, untrusted AWS output, what CloudTrail records |
 
 Skills are progressively disclosed — agents load only the name and description (~100 tokens)
 at startup. The full body loads on demand when a task matches the skill's domain.
@@ -571,8 +572,8 @@ The bootstrap is brownfield-safe — it never overwrites pre-existing files from
 │   │   ├── delivery/                # prototype, production-saas, internal-platform, self-hosted-oss, managed-fleet
 │   │   ├── management/              # discovery-intake, interview-driven, product-lite, project-standard, program-lite, testing-standard, eval-gated-testing, knowledge-capture, opportunity-capture, security-static-analysis, privacy-by-design, digital-twin, work-package, canonical-position, agent-coordination, memory-consolidation
 │   │   └── domains/                 # supabase, web3, media-pipeline, gitbook, agentic-interfaces, cryptographic-identity, aws, healthcare-fhir, healthcare-smart-on-fhir, aec-iso19650-im, aec-iso19650-5-security, aec-openbim-exchange, geospatial-foundation, geospatial-exchange, geospatial-bim-georeference
-│   ├── agents/                      # Agent operating packs: acp, base, claude-code, codex-cli, copilot-cli, cursor, gemini-cli, generic-llm, openclaw
-│   ├── skills/                      # Agent Skills: harness-governance, harness-testing, harness-web3, harness-onboarding, harness-tools, harness-agentic-interfaces, harness-mcp, harness-digital-twin
+│   ├── agents/                      # Agent operating packs: acp, aws-mcp, base, claude-code, codex-cli, copilot-cli, cursor, gemini-cli, generic-llm, openclaw
+│   ├── skills/                      # Agent Skills: harness-governance, harness-testing, harness-web3, harness-onboarding, harness-tools, harness-agentic-interfaces, harness-mcp, harness-digital-twin, harness-aws
 │   ├── templates/                   # Artifact skeletons for every required file
 │   ├── validators/                  # validate-*.sh scripts, Ruby library, test suite
 │   ├── compositions/                # Starter manifests for common project types

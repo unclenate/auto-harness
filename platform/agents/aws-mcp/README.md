@@ -1,0 +1,203 @@
+<!--
+Copyright 2026 Nate DiNiro <UncleNate@gmail.com>
+SPDX-License-Identifier: MIT OR Apache-2.0
+Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
+-->
+
+# `agents/aws-mcp` — AI assistant access to AWS through the AWS MCP Server
+
+**Stability:** experimental. **Stage:** 1 of 4 ([PRD-0042](../../../docs/requirements/PRD-0042-aws-mcp-governance-binding.md)).
+**Design:** [OPP-0072](../../../docs/opportunities/OPP-0072-aws-governance-binding.md).
+
+An AI assistant connected to the managed AWS MCP Server runs AWS API calls by sending a
+Python script to one tool, `aws___run_script`. The assistant's host sees script text
+and cannot tell which operations it will run. The only place those calls can be
+limited is IAM.
+
+This module is the contract for doing that: a declared posture, a dedicated read-only
+agent role whose limits are explicit denies, a rule that no write role is within the
+assistant's reach, and a tier for each of the server's tools. The harness does not
+vendor or run AWS's toolkit.
+
+## What is checked today
+
+**Nothing in this module is checked by a tool yet, except that the posture file
+exists and that changes to the off-switch paths carry a record.**
+
+| Claim | Level at Stage 1 |
+|-------|------------------|
+| The committed agent policy contains only reviewed actions | Asserted-only |
+| The deployed role matches the committed policy | Asserted-only |
+| No write role is reachable by the assistant | Asserted-only |
+| The assistant's environment resolves only the agent role | Asserted-only |
+| Tools are tiered and scripts recorded at the host | Asserted-only |
+| Changes to the off-switch paths carry a risk or decision record | Half-enforced (companion rule, repository paths only) |
+
+A policy generator and a repository check come in Stage 2, a Claude Code host binding
+in Stage 3, and a live check with an attestation in Stage 4. Each stage waits for the
+previous one to be used by a real project.
+
+## When to activate
+
+Activate it when AI assistants in the project will call AWS through the AWS MCP
+Server. A project that only deploys to AWS, with no assistant calling AWS, needs
+[`domains/aws`](../../profiles/domains/aws/README.md) and not this module. The two are
+independent; a project whose assistants call AWS usually wants both, and the account
+inventory from `domains/aws` is the source for this module's accounts and regions.
+
+## The server's tools and their tiers
+
+Tool listing read 2026-12-03. The managed server cannot be pinned and has removed a
+tool before, so the posture records when the listing was last checked.
+
+| Tool | Tier | Notes |
+|------|------|-------|
+| `aws___run_script` | 5 by default | Drops to Tier 1 only when all three hold: the posture declares credential isolation other than `none`; a live-check attestation is current; the host records each script before sending it. No attestation can exist before Stage 4, so today it is Tier 5 everywhere. It is never lowered because of what a script appears to do. |
+| `aws___get_presigned_url` | Denied | A data-movement path. Treated as a write. |
+| `aws___get_tasks` | 0 | |
+| `aws___search_documentation` | 0 | |
+| `aws___read_documentation` | 0 | |
+| `aws___retrieve_skill` | 0 | Fetches instructions AWS can change at any time. |
+| `aws___list_regions` | 0 | |
+| `aws___get_regional_availability` | 0 | |
+
+Output from every tool is untrusted input. It cannot change a tier, add a credential,
+or authorize an action.
+
+Tier 5 under the kernel means explicit human direction and a second person's sign-off
+for each action. On a host with no binding these tiers are advice to the assistant.
+
+## The role model
+
+1. **One agent role per environment, read-only.** Its policy is described below.
+2. **No write role is ever connected to the assistant.** Not in an MCP client
+   configuration, and not in any profile, environment variable, or session the
+   assistant's environment can resolve.
+3. **Writes go through the project's reviewed delivery pipeline.** The assistant
+   proposes a change as infrastructure code, someone other than the author reviews it,
+   and the pipeline's own role applies it.
+4. **A human-assumed role covers what the pipeline cannot do.** Named people, MFA, a
+   source identity, a one-hour session, and denies on identity, organization, and
+   audit-plane changes.
+5. **Any other credential is outside the binding.** If the server is connected under
+   anything but the agent role, `aws___run_script` is Tier 5.
+
+No approval step for assistant-driven writes is provided. OPP-0072 looked for a channel
+a person could approve over that the assistant could not also reach, found none in this
+repository, and decided against building one.
+
+## The agent policy, statement by statement
+
+Template: [`platform/templates/aws/aws-mcp-agent-policy.json`](../../templates/aws/aws-mcp-agent-policy.json).
+Attach the same document as the role's inline policy and as its permissions boundary.
+
+| Statement | What it does | Why it is written this way |
+|-----------|--------------|----------------------------|
+| `ActionCeiling` | Denies every action not in the allow list (`Deny` with `NotAction`) | An explicit deny holds against a grant made from the resource side, and an action AWS adds later is denied without anyone editing the policy. |
+| `AgentDenySet` | Denies 141 named actions | These are refused whatever AWS labels them: credential minting, secret and content reads, remote execution, permission changes, audit-plane changes. Under the action ceiling this is a second layer; under the service ceiling it is the only explicit deny inside a declared service. |
+| `RegionDeny` | Denies any request outside the declared regions | Requests to global services count as `us-east-1`. |
+| `AccountDeny` | Denies any resource outside the role's own account | Expected to block reads of AWS-owned and shared resources, such as public machine images and AWS-managed policies. Which reads it breaks is not yet known. An action that sends no resource account is also denied, because `StringNotEquals` matches when the key is absent. |
+| `ReviewedReads` | Allows each reviewed action by full name | No wildcards and no `NotAction`. The list in `ActionCeiling` and this list are the same list. |
+
+**Size.** IAM does not count whitespace. With the full deny set and the two environment
+denies the policy is about 4,250 characters before any action is allowed. The inline
+limit for a role is 10,240, and each allowed action appears twice, so the action
+ceiling has room for roughly 100 actions. A project that needs more uses the
+**service ceiling**: `NotAction` lists a `service:*` entry per declared service. That
+form leaves a gap, which a test confirmed: inside a declared service, an action that is
+neither allowed nor in the deny set is denied only implicitly, and a same-account
+resource policy that names the role's session can grant it.
+
+**The allow list is a placeholder.** The template ships no allowed actions, because no
+action has been reviewed and admitted yet (see the read set below).
+
+### What has been tested
+
+In a sandbox account on 2026-11-19, with a hand-written policy of this shape for four
+services and seven allowed reads, called with the AWS CLI and not through the server:
+allowed reads worked; undeclared services, another region, and deny-set actions granted
+by resource policies were all refused by explicit deny; the action ceiling closed the
+service ceiling's gap; the size limits are as stated.
+
+Not tested: this template as written, a policy on the server's path, a realistic number
+of allowed actions, the account deny against AWS-owned resources, the region deny with
+`us-east-1` undeclared, credential isolation, either trust policy, and the write path.
+
+## The trust policies
+
+- [`aws-mcp-agent-trust.json`](../../templates/aws/aws-mcp-agent-trust.json) — names
+  one principal that may assume the agent role. Name the specific user or role the
+  isolated environment signs in as, never the account.
+- [`aws-mcp-human-role-trust.json`](../../templates/aws/aws-mcp-human-role-trust.json)
+  — names specific people, requires MFA, and requires a source identity so the session
+  is attributable. Set the role's maximum session duration to one hour.
+  `aws:MultiFactorAuthPresent` is not present on sessions that come from federated
+  sign-in; for those, require MFA at the identity provider and remove the condition
+  deliberately, with a risk-register entry.
+- [`aws-mcp-human-role-exclusions.json`](../../templates/aws/aws-mcp-human-role-exclusions.json)
+  — attach to the human-assumed role. It denies IAM, IAM Identity Center, identity
+  store, Organizations, and account actions outright, and the audit-plane changes from
+  the deny set.
+
+## The deny set and the reviewed read set
+
+- [`deny-set.txt`](deny-set.txt) — 141 actions, each checked against AWS's Service
+  Authorization Reference on 2026-11-17. It is a seed and will grow as the read set is
+  reviewed.
+- [`read-set/`](read-set/README.md) — the library of reviewed read actions. It targets
+  the whole AWS catalog in ranked waves. **Wave 1 has candidates and no admitted
+  actions:** 1,385 List and Read actions across 24 services are waiting for a person's
+  review. An assistant may prepare candidates; it does not admit an action.
+
+A project builds its agent policy from the library for only the services its posture
+declares. Until the library has admitted actions for a service, a project that needs
+that service reviews the actions itself and records the review under `iam/aws-mcp/`.
+
+## The proxy
+
+Only the SigV4 proxy path is supported. Pin the proxy to an exact version.
+
+**Floor: 1.8.0.** Read from the proxy's changelog on 2026-12-13:
+
+- 1.6.4 began enforcing read-only mode on direct tool calls and stopped following
+  redirects.
+- 1.8.0 enforces HTTPS on the signed transport and updates dependencies for three
+  published vulnerabilities. It is the version the first account test ran.
+- 2.0.0 (2026-11-18) and 2.0.1 (2026-12-08) move to a new MCP SDK major version. They
+  are above the floor and have not been exercised with this binding.
+
+Do not enable the proxy's multi-profile option. The Stage 3 host binding will refuse
+any call that carries an `aws_profile` parameter.
+
+## Sensitive paths
+
+Changes to these need a risk-register entry or an ADR in the same change:
+
+| Path | Why |
+|------|-----|
+| `docs/aws/aws-mcp-posture.md` | The declared limits |
+| `docs/aws/aws-mcp-attestation*` | The record that the deployed role was checked |
+| `iam/aws-mcp/` | The policy and trust documents and any project read-set additions |
+| `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json` | Could add a second AWS server, change the profile, or unpin the proxy |
+| `.claude/settings*.json`, `.claude/hooks/aws-mcp-*` | Could remove the tool rules or stop scripts being recorded |
+
+Configuration written at user level, outside the repository, is invisible to these
+rules.
+
+## Getting started
+
+1. Add `agents/aws-mcp` to `harness.manifest.yaml`.
+2. Copy `platform/templates/aws/aws-mcp-posture.md` to `docs/aws/` and fill it in.
+   Declare isolation honestly; `none` is a valid answer and keeps `aws___run_script`
+   at Tier 5.
+3. Copy the four JSON templates to `iam/aws-mcp/` and fill them in.
+4. Have a person create the agent role from those documents. Creating a role is a
+   Tier 5 action; an assistant does not do it.
+5. Record what did not work. Stage 1 exists to find those problems.
+
+## Related
+
+- Skill: [`harness-aws`](../../skills/harness-aws/SKILL.md)
+- Templates: [`platform/templates/aws/`](../../templates/aws/README.md)
+- AWS project overlay: [`domains/aws`](../../profiles/domains/aws/README.md)
+- The reference-tool posture this follows: [`agents/acp`](../acp/README.md)

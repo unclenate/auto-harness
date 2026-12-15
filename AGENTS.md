@@ -179,3 +179,4 @@ eight native skills:
 - `harness-agentic-interfaces` — in-product copilot / generative-UI / conversational-primary surfaces (`domains/agentic-interfaces` active)
 - `harness-mcp` — producer-side MCP work (`architectures/mcp-server` active)
 - `harness-digital-twin` — digital-twin / scenario-runtime governance (`management/digital-twin` active)
+- `harness-aws` — AWS work under the trust tiers (`domains/aws` or `agents/aws-mcp` active)

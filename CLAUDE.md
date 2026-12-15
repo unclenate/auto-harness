@@ -34,6 +34,7 @@ the client when their description matches the active task:
 - **`harness-agentic-interfaces`** — when working in a consumer project that ships an in-product agent surface (`domains/agentic-interfaces` active)
 - **`harness-mcp`** — when working in a consumer project that produces its own MCP server (`architectures/mcp-server` active)
 - **`harness-digital-twin`** — only when the consumer project has the `management/digital-twin` overlay active (twin-profile maturity ladder, scenario epistemic-discipline contract)
+- **`harness-aws`** — only when the consumer project has `domains/aws` or `agents/aws-mcp` active (account inventory, editing versus applying infrastructure, AWS MCP Server tool tiers and role model)
 
 ## Companion-Rule Reflex
 

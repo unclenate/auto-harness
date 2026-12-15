@@ -396,6 +396,8 @@ for projects with the `architectures/intelligent-model-routing` overlay
 | AWS account inventory | `domains/aws` | `templates/aws/account-inventory.md` |
 | AWS deploy identity | `domains/aws` (optional) | `templates/aws/deploy-identity.md` |
 | AWS risk register | `domains/aws` (optional) | `templates/aws/risk-register-aws.md` |
+| AWS MCP posture | `agents/aws-mcp` | `templates/aws/aws-mcp-posture.md` |
+| AWS MCP risk register | `agents/aws-mcp` (optional) | `templates/aws/risk-register-aws-mcp.md` |
 
 ### Healthcare Templates
 

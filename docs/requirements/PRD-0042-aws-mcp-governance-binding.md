@@ -6,7 +6,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # PRD-0042: AWS MCP Server Governance Binding — `agents/aws-mcp`
 
-**Version:** 1.1 | **Owner:** @unclenate | **Last Updated:** 2026-12-07 | **Review Cycle:** On-change
+**Version:** 1.2 | **Owner:** @unclenate | **Last Updated:** 2026-12-13 | **Review Cycle:** On-change
 
 **Status:** Proposed
 **Date:** 2026-12-03
@@ -248,6 +248,16 @@ Still open, carried from OPP-0072 and owed an answer by the stage named:
 - Whether a presigned URL obtained by the agent role fails when used through the tool itself (Stage 3).
 - Whether read-only tool calls are recorded anywhere in CloudTrail (Stage 4).
 - The exact tier values for the module's baseline and ceiling (Stage 1, against `validate-trust-tier.sh`).
+  **Answered 2026-12-13:** declared Tier 1 with an equal ceiling of 1. Reads and analysis are Tier 1 in the
+  kernel's model, and the module's sensitive paths match none of the validator's Tier 4 or Tier 5 samples.
+
+Stage 1 is being built in more than one PR. The first carries the module, the posture, the reference
+policies, the deny set, and the skill. It ships wave 1 of the read set as candidates only: 1,385 actions
+awaiting a person's review, none admitted. The reference agent policy therefore carries a placeholder where
+its allowed actions go. The proxy floor is set at 1.8.0. The optional service control policy template
+(FR-S01) is not in the first PR. The deny set and the read-set library live with the module under
+`platform/agents/aws-mcp/`, not under `platform/templates/aws/` as the Stage 1 list above says, because the
+harness maintains them and a project does not copy them.
 
 Answered 2026-12-04 by the maintainer: AI assistants will call AWS in the first consumer project, so all four
 stages apply. The account inventory proposed in
@@ -258,7 +268,9 @@ accounts and regions.
 
 - **Facts about AWS carry a date.** Read on 2026-12-03: the server's tool list (eight tools, unchanged from
   OPP-0072); the presence of `aws:ViaAWSMCPService`, `aws:CalledViaAWSMCP`, and `aws:IsMcpServiceAction` in
-  the IAM condition-key reference; proxy version 1.6.3 with multi-profile support from 1.6.0. Not re-read: the
+  the IAM condition-key reference; proxy multi-profile support from 1.6.0. (This line first gave 1.6.3 as the
+  current proxy version. That was wrong: read from the package index and the changelog on 2026-12-13, 1.6.3
+  dates from 2026-06-26, and the current release is 2.0.1, a new major version not yet exercised here.) Not re-read: the
   two AWS Security Blog posts OPP-0072 cites (the pages could not be fetched), the CloudTrail event shape, and
   the action snapshot counts. Each stage re-reads what it depends on.
 - **The managed server cannot be pinned.** The posture records the tool listing it was last checked against.

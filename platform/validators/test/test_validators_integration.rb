@@ -1734,6 +1734,23 @@ class TestValidateListCompleteness < Minitest::Test
     end
   end
 
+  # A module path mentioned in another entry's prose must not satisfy the
+  # SUMMARY.md nav check (found 2026-12-16: OPP-0072's entry masked aws-mcp).
+  def test_summary_module_row_missing_fails_despite_prose_mention
+    { "agents/test-agent" => "agent module",
+      "profiles/management/test-mod" => "profile module" }.each do |mod, label|
+      Dir.mktmpdir do |tmp|
+        write_complete_fixture(tmp)
+        summary = File.join(tmp, "SUMMARY.md")
+        kept = File.readlines(summary).reject { |l| l.include?("(platform/#{mod}/README.md)") }
+        File.write(summary, kept.join + "* [Other](docs/adr/ADR-0001-test.md) — see `platform/#{mod}/` for more\n")
+        _out, err, code = run_validator("validate-list-completeness.sh", tmp)
+        assert_equal 1, code, "prose mention of #{mod} must not satisfy the nav check"
+        assert_match(/missing #{label} row/, err)
+      end
+    end
+  end
+
   def test_adr_missing_from_docs_readme_fails
     Dir.mktmpdir do |tmp|
       write_complete_fixture(tmp)

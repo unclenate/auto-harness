@@ -307,7 +307,8 @@ if [[ -d platform/profiles ]]; then
     dir="${rel%/module.yaml}/"
     family_slug="$dir"
     checks_run=$((checks_run + 1))
-    assert_contains "SUMMARY.md" "$family_slug" "$family_slug" "profile module"
+    # Anchor on the README link target: a bare path also appears in OPP prose.
+    assert_contains "SUMMARY.md" "](platform/${dir}README.md)" "$family_slug" "profile module"
   done < <(find platform/profiles -name module.yaml | sort)
 fi
 
@@ -320,7 +321,8 @@ if [[ -d platform/agents ]]; then
     rel="${mod#platform/}"
     dir="${rel%/module.yaml}/"
     checks_run=$((checks_run + 1))
-    assert_contains "SUMMARY.md" "$dir" "$dir" "agent module"
+    # Anchor on the README link target: a bare path also appears in OPP prose.
+    assert_contains "SUMMARY.md" "](platform/${dir}README.md)" "$dir" "agent module"
   done < <(find platform/agents -mindepth 2 -maxdepth 2 -name module.yaml | sort)
 fi
 

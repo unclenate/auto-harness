@@ -9,7 +9,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 **Status:** accepted
 **Owner:** @unclenate
 **Created:** 2026-11-17
-**Last Updated:** 2026-12-13
+**Last Updated:** 2026-12-16
 **Confidence:** low (the design is in its third revision. Its agent-role policy was exercised by hand in a sandbox account on 2026-11-19 and the explicit denies held; the generator, the validator, credential isolation, and the write path are untested, and there is no AWS consumer to try the contract against. The factual base is firmer than the design: the tool surface, IAM context keys, and audit events were re-read from AWS's current documentation and a live tool listing on 2026-11-17, and a first account test that day recorded what CloudTrail captures for `aws___run_script` calls, in one region and on the proxy path only)
 
 ---
@@ -86,7 +86,7 @@ Govern the AWS MCP Server as an external target, in the reference-tool posture `
    - **An agent deny set.** Explicit `Deny` statements for the actions the agent must never hold whatever AWS labels them: role assumption and every other credential-minting action, all identity and permissions writes, secret and data-content reads, remote execution, and audit-plane changes. The appendix seeds it. Because these are explicit denies they also defeat a grant made from the other side, such as a resource policy or another role's trust policy that names the agent role.
    - **An enumerated allow.** `Allow` statements list each permitted action by full name, with no wildcards and no `NotAction`. The list is the **reviewed read set**: actions a person has reviewed and admitted, service by service. AWS's access-level metadata proposes candidates (List-level actions first) and is never the admission rule, so an action AWS has not annotated, or has labeled Read while it executes code, mints a token, or returns a secret, is not admitted by default. An action AWS adds later is in no list and stays denied.
    - **Environment denies.** Explicit `Deny` for any region outside the declared set (`aws:RequestedRegion`) and any resource outside the role's own account (`aws:ResourceAccount`).
-   - **The same documents are the role's permissions boundary.** A policy attached to the role later cannot widen it, and the deny set covers the actions that would change the boundary.
+   - **The same documents are the role's permissions boundary.** A policy attached to the role later cannot widen it, and the deny set covers the actions that would change the boundary. *Corrected 2026-12-16:* a boundary must be a managed policy, limited to 6,144 characters, so the full document fits only up to about 30 allowed actions. The module now uses the allow statement alone as the boundary and keeps the explicit denies in the inline policy. The split is untested.
 
    Sizing drives the service scoping. A snapshot of AWS's Service Authorization Reference taken 2026-11-17 covers 458 services and 22,651 actions, 9,838 of them List or Read; enumerating those would take about 330,000 characters against a managed-policy limit of 6,144. Every List and Read action of ten common services comes to about 26,600 characters, which fits in a handful of managed policies before any review removes actions. The snapshot carries no content version and no retrievable history, so the consumer vendors it and records its hash.
 

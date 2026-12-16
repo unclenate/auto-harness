@@ -21,3 +21,7 @@ service prefixes.
 credential. It is a prompt for the reviewer and decides nothing.
 
 Read on 2026-12-13: the index listed 476 services; wave 1 holds 3,455 actions in total.
+
+`decision` is one of: blank (undecided, so denied), `refuse` (in the deny set), `nominated` (an assistant
+proposes it, still denied), or `admit` (a person admitted it, named in `reviewed_by`). The 157 nominations
+and the reasons are in [wave-1-nominations.md](wave-1-nominations.md).

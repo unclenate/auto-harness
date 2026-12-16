@@ -89,7 +89,9 @@ repository, and decided against building one.
 ## The agent policy, statement by statement
 
 Template: [`platform/templates/aws/aws-mcp-agent-policy.json`](../../templates/aws/aws-mcp-agent-policy.json).
-Attach the same document as the role's inline policy and as its permissions boundary.
+Attach it as the role's inline policy. For the role's permissions boundary, use
+[`aws-mcp-agent-boundary.json`](../../templates/aws/aws-mcp-agent-boundary.json), which
+holds only the `ReviewedReads` statement with the same allow list.
 
 | Statement | What it does | Why it is written this way |
 |-----------|--------------|----------------------------|
@@ -99,10 +101,20 @@ Attach the same document as the role's inline policy and as its permissions boun
 | `AccountDeny` | Denies any resource outside the role's own account | Expected to block reads of AWS-owned and shared resources, such as public machine images and AWS-managed policies. Which reads it breaks is not yet known. An action that sends no resource account is also denied, because `StringNotEquals` matches when the key is absent. |
 | `ReviewedReads` | Allows each reviewed action by full name | No wildcards and no `NotAction`. The list in `ActionCeiling` and this list are the same list. |
 
+**Why the boundary is a separate, smaller document.** A boundary must be a managed
+policy, and a managed policy is limited to 6,144 characters. The full document fits that
+limit only up to about 30 allowed actions. An earlier version of this page said to use
+the full document for both, which was wrong for anything larger. The boundary caps what
+the role's identity policies can allow, so a policy attached later cannot widen it. The
+explicit denies live only in the inline policy: if that policy is removed, a resource
+policy naming the role's session is no longer refused. This split has not been tested in
+an account; the 2026-11-19 test used one document for both. A project whose full document
+fits 6,144 characters can still use it for both.
+
 **Size.** IAM does not count whitespace. With the full deny set and the two environment
 denies the policy is about 4,250 characters before any action is allowed. The inline
 limit for a role is 10,240, and each allowed action appears twice, so the action
-ceiling has room for roughly 100 actions. A project that needs more uses the
+ceiling has room for roughly 90 actions. A project that needs more uses the
 **service ceiling**: `NotAction` lists a `service:*` entry per declared service. That
 form leaves a gap, which a test confirmed: inside a declared service, an action that is
 neither allowed nor in the deny set is denied only implicitly, and a same-account
@@ -146,8 +158,9 @@ of allowed actions, the account deny against AWS-owned resources, the region den
   reviewed.
 - [`read-set/`](read-set/README.md) — the library of reviewed read actions. It targets
   the whole AWS catalog in ranked waves. **Wave 1 has candidates and no admitted
-  actions:** 1,385 List and Read actions across 24 services are waiting for a person's
-  review. An assistant may prepare candidates; it does not admit an action.
+  actions:** of 1,385 List and Read candidates, 157 are
+  [nominated](read-set/wave-1-nominations.md) for a person to admit, and the rest stay
+  denied. An assistant may nominate; it does not admit an action.
 
 A project builds its agent policy from the library for only the services its posture
 declares. Until the library has admitted actions for a service, a project that needs
@@ -190,7 +203,7 @@ rules.
 2. Copy `platform/templates/aws/aws-mcp-posture.md` to `docs/aws/` and fill it in.
    Declare isolation honestly; `none` is a valid answer and keeps `aws___run_script`
    at Tier 5.
-3. Copy the four JSON templates to `iam/aws-mcp/` and fill them in.
+3. Copy the five JSON templates to `iam/aws-mcp/` and fill them in.
 4. Have a person create the agent role from those documents. Creating a role is a
    Tier 5 action; an assistant does not do it.
 5. Record what did not work. Stage 1 exists to find those problems.

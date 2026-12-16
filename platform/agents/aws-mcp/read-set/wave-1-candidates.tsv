@@ -15,32 +15,32 @@ s3:GetAccessPointPolicy	Read	no	yes
 s3:GetAccessPointPolicyForObjectLambda	Read	no	yes		
 s3:GetAccessPointPolicyStatus	Read	no	yes		
 s3:GetAccessPointPolicyStatusForObjectLambda	Read	no	yes		
-s3:GetAccountPublicAccessBlock	Read	no	no		
+s3:GetAccountPublicAccessBlock	Read	no	no	nominated	
 s3:GetAnalyticsConfiguration	Read	no	no		
 s3:GetBucketAbac	Read	no	no		
 s3:GetBucketAcl	Read	no	no		
-s3:GetBucketCORS	Read	no	no		
+s3:GetBucketCORS	Read	no	no	nominated	
 s3:GetBucketDefaultStorageClass	Read	no	no		
-s3:GetBucketLocation	Read	no	no		
-s3:GetBucketLogging	Read	no	yes		
+s3:GetBucketLocation	Read	no	no	nominated	
+s3:GetBucketLogging	Read	no	yes	nominated	
 s3:GetBucketMetadataTableConfiguration	Read	no	no		
-s3:GetBucketNotification	Read	no	no		
+s3:GetBucketNotification	Read	no	no	nominated	
 s3:GetBucketObjectLockConfiguration	Read	no	yes		
-s3:GetBucketOwnershipControls	Read	no	no		
+s3:GetBucketOwnershipControls	Read	no	no	nominated	
 s3:GetBucketPolicy	Read	no	yes		
-s3:GetBucketPolicyStatus	Read	no	yes		
-s3:GetBucketPublicAccessBlock	Read	no	no		
+s3:GetBucketPolicyStatus	Read	no	yes	nominated	
+s3:GetBucketPublicAccessBlock	Read	no	no	nominated	
 s3:GetBucketRequestPayment	Read	no	no		
-s3:GetBucketTagging	Read	no	no		
-s3:GetBucketVersioning	Read	no	no		
+s3:GetBucketTagging	Read	no	no	nominated	
+s3:GetBucketVersioning	Read	no	no	nominated	
 s3:GetBucketWebsite	Read	no	no		
 s3:GetDataAccess	Read	yes	yes	refuse	
-s3:GetEncryptionConfiguration	Read	no	yes		
+s3:GetEncryptionConfiguration	Read	no	yes	nominated	
 s3:GetIncompleteUpload	Read	no	no		
 s3:GetIntelligentTieringConfiguration	Read	no	no		
 s3:GetInventoryConfiguration	Read	no	no		
 s3:GetJobTagging	Read	no	no		
-s3:GetLifecycleConfiguration	Read	no	no		
+s3:GetLifecycleConfiguration	Read	no	no	nominated	
 s3:GetMetricsConfiguration	Read	no	no		
 s3:GetMultiRegionAccessPoint	Read	no	no		
 s3:GetMultiRegionAccessPointPolicy	Read	no	yes		
@@ -62,7 +62,7 @@ s3:GetObjectVersionAttributes	Read	no	yes
 s3:GetObjectVersionForReplication	Read	no	yes		
 s3:GetObjectVersionTagging	Read	no	yes		
 s3:GetObjectVersionTorrent	Read	no	yes		
-s3:GetReplicationConfiguration	Read	no	no		
+s3:GetReplicationConfiguration	Read	no	no	nominated	
 s3:GetStorageLensConfiguration	Read	no	no		
 s3:GetStorageLensConfigurationTagging	Read	no	no		
 s3:GetStorageLensDashboard	Read	no	no		
@@ -72,7 +72,7 @@ s3:ListAccessGrantsInstances	List	no	no
 s3:ListAccessGrantsLocations	List	no	no		
 s3:ListAccessPoints	List	no	no		
 s3:ListAccessPointsForObjectLambda	List	no	yes		
-s3:ListAllMyBuckets	List	no	no		
+s3:ListAllMyBuckets	List	no	no	nominated	
 s3:ListBucket	List	no	no		
 s3:ListBucketMultipartUploads	List	no	no		
 s3:ListBucketVersions	List	no	no		
@@ -92,7 +92,7 @@ sso:DescribeApplicationAssignment	Read	no	no
 sso:DescribeApplicationProvider	Read	no	no		
 sso:DescribeInstance	Read	no	no		
 sso:DescribeInstanceAccessControlAttributeConfiguration	Read	no	no		
-sso:DescribePermissionSet	Read	no	no		
+sso:DescribePermissionSet	Read	no	no	nominated	
 sso:DescribePermissionSetProvisioningStatus	Read	no	no		
 sso:DescribeRegion	Read	no	no		
 sso:DescribeRegisteredRegions	Read	no	no		
@@ -131,10 +131,10 @@ sso:ListApplicationTemplates	List	no	no
 sso:ListApplications	List	no	no		
 sso:ListCustomerManagedPolicyReferencesInPermissionSet	List	no	yes		
 sso:ListDirectoryAssociations	Read	no	no		
-sso:ListInstances	List	no	no		
+sso:ListInstances	List	no	no	nominated	
 sso:ListManagedPoliciesInPermissionSet	List	no	no		
 sso:ListPermissionSetProvisioningStatus	List	no	no		
-sso:ListPermissionSets	List	no	no		
+sso:ListPermissionSets	List	no	no	nominated	
 sso:ListPermissionSetsProvisionedToAccount	List	no	no		
 sso:ListProfileAssociations	Read	no	no		
 sso:ListProfiles	List	no	no		
@@ -144,7 +144,7 @@ sso:ListTrustedTokenIssuers	List	no	yes
 sso:SearchGroups	Read	no	no		
 sso:SearchUsers	Read	no	no		
 sts:GetAccessKeyInfo	Read	no	no		
-sts:GetCallerIdentity	Read	no	no		
+sts:GetCallerIdentity	Read	no	no	nominated	
 sts:GetServiceBearerToken	Read	yes	yes	refuse	
 sts:GetSessionToken	Read	yes	yes	refuse	
 sts:GetTrustBundles	Read	no	no		
@@ -207,8 +207,8 @@ bedrock:GetFlow	Read	no	no
 bedrock:GetFlowAlias	Read	no	no		
 bedrock:GetFlowExecution	Read	no	no		
 bedrock:GetFlowVersion	Read	no	no		
-bedrock:GetFoundationModel	Read	no	no		
-bedrock:GetFoundationModelAvailability	Read	no	no		
+bedrock:GetFoundationModel	Read	no	no	nominated	
+bedrock:GetFoundationModelAvailability	Read	no	no	nominated	
 bedrock:GetGuardrail	Read	no	no		
 bedrock:GetImportedModel	Read	no	no		
 bedrock:GetInferenceProfile	Read	no	no		
@@ -224,7 +224,7 @@ bedrock:GetModelCustomizationJob	Read	no	no
 bedrock:GetModelEvaluationJob	Read	no	no		
 bedrock:GetModelImportJob	Read	no	no		
 bedrock:GetModelInvocationJob	Read	no	no		
-bedrock:GetModelInvocationLoggingConfiguration	Read	no	yes		
+bedrock:GetModelInvocationLoggingConfiguration	Read	no	yes	nominated	
 bedrock:GetOrganizationDataRetentionStorage	Read	no	yes		
 bedrock:GetProject	Read	no	no		
 bedrock:GetProjectDataRetentionStorage	Read	no	yes		
@@ -254,7 +254,7 @@ bedrock:ListAgentAliases	List	no	no
 bedrock:ListAgentCollaborators	List	no	no		
 bedrock:ListAgentKnowledgeBases	List	no	no		
 bedrock:ListAgentVersions	List	no	no		
-bedrock:ListAgents	List	no	no		
+bedrock:ListAgents	List	no	no	nominated	
 bedrock:ListAnthropicAgentVersions	List	no	no		
 bedrock:ListAnthropicAgents	List	no	no		
 bedrock:ListAnthropicMemoryStores	List	no	no		
@@ -266,7 +266,7 @@ bedrock:ListAutomatedReasoningPolicyTestCases	List	no	yes
 bedrock:ListAutomatedReasoningPolicyTestResults	List	no	yes		
 bedrock:ListBlueprints	List	no	no		
 bedrock:ListCustomModelDeployments	List	no	no		
-bedrock:ListCustomModels	List	no	no		
+bedrock:ListCustomModels	List	no	no	nominated	
 bedrock:ListDataAutomationLibraries	List	no	yes		
 bedrock:ListDataAutomationLibraryEntities	List	no	yes		
 bedrock:ListDataAutomationLibraryIngestionJobs	List	no	yes		
@@ -280,15 +280,15 @@ bedrock:ListFlowExecutions	List	no	no
 bedrock:ListFlowVersions	List	no	no		
 bedrock:ListFlows	List	no	no		
 bedrock:ListFoundationModelAgreementOffers	List	no	no		
-bedrock:ListFoundationModels	List	no	no		
-bedrock:ListGuardrails	List	no	no		
+bedrock:ListFoundationModels	List	no	no	nominated	
+bedrock:ListGuardrails	List	no	no	nominated	
 bedrock:ListImportedModels	List	no	no		
-bedrock:ListInferenceProfiles	List	no	no		
+bedrock:ListInferenceProfiles	List	no	no	nominated	
 bedrock:ListIngestionJobs	List	no	no		
 bedrock:ListInvocationSteps	List	no	no		
 bedrock:ListInvocations	List	no	no		
 bedrock:ListKnowledgeBaseDocuments	List	no	yes		
-bedrock:ListKnowledgeBases	List	no	no		
+bedrock:ListKnowledgeBases	List	no	no	nominated	
 bedrock:ListMarketplaceModelEndpoints	Read	no	no		
 bedrock:ListModelCopyJobs	List	no	no		
 bedrock:ListModelCustomizationJobs	List	no	no		
@@ -298,7 +298,7 @@ bedrock:ListModelInvocationJobs	List	no	no
 bedrock:ListProjects	List	no	no		
 bedrock:ListPromptRouters	List	no	no		
 bedrock:ListPrompts	List	no	no		
-bedrock:ListProvisionedModelThroughputs	List	no	no		
+bedrock:ListProvisionedModelThroughputs	List	no	no	nominated	
 bedrock:ListRetrievalInstructionVersions	List	no	no		
 bedrock:ListRetrievalInstructions	List	no	no		
 bedrock:ListSessions	List	no	yes		
@@ -317,15 +317,15 @@ secretsmanager:GetResourcePolicy	Read	no	yes
 secretsmanager:GetSecretValue	Read	yes	yes	refuse	
 secretsmanager:ListResourcePolicies	Read	no	no		
 secretsmanager:ListSecretVersionIds	Read	no	yes		
-secretsmanager:ListSecrets	List	no	yes		
-sqs:GetQueueAttributes	Read	no	no		
-sqs:GetQueueUrl	Read	no	yes		
-sqs:ListDeadLetterSourceQueues	Read	no	no		
+secretsmanager:ListSecrets	List	no	yes	nominated	
+sqs:GetQueueAttributes	Read	no	no	nominated	
+sqs:GetQueueUrl	Read	no	yes	nominated	
+sqs:ListDeadLetterSourceQueues	Read	no	no	nominated	
 sqs:ListMessageMoveTasks	Read	no	yes		
-sqs:ListQueueTags	Read	no	no		
-sqs:ListQueues	Read	no	no		
+sqs:ListQueueTags	Read	no	no	nominated	
+sqs:ListQueues	Read	no	no	nominated	
 sqs:ReceiveMessage	Read	yes	yes	refuse	
-lambda:GetAccountSettings	Read	no	no		
+lambda:GetAccountSettings	Read	no	no	nominated	
 lambda:GetAlias	Read	no	no		
 lambda:GetCapacityProvider	Read	no	no		
 lambda:GetCodeSigningConfig	Read	no	yes		
@@ -335,12 +335,12 @@ lambda:GetDurableExecutionState	Read	no	no
 lambda:GetEventSourceMapping	Read	no	no		
 lambda:GetFunction	Read	yes	no	refuse	
 lambda:GetFunctionCodeSigningConfig	Read	no	yes		
-lambda:GetFunctionConcurrency	Read	no	no		
+lambda:GetFunctionConcurrency	Read	no	no	nominated	
 lambda:GetFunctionConfiguration	Read	no	no		
 lambda:GetFunctionEventInvokeConfig	Read	no	yes		
 lambda:GetFunctionRecursionConfig	Read	no	yes		
 lambda:GetFunctionScalingConfig	Read	no	yes		
-lambda:GetFunctionUrlConfig	Read	no	yes		
+lambda:GetFunctionUrlConfig	Read	no	yes	nominated	
 lambda:GetLayer	Read	no	no		
 lambda:GetLayerVersion	Read	no	no		
 lambda:GetLayerVersionPolicy	Read	no	yes		
@@ -349,7 +349,7 @@ lambda:GetMicrovmImage	Read	no	no
 lambda:GetMicrovmImageBuild	Read	no	no		
 lambda:GetMicrovmImageVersion	Read	no	no		
 lambda:GetNetworkConnector	Read	no	no		
-lambda:GetPolicy	Read	no	yes		
+lambda:GetPolicy	Read	no	yes	nominated	
 lambda:GetProvisionedConcurrencyConfig	Read	no	yes		
 lambda:GetResourcePolicy	Read	no	yes		
 lambda:GetRuntime	Read	no	no		
@@ -360,18 +360,18 @@ lambda:GetWebAccountSettings	Read	no	no
 lambda:GetWebFunction	Read	no	no		
 lambda:GetWebFunctionEndpoint	Read	no	no		
 lambda:GetWebFunctionRevision	Read	no	no		
-lambda:ListAliases	List	no	no		
+lambda:ListAliases	List	no	no	nominated	
 lambda:ListCapacityProviders	List	no	no		
 lambda:ListCodeSigningConfigs	List	no	yes		
 lambda:ListDurableExecutionsByFunction	List	no	no		
-lambda:ListEventSourceMappings	List	no	no		
+lambda:ListEventSourceMappings	List	no	no	nominated	
 lambda:ListFunctionEventInvokeConfigs	List	no	yes		
-lambda:ListFunctionUrlConfigs	List	no	yes		
+lambda:ListFunctionUrlConfigs	List	no	yes	nominated	
 lambda:ListFunctionVersionsByCapacityProvider	List	no	no		
 lambda:ListFunctions	List	no	no		
 lambda:ListFunctionsByCodeSigningConfig	List	no	yes		
 lambda:ListLayerVersions	List	no	no		
-lambda:ListLayers	List	no	no		
+lambda:ListLayers	List	no	no	nominated	
 lambda:ListManagedMicrovmImageVersions	List	no	no		
 lambda:ListManagedMicrovmImages	List	no	no		
 lambda:ListMicrovmImageBuilds	List	no	no		
@@ -380,11 +380,11 @@ lambda:ListMicrovmImages	List	no	no
 lambda:ListMicrovms	List	no	no		
 lambda:ListNetworkConnectorVersions	List	no	no		
 lambda:ListNetworkConnectors	List	no	no		
-lambda:ListProvisionedConcurrencyConfigs	List	no	no		
+lambda:ListProvisionedConcurrencyConfigs	List	no	no	nominated	
 lambda:ListRuntimeAliases	List	no	no		
 lambda:ListRuntimeVersions	List	no	no		
 lambda:ListRuntimes	List	no	no		
-lambda:ListTags	Read	no	no		
+lambda:ListTags	Read	no	no	nominated	
 lambda:ListVersionsByFunction	List	no	no		
 lambda:ListWebFunctionEndpoints	List	no	no		
 lambda:ListWebFunctionRevisions	List	no	no		
@@ -393,7 +393,7 @@ dynamodb:BatchGetItem	Read	no	yes
 dynamodb:ConditionCheckItem	Read	no	yes		
 dynamodb:DescribeBackup	Read	no	no		
 dynamodb:DescribeBulkOperation	Read	no	no		
-dynamodb:DescribeContinuousBackups	Read	no	no		
+dynamodb:DescribeContinuousBackups	Read	no	no	nominated	
 dynamodb:DescribeContributorInsights	Read	no	no		
 dynamodb:DescribeEndpoints	Read	no	no		
 dynamodb:DescribeExport	Read	no	yes		
@@ -401,44 +401,44 @@ dynamodb:DescribeGlobalTable	Read	no	no
 dynamodb:DescribeGlobalTableSettings	Read	no	no		
 dynamodb:DescribeImport	Read	no	no		
 dynamodb:DescribeKinesisStreamingDestination	Read	no	no		
-dynamodb:DescribeLimits	Read	no	no		
+dynamodb:DescribeLimits	Read	no	no	nominated	
 dynamodb:DescribeReservedCapacity	Read	no	no		
 dynamodb:DescribeReservedCapacityOfferings	Read	no	no		
 dynamodb:DescribeStream	Read	no	no		
-dynamodb:DescribeTable	Read	no	no		
+dynamodb:DescribeTable	Read	no	no	nominated	
 dynamodb:DescribeTableReplicaAutoScaling	Read	no	no		
-dynamodb:DescribeTimeToLive	Read	no	no		
+dynamodb:DescribeTimeToLive	Read	no	no	nominated	
 dynamodb:GetAbacStatus	Read	no	no		
 dynamodb:GetItem	Read	no	yes		
 dynamodb:GetRecords	Read	no	yes		
 dynamodb:GetResourcePolicy	Read	no	yes		
 dynamodb:GetShardIterator	Read	no	no		
-dynamodb:ListBackups	List	no	no		
+dynamodb:ListBackups	List	no	no	nominated	
 dynamodb:ListBulkOperations	List	no	no		
 dynamodb:ListContributorInsights	List	no	no		
 dynamodb:ListExports	List	no	yes		
 dynamodb:ListGlobalTables	List	no	no		
 dynamodb:ListImports	List	no	no		
 dynamodb:ListStreams	Read	no	no		
-dynamodb:ListTables	List	no	no		
-dynamodb:ListTagsOfResource	Read	no	no		
+dynamodb:ListTables	List	no	no	nominated	
+dynamodb:ListTagsOfResource	Read	no	no	nominated	
 dynamodb:PartiQLSelect	Read	no	yes		
 dynamodb:Query	Read	yes	yes	refuse	
 dynamodb:ReadDataForReplication	Read	no	yes		
 dynamodb:Scan	Read	yes	yes	refuse	
 dynamodb:SearchVectors	Read	no	no		
 cognito-identity:DescribeIdentity	Read	no	no		
-cognito-identity:DescribeIdentityPool	Read	no	no		
+cognito-identity:DescribeIdentityPool	Read	no	no	nominated	
 cognito-identity:GetCredentialsForIdentity	Read	yes	yes	refuse	
 cognito-identity:GetIdentityPoolAnalytics	Read	no	no		
 cognito-identity:GetIdentityPoolDailyAnalytics	Read	no	no		
-cognito-identity:GetIdentityPoolRoles	Read	no	no		
+cognito-identity:GetIdentityPoolRoles	Read	no	no	nominated	
 cognito-identity:GetIdentityProviderDailyAnalytics	Read	no	no		
 cognito-identity:GetOpenIdToken	Read	no	yes		
 cognito-identity:GetOpenIdTokenForDeveloperIdentity	Read	no	yes		
 cognito-identity:GetPrincipalTagAttributeMap	Read	no	no		
 cognito-identity:ListIdentities	List	no	no		
-cognito-identity:ListIdentityPools	List	no	no		
+cognito-identity:ListIdentityPools	List	no	no	nominated	
 cognito-identity:ListTagsForResource	Read	no	no		
 cognito-identity:LookupDeveloperIdentity	Read	no	no		
 ssm:DescribeActivations	Read	no	no		
@@ -454,8 +454,8 @@ ssm:DescribeDocumentPermission	Read	no	yes
 ssm:DescribeEffectiveInstanceAssociations	Read	no	no		
 ssm:DescribeEffectivePatchesForPatchBaseline	Read	no	no		
 ssm:DescribeInstanceAssociationsStatus	Read	no	no		
-ssm:DescribeInstanceInformation	Read	no	no		
-ssm:DescribeInstancePatchStates	Read	no	no		
+ssm:DescribeInstanceInformation	Read	no	no	nominated	
+ssm:DescribeInstancePatchStates	Read	no	no	nominated	
 ssm:DescribeInstancePatchStatesForPatchGroup	Read	no	no		
 ssm:DescribeInstancePatches	Read	no	no		
 ssm:DescribeInstanceProperties	Read	no	no		
@@ -466,10 +466,10 @@ ssm:DescribeMaintenanceWindowExecutions	List	no	no
 ssm:DescribeMaintenanceWindowSchedule	List	no	no		
 ssm:DescribeMaintenanceWindowTargets	List	no	no		
 ssm:DescribeMaintenanceWindowTasks	List	no	no		
-ssm:DescribeMaintenanceWindows	List	no	no		
+ssm:DescribeMaintenanceWindows	List	no	no	nominated	
 ssm:DescribeMaintenanceWindowsForTarget	List	no	no		
 ssm:DescribeOpsItems	Read	no	yes		
-ssm:DescribeParameters	List	no	yes		
+ssm:DescribeParameters	List	no	yes	nominated	
 ssm:DescribePatchBaselines	List	no	no		
 ssm:DescribePatchGroupState	List	no	no		
 ssm:DescribePatchGroups	List	no	no		
@@ -512,7 +512,7 @@ ssm:ListCloudConnectors	List	no	no
 ssm:ListCommandInvocations	List	no	no		
 ssm:ListCommands	List	no	no		
 ssm:ListComplianceItems	List	no	yes		
-ssm:ListComplianceSummaries	List	no	no		
+ssm:ListComplianceSummaries	List	no	no	nominated	
 ssm:ListDocumentMetadataHistory	List	no	yes		
 ssm:ListDocumentVersions	List	no	yes		
 ssm:ListDocuments	List	no	yes		
@@ -530,17 +530,17 @@ ssm:PutConfigurePackageResult	Read	no	no
 ssm:StartExecutionPreview	Read	no	no		
 ssm:ValidateCloudConnector	Read	no	no		
 kms:DescribeCustomKeyStores	Read	no	no		
-kms:DescribeKey	Read	no	no		
+kms:DescribeKey	Read	no	no	nominated	
 kms:GetKeyLastUsage	Read	no	no		
 kms:GetKeyPolicy	Read	no	yes		
-kms:GetKeyRotationStatus	Read	no	no		
+kms:GetKeyRotationStatus	Read	no	no	nominated	
 kms:GetParametersForImport	Read	no	yes		
 kms:GetPublicKey	Read	no	yes		
-kms:ListAliases	List	no	no		
+kms:ListAliases	List	no	no	nominated	
 kms:ListGrants	List	no	no		
 kms:ListKeyPolicies	List	no	no		
 kms:ListKeyRotations	List	no	no		
-kms:ListKeys	List	no	no		
+kms:ListKeys	List	no	no	nominated	
 kms:ListResourceTags	List	no	no		
 kms:ListRetirableGrants	List	no	no		
 ses:BatchGetMetricData	Read	no	yes		
@@ -578,7 +578,7 @@ ses:GetEmailIdentity	Read	no	no
 ses:GetEmailIdentityPolicies	Read	no	no		
 ses:GetEmailTemplate	Read	no	no		
 ses:GetExportJob	Read	no	yes		
-ses:GetIdentityDkimAttributes	Read	no	no		
+ses:GetIdentityDkimAttributes	Read	no	no	nominated	
 ses:GetIdentityMailFromDomainAttributes	Read	no	no		
 ses:GetIdentityNotificationAttributes	Read	no	no		
 ses:GetIdentityPolicies	Read	no	no		
@@ -591,8 +591,8 @@ ses:GetMultiRegionEndpoint	Read	no	no
 ses:GetRelay	Read	no	no		
 ses:GetReputationEntity	Read	no	no		
 ses:GetRuleSet	Read	no	no		
-ses:GetSendQuota	Read	no	no		
-ses:GetSendStatistics	Read	no	no		
+ses:GetSendQuota	Read	no	no	nominated	
+ses:GetSendStatistics	Read	no	no	nominated	
 ses:GetSuppressedDestination	Read	no	no		
 ses:GetTemplate	Read	no	no		
 ses:GetTenant	Read	no	no		
@@ -604,7 +604,7 @@ ses:ListAddressLists	List	no	no
 ses:ListArchiveExports	List	no	yes		
 ses:ListArchiveSearches	List	no	no		
 ses:ListArchives	List	no	no		
-ses:ListConfigurationSets	List	no	no		
+ses:ListConfigurationSets	List	no	no	nominated	
 ses:ListContactLists	List	no	no		
 ses:ListContacts	List	no	no		
 ses:ListCustomVerificationEmailTemplates	List	no	no		
@@ -646,10 +646,10 @@ logs:DescribeFieldIndexes	List	no	no
 logs:DescribeImportTaskBatches	List	no	no		
 logs:DescribeImportTasks	List	no	no		
 logs:DescribeIndexPolicies	List	no	no		
-logs:DescribeLogGroups	List	no	yes		
-logs:DescribeLogStreams	List	no	yes		
+logs:DescribeLogGroups	List	no	yes	nominated	
+logs:DescribeLogStreams	List	no	yes	nominated	
 logs:DescribeLookupTables	List	no	no		
-logs:DescribeMetricFilters	List	no	no		
+logs:DescribeMetricFilters	List	no	no	nominated	
 logs:DescribeQueries	List	no	no		
 logs:DescribeQueryDefinitions	List	no	yes		
 logs:DescribeResourcePolicies	List	no	no		
@@ -697,9 +697,9 @@ logs:Unmask	Read	no	no
 cloudwatch:BatchGetOmniSloReport	Read	no	no		
 cloudwatch:BatchGetServiceLevelIndicatorReport	Read	no	no		
 cloudwatch:BatchGetServiceLevelObjectiveBudgetReport	Read	no	yes		
-cloudwatch:DescribeAlarmHistory	Read	no	no		
-cloudwatch:DescribeAlarms	Read	no	no		
-cloudwatch:DescribeAlarmsForMetric	Read	no	no		
+cloudwatch:DescribeAlarmHistory	Read	no	no	nominated	
+cloudwatch:DescribeAlarms	Read	no	no	nominated	
+cloudwatch:DescribeAlarmsForMetric	Read	no	no	nominated	
 cloudwatch:DescribeAnomalyDetectors	Read	no	no		
 cloudwatch:DescribeInsightRules	Read	no	no		
 cloudwatch:DetectGroupOutliers	Read	no	no		
@@ -722,9 +722,9 @@ cloudwatch:GetInsightRuleReport	Read	no	no
 cloudwatch:GetIntegration	Read	no	no		
 cloudwatch:GetIntelligenceConfiguration	Read	no	no		
 cloudwatch:GetLookup	Read	no	no		
-cloudwatch:GetMetricData	Read	no	yes		
+cloudwatch:GetMetricData	Read	no	yes	nominated	
 cloudwatch:GetMetricDataQueryDefinition	Read	no	yes		
-cloudwatch:GetMetricStatistics	Read	no	no		
+cloudwatch:GetMetricStatistics	Read	no	no	nominated	
 cloudwatch:GetMetricStream	Read	no	no		
 cloudwatch:GetMetricWidgetImage	Read	no	no		
 cloudwatch:GetMonitoringAssessment	Read	no	no		
@@ -754,7 +754,7 @@ cloudwatch:ListAlarmMuteRules	List	no	no
 cloudwatch:ListAlertContributors	List	no	no		
 cloudwatch:ListAlerts	List	no	no		
 cloudwatch:ListAnomalies	List	no	no		
-cloudwatch:ListDashboards	List	no	no		
+cloudwatch:ListDashboards	List	no	no	nominated	
 cloudwatch:ListDomainAccessGrantsForOrganization	List	no	no		
 cloudwatch:ListDomains	List	no	no		
 cloudwatch:ListEntitiesForMetric	List	no	no		
@@ -766,7 +766,7 @@ cloudwatch:ListLookups	List	no	no
 cloudwatch:ListManagedInsightRules	Read	no	no		
 cloudwatch:ListMetricDataQueryDefinitions	List	no	yes		
 cloudwatch:ListMetricStreams	List	no	no		
-cloudwatch:ListMetrics	List	no	no		
+cloudwatch:ListMetrics	List	no	no	nominated	
 cloudwatch:ListMonitoringAssessmentResults	List	no	no		
 cloudwatch:ListMonitoringAssessments	List	no	no		
 cloudwatch:ListObservations	List	no	no		
@@ -811,7 +811,7 @@ cloudfront:GetInvalidationForDistributionTenant	Read	no	no
 cloudfront:GetKeyGroup	Read	no	no		
 cloudfront:GetKeyGroupConfig	Read	no	yes		
 cloudfront:GetManagedCertificateDetails	Read	no	yes		
-cloudfront:GetMonitoringSubscription	Read	no	no		
+cloudfront:GetMonitoringSubscription	Read	no	no	nominated	
 cloudfront:GetOriginAccessControl	Read	no	no		
 cloudfront:GetOriginAccessControlConfig	Read	no	yes		
 cloudfront:GetOriginRequestPolicy	Read	no	yes		
@@ -828,7 +828,7 @@ cloudfront:GetStreamingDistributionConfig	Read	no	yes
 cloudfront:GetTrustStore	Read	no	no		
 cloudfront:GetVpcOrigin	Read	no	no		
 cloudfront:ListAnycastIpLists	List	no	no		
-cloudfront:ListCachePolicies	List	no	no		
+cloudfront:ListCachePolicies	List	no	no	nominated	
 cloudfront:ListCloudFrontOriginAccessIdentities	List	no	no		
 cloudfront:ListConflictingAliases	List	no	no		
 cloudfront:ListConnectionFunctions	List	no	no		
@@ -852,12 +852,12 @@ cloudfront:ListDistributionsByWebACLId	List	no	no
 cloudfront:ListDomainConflicts	List	no	no		
 cloudfront:ListFieldLevelEncryptionConfigs	List	no	yes		
 cloudfront:ListFieldLevelEncryptionProfiles	List	no	yes		
-cloudfront:ListFunctions	List	no	no		
-cloudfront:ListInvalidations	List	no	no		
+cloudfront:ListFunctions	List	no	no	nominated	
+cloudfront:ListInvalidations	List	no	no	nominated	
 cloudfront:ListInvalidationsForDistributionTenant	List	no	no		
 cloudfront:ListKeyGroups	List	no	no		
 cloudfront:ListKeyValueStores	List	no	yes		
-cloudfront:ListOriginAccessControls	List	no	no		
+cloudfront:ListOriginAccessControls	List	no	no	nominated	
 cloudfront:ListOriginRequestPolicies	List	no	no		
 cloudfront:ListPublicKeys	List	no	yes		
 cloudfront:ListRateCards	List	no	no		
@@ -877,7 +877,7 @@ sns:GetPlatformApplicationAttributes	Read	no	no
 sns:GetSMSAttributes	Read	no	no		
 sns:GetSMSSandboxAccountStatus	Read	no	no		
 sns:GetSubscriptionAttributes	Read	no	no		
-sns:GetTopicAttributes	Read	no	no		
+sns:GetTopicAttributes	Read	no	no	nominated	
 sns:ListEndpointsByPlatformApplication	List	no	no		
 sns:ListOriginationNumbers	List	no	no		
 sns:ListPhoneNumbersOptedOut	Read	no	no		
@@ -885,11 +885,11 @@ sns:ListPlatformApplications	List	no	no
 sns:ListSMSSandboxPhoneNumbers	List	no	no		
 sns:ListSubscriptions	List	no	no		
 sns:ListSubscriptionsByTopic	List	no	no		
-sns:ListTagsForResource	Read	no	no		
-sns:ListTopics	List	no	no		
-ecs:DescribeCapacityProviders	Read	no	no		
-ecs:DescribeClusters	Read	no	no		
-ecs:DescribeContainerInstances	Read	no	no		
+sns:ListTagsForResource	Read	no	no	nominated	
+sns:ListTopics	List	no	no	nominated	
+ecs:DescribeCapacityProviders	Read	no	no	nominated	
+ecs:DescribeClusters	Read	no	no	nominated	
+ecs:DescribeContainerInstances	Read	no	no	nominated	
 ecs:DescribeDaemon	Read	no	no		
 ecs:DescribeDaemonDeployments	Read	no	no		
 ecs:DescribeDaemonRevisions	Read	no	no		
@@ -898,7 +898,7 @@ ecs:DescribeExpressGatewayService	Read	no	no
 ecs:DescribeGateway	Read	no	no		
 ecs:DescribeGatewayResources	Read	no	no		
 ecs:DescribeGatewayRoute	Read	no	no		
-ecs:DescribeServiceDeployments	Read	no	no		
+ecs:DescribeServiceDeployments	Read	no	no	nominated	
 ecs:DescribeServiceRevisions	Read	no	no		
 ecs:DescribeServices	Read	no	no		
 ecs:DescribeTaskDefinition	Read	no	no		
@@ -907,21 +907,21 @@ ecs:DescribeTasks	Read	no	no
 ecs:GetTaskProtection	Read	no	no		
 ecs:ListAccountSettings	Read	no	no		
 ecs:ListAttributes	List	no	no		
-ecs:ListClusters	List	no	no		
-ecs:ListContainerInstances	List	no	no		
+ecs:ListClusters	List	no	no	nominated	
+ecs:ListContainerInstances	List	no	no	nominated	
 ecs:ListDaemonDeployments	List	no	no		
 ecs:ListDaemonTaskDefinitions	List	no	no		
 ecs:ListDaemons	List	no	no		
 ecs:ListGatewayClusterAssociations	List	no	no		
 ecs:ListGatewayRoutes	List	no	no		
 ecs:ListGateways	List	no	no		
-ecs:ListServiceDeployments	List	no	no		
-ecs:ListServices	List	no	no		
+ecs:ListServiceDeployments	List	no	no	nominated	
+ecs:ListServices	List	no	no	nominated	
 ecs:ListServicesByNamespace	List	no	no		
 ecs:ListTagsForResource	Read	no	no		
-ecs:ListTaskDefinitionFamilies	List	no	no		
-ecs:ListTaskDefinitions	List	no	no		
-ecs:ListTasks	List	no	no		
+ecs:ListTaskDefinitionFamilies	List	no	no	nominated	
+ecs:ListTaskDefinitions	List	no	no	nominated	
+ecs:ListTasks	List	no	no	nominated	
 cognito-idp:AdminGetDevice	Read	no	no		
 cognito-idp:AdminGetUser	Read	no	no		
 cognito-idp:AdminGetUserAuthFactors	Read	no	no		
@@ -939,7 +939,7 @@ cognito-idp:DescribeRiskConfiguration	Read	no	no
 cognito-idp:DescribeTerms	Read	no	no		
 cognito-idp:DescribeTermsByClient	Read	no	no		
 cognito-idp:DescribeUserImportJob	Read	no	no		
-cognito-idp:DescribeUserPool	Read	no	no		
+cognito-idp:DescribeUserPool	Read	no	no	nominated	
 cognito-idp:DescribeUserPoolClient	Read	no	no		
 cognito-idp:DescribeUserPoolDomain	Read	no	no		
 cognito-idp:GetCSVHeader	Read	no	no		
@@ -953,24 +953,24 @@ cognito-idp:GetUICustomization	Read	no	no
 cognito-idp:GetUser	Read	no	no		
 cognito-idp:GetUserAttributeVerificationCode	Read	no	yes		
 cognito-idp:GetUserPoolClientSessionConfiguration	Read	no	yes		
-cognito-idp:GetUserPoolMfaConfig	Read	no	yes		
+cognito-idp:GetUserPoolMfaConfig	Read	no	yes	nominated	
 cognito-idp:GetUserPoolSessionConfiguration	Read	no	yes		
 cognito-idp:GetWebACLForResource	Read	no	no		
 cognito-idp:ListCIMDPolicies	List	no	no		
 cognito-idp:ListClientMetadataURLs	List	no	no		
 cognito-idp:ListDevices	List	no	no		
-cognito-idp:ListGroups	List	no	no		
-cognito-idp:ListIdentityProviders	List	no	no		
+cognito-idp:ListGroups	List	no	no	nominated	
+cognito-idp:ListIdentityProviders	List	no	no	nominated	
 cognito-idp:ListPointInTimeRecoveries	List	no	no		
-cognito-idp:ListResourceServers	List	no	no		
+cognito-idp:ListResourceServers	List	no	no	nominated	
 cognito-idp:ListResourcesForWebACL	List	no	no		
 cognito-idp:ListTagsForResource	List	no	no		
 cognito-idp:ListTerms	List	no	no		
 cognito-idp:ListUserImportJobs	List	no	no		
 cognito-idp:ListUserPoolClientSecrets	List	no	yes		
-cognito-idp:ListUserPoolClients	List	no	no		
+cognito-idp:ListUserPoolClients	List	no	no	nominated	
 cognito-idp:ListUserPoolReplicas	List	no	no		
-cognito-idp:ListUserPools	List	no	no		
+cognito-idp:ListUserPools	List	no	no	nominated	
 cognito-idp:ListUserSessions	List	no	yes		
 cognito-idp:ListUsers	List	no	no		
 cognito-idp:ListUsersInGroup	List	no	no		
@@ -981,9 +981,9 @@ iam:GetAccessKeyLastUsed	Read	no	no
 iam:GetAccountAuthorizationDetails	Read	yes	yes	refuse	
 iam:GetAccountEmailAddress	Read	no	no		
 iam:GetAccountName	Read	no	no		
-iam:GetAccountPasswordPolicy	Read	no	yes		
+iam:GetAccountPasswordPolicy	Read	no	yes	nominated	
 iam:GetAccountProperties	Read	no	no		
-iam:GetAccountSummary	List	no	no		
+iam:GetAccountSummary	List	no	no	nominated	
 iam:GetCloudFrontPublicKey	Read	no	yes		
 iam:GetContextKeysForCustomPolicy	Read	no	yes		
 iam:GetContextKeysForPrincipalPolicy	Read	no	yes		
@@ -995,14 +995,14 @@ iam:GetHumanReadableSummary	Read	no	no
 iam:GetInstanceProfile	Read	no	no		
 iam:GetLoginProfile	List	no	yes		
 iam:GetMFADevice	Read	no	no		
-iam:GetOpenIDConnectProvider	Read	no	no		
+iam:GetOpenIDConnectProvider	Read	no	no	nominated	
 iam:GetOrganizationsAccessReport	Read	no	no		
 iam:GetOutboundWebIdentityFederationInfo	Read	no	no		
-iam:GetPolicy	Read	no	yes		
+iam:GetPolicy	Read	no	yes	nominated	
 iam:GetPolicyVersion	Read	no	yes		
 iam:GetRequestAuthorizationDetails	Read	no	yes		
 iam:GetRequestAuthorizationPolicy	Read	no	yes		
-iam:GetRole	Read	no	no		
+iam:GetRole	Read	no	no	nominated	
 iam:GetRolePolicy	Read	no	yes		
 iam:GetRoleTemplateVersion	Read	no	no		
 iam:GetSAMLProvider	Read	no	no		
@@ -1019,9 +1019,9 @@ iam:GetWorkloadIdentityProviderResourcePolicy	Read	no	yes
 iam:GetWorkloadIdentityTemplate	Read	no	no		
 iam:GetWorkloadIdentityTemplateAttestationPolicy	Read	no	yes		
 iam:ListAccessKeys	List	no	no		
-iam:ListAccountAliases	List	no	no		
+iam:ListAccountAliases	List	no	no	nominated	
 iam:ListAttachedGroupPolicies	List	no	no		
-iam:ListAttachedRolePolicies	List	no	no		
+iam:ListAttachedRolePolicies	List	no	no	nominated	
 iam:ListAttachedUserPolicies	List	no	no		
 iam:ListCloudFrontPublicKeys	List	no	yes		
 iam:ListDelegationRequests	List	no	no		
@@ -1035,15 +1035,15 @@ iam:ListInstanceProfilesForRole	List	no	no
 iam:ListMFADeviceTags	List	no	no		
 iam:ListMFADevices	List	no	no		
 iam:ListOpenIDConnectProviderTags	List	no	no		
-iam:ListOpenIDConnectProviders	List	no	no		
+iam:ListOpenIDConnectProviders	List	no	no	nominated	
 iam:ListOrganizationsFeatures	List	no	no		
-iam:ListPolicies	List	no	no		
+iam:ListPolicies	List	no	no	nominated	
 iam:ListPoliciesGrantingServiceAccess	List	no	no		
 iam:ListPolicyTags	List	no	yes		
 iam:ListPolicyVersions	List	no	yes		
-iam:ListRolePolicies	List	no	no		
+iam:ListRolePolicies	List	no	no	nominated	
 iam:ListRoleTags	List	no	no		
-iam:ListRoles	List	no	no		
+iam:ListRoles	List	no	no	nominated	
 iam:ListSAMLProviderTags	List	no	no		
 iam:ListSAMLProviders	List	no	no		
 iam:ListSSHPublicKeys	List	no	yes		
@@ -1063,16 +1063,16 @@ iam:ListWorkloadIdentityTemplateTags	List	no	no
 iam:ListWorkloadIdentityTemplates	List	no	no		
 iam:SimulateCustomPolicy	Read	no	yes		
 iam:SimulatePrincipalPolicy	Read	no	yes		
-ec2:DescribeAccountAttributes	List	no	no		
+ec2:DescribeAccountAttributes	List	no	no	nominated	
 ec2:DescribeAccountVpcEncryptionControl	List	no	yes		
 ec2:DescribeAddressTransfers	List	no	no		
-ec2:DescribeAddresses	List	no	no		
+ec2:DescribeAddresses	List	no	no	nominated	
 ec2:DescribeAddressesAttribute	List	no	no		
 ec2:DescribeAggregateIdFormat	List	no	no		
 ec2:DescribeApplicationStatus	List	no	no		
 ec2:DescribeApplicationStatusCheckAssociations	List	no	no		
 ec2:DescribeApplicationStatusChecks	List	no	no		
-ec2:DescribeAvailabilityZones	List	no	no		
+ec2:DescribeAvailabilityZones	List	no	no	nominated	
 ec2:DescribeAwsNetworkPerformanceMetricSubscriptions	List	no	no		
 ec2:DescribeBundleTasks	List	no	no		
 ec2:DescribeByoipCidrs	List	no	no		
@@ -1109,7 +1109,7 @@ ec2:DescribeFastSnapshotRestores	List	no	no
 ec2:DescribeFleetHistory	List	no	no		
 ec2:DescribeFleetInstances	List	no	no		
 ec2:DescribeFleets	List	no	no		
-ec2:DescribeFlowLogs	List	no	yes		
+ec2:DescribeFlowLogs	List	no	yes	nominated	
 ec2:DescribeFpgaImageAttribute	List	no	no		
 ec2:DescribeFpgaImages	List	no	no		
 ec2:DescribeHostReservationOfferings	List	no	no		
@@ -1122,7 +1122,7 @@ ec2:DescribeImageAttribute	List	no	no
 ec2:DescribeImageReferences	List	no	no		
 ec2:DescribeImageUsageReportEntries	List	no	no		
 ec2:DescribeImageUsageReports	List	no	no		
-ec2:DescribeImages	List	no	no		
+ec2:DescribeImages	List	no	no	nominated	
 ec2:DescribeImportImageTasks	List	no	no		
 ec2:DescribeImportSnapshotTasks	List	no	no		
 ec2:DescribeInstanceAttribute	List	yes	no	refuse	
@@ -1133,12 +1133,12 @@ ec2:DescribeInstanceEventWindows	List	no	no
 ec2:DescribeInstanceImageMetadata	List	no	no		
 ec2:DescribeInstanceSqlHaHistoryStates	List	no	no		
 ec2:DescribeInstanceSqlHaStates	List	no	no		
-ec2:DescribeInstanceStatus	List	no	no		
+ec2:DescribeInstanceStatus	List	no	no	nominated	
 ec2:DescribeInstanceTopology	List	no	no		
 ec2:DescribeInstanceTypeOfferings	List	no	no		
-ec2:DescribeInstanceTypes	List	no	no		
-ec2:DescribeInstances	List	no	no		
-ec2:DescribeInternetGateways	List	no	no		
+ec2:DescribeInstanceTypes	List	no	no	nominated	
+ec2:DescribeInstances	List	no	no	nominated	
+ec2:DescribeInternetGateways	List	no	no	nominated	
 ec2:DescribeIpamByoasn	List	no	no		
 ec2:DescribeIpamExternalResourceVerificationTokens	List	no	yes		
 ec2:DescribeIpamInternetRegistryAssociations	List	no	no		
@@ -1154,7 +1154,7 @@ ec2:DescribeIpams	List	no	no
 ec2:DescribeIpv6Pools	List	no	no		
 ec2:DescribeKeyPairs	List	no	no		
 ec2:DescribeLaunchTemplateVersions	List	no	no		
-ec2:DescribeLaunchTemplates	List	no	no		
+ec2:DescribeLaunchTemplates	List	no	no	nominated	
 ec2:DescribeLocalGatewayRouteTablePermissions	List	no	no		
 ec2:DescribeLocalGatewayRouteTableVirtualInterfaceGroupAssociations	List	no	no		
 ec2:DescribeLocalGatewayRouteTableVpcAssociations	List	no	no		
@@ -1167,21 +1167,21 @@ ec2:DescribeMacHosts	List	no	no
 ec2:DescribeMacModificationTasks	List	no	no		
 ec2:DescribeManagedPrefixLists	List	no	no		
 ec2:DescribeMovingAddresses	List	no	no		
-ec2:DescribeNatGateways	List	no	no		
-ec2:DescribeNetworkAcls	List	no	no		
+ec2:DescribeNatGateways	List	no	no	nominated	
+ec2:DescribeNetworkAcls	List	no	no	nominated	
 ec2:DescribeNetworkInsightsAccessScopeAnalyses	List	no	no		
 ec2:DescribeNetworkInsightsAccessScopes	List	no	no		
 ec2:DescribeNetworkInsightsAnalyses	List	no	no		
 ec2:DescribeNetworkInsightsPaths	List	no	no		
 ec2:DescribeNetworkInterfaceAttribute	List	no	no		
 ec2:DescribeNetworkInterfacePermissions	List	no	no		
-ec2:DescribeNetworkInterfaces	List	no	no		
+ec2:DescribeNetworkInterfaces	List	no	no	nominated	
 ec2:DescribeOutpostLags	List	no	no		
 ec2:DescribePlacementGroups	List	no	no		
 ec2:DescribePrefixLists	List	no	no		
 ec2:DescribePrincipalIdFormat	List	no	no		
 ec2:DescribePublicIpv4Pools	List	no	no		
-ec2:DescribeRegions	List	no	no		
+ec2:DescribeRegions	List	no	no	nominated	
 ec2:DescribeReplaceRootVolumeTasks	List	no	no		
 ec2:DescribeReservedInstances	List	no	no		
 ec2:DescribeReservedInstancesListings	List	no	no		
@@ -1190,20 +1190,20 @@ ec2:DescribeReservedInstancesOfferings	List	no	no
 ec2:DescribeRouteServerEndpoints	List	no	no		
 ec2:DescribeRouteServerPeers	List	no	no		
 ec2:DescribeRouteServers	List	no	no		
-ec2:DescribeRouteTables	List	no	no		
+ec2:DescribeRouteTables	List	no	no	nominated	
 ec2:DescribeScheduledInstanceAvailability	List	no	no		
 ec2:DescribeScheduledInstances	List	no	no		
 ec2:DescribeSecondaryInterfaces	List	no	no		
 ec2:DescribeSecondaryNetworks	List	no	no		
 ec2:DescribeSecondarySubnets	List	no	no		
 ec2:DescribeSecurityGroupReferences	List	no	no		
-ec2:DescribeSecurityGroupRules	List	no	no		
+ec2:DescribeSecurityGroupRules	List	no	no	nominated	
 ec2:DescribeSecurityGroupVpcAssociations	List	no	no		
-ec2:DescribeSecurityGroups	List	no	no		
+ec2:DescribeSecurityGroups	List	no	no	nominated	
 ec2:DescribeServiceLinkVirtualInterfaces	List	no	no		
 ec2:DescribeSnapshotAttribute	List	no	no		
 ec2:DescribeSnapshotTierStatus	List	no	no		
-ec2:DescribeSnapshots	List	no	no		
+ec2:DescribeSnapshots	List	no	no	nominated	
 ec2:DescribeSpotDatafeedSubscription	List	no	yes		
 ec2:DescribeSpotFleetInstances	List	no	no		
 ec2:DescribeSpotFleetRequestHistory	List	no	no		
@@ -1212,13 +1212,13 @@ ec2:DescribeSpotInstanceRequests	List	no	no
 ec2:DescribeSpotPriceHistory	List	no	no		
 ec2:DescribeStaleSecurityGroups	List	no	no		
 ec2:DescribeStoreImageTasks	List	no	no		
-ec2:DescribeSubnets	List	no	no		
-ec2:DescribeTags	List	no	no		
+ec2:DescribeSubnets	List	no	no	nominated	
+ec2:DescribeTags	List	no	no	nominated	
 ec2:DescribeTrafficMirrorFilterRules	List	no	no		
 ec2:DescribeTrafficMirrorFilters	List	no	no		
 ec2:DescribeTrafficMirrorSessions	List	no	yes		
 ec2:DescribeTrafficMirrorTargets	List	no	no		
-ec2:DescribeTransitGatewayAttachments	List	no	no		
+ec2:DescribeTransitGatewayAttachments	List	no	no	nominated	
 ec2:DescribeTransitGatewayConnectPeers	List	no	no		
 ec2:DescribeTransitGatewayConnects	List	no	no		
 ec2:DescribeTransitGatewayMeteringPolicies	List	no	no		
@@ -1238,10 +1238,10 @@ ec2:DescribeVerifiedAccessInstanceWebAclAssociations	List	no	no
 ec2:DescribeVerifiedAccessInstances	List	no	no		
 ec2:DescribeVerifiedAccessTrustProviders	List	no	no		
 ec2:DescribeVolumeAttribute	List	no	no		
-ec2:DescribeVolumeStatus	List	no	no		
-ec2:DescribeVolumes	List	no	no		
+ec2:DescribeVolumeStatus	List	no	no	nominated	
+ec2:DescribeVolumes	List	no	no	nominated	
 ec2:DescribeVolumesModifications	List	no	no		
-ec2:DescribeVpcAttribute	List	no	no		
+ec2:DescribeVpcAttribute	List	no	no	nominated	
 ec2:DescribeVpcBlockPublicAccessExclusions	List	no	no		
 ec2:DescribeVpcBlockPublicAccessOptions	List	no	no		
 ec2:DescribeVpcClassicLink	List	no	no		
@@ -1253,9 +1253,9 @@ ec2:DescribeVpcEndpointConnections	List	no	no
 ec2:DescribeVpcEndpointServiceConfigurations	List	no	no		
 ec2:DescribeVpcEndpointServicePermissions	List	no	no		
 ec2:DescribeVpcEndpointServices	List	no	no		
-ec2:DescribeVpcEndpoints	List	no	no		
-ec2:DescribeVpcPeeringConnections	List	no	no		
-ec2:DescribeVpcs	List	no	no		
+ec2:DescribeVpcEndpoints	List	no	no	nominated	
+ec2:DescribeVpcPeeringConnections	List	no	no	nominated	
+ec2:DescribeVpcs	List	no	no	nominated	
 ec2:DescribeVpnConcentrators	List	no	no		
 ec2:DescribeVpnConnections	List	no	no		
 ec2:DescribeVpnGateways	List	no	no		
@@ -1278,16 +1278,16 @@ ec2:GetConsoleOutput	Read	yes	yes	refuse
 ec2:GetConsoleScreenshot	Read	no	yes		
 ec2:GetDeclarativePoliciesReportSummary	Read	no	no		
 ec2:GetDefaultCreditSpecification	Read	no	no		
-ec2:GetEbsDefaultKmsKeyId	Read	no	no		
-ec2:GetEbsEncryptionByDefault	Read	no	yes		
+ec2:GetEbsDefaultKmsKeyId	Read	no	no	nominated	
+ec2:GetEbsEncryptionByDefault	Read	no	yes	nominated	
 ec2:GetEnabledIpamPolicy	Read	no	yes		
 ec2:GetFlowLogsIntegrationTemplate	Read	no	yes		
 ec2:GetGroupsForCapacityReservation	List	no	no		
 ec2:GetHostReservationPurchasePreview	Read	no	no		
 ec2:GetImageAncestry	Read	no	no		
-ec2:GetImageBlockPublicAccessState	Read	no	no		
+ec2:GetImageBlockPublicAccessState	Read	no	no	nominated	
 ec2:GetImageFindings	Read	no	no		
-ec2:GetInstanceMetadataDefaults	List	no	no		
+ec2:GetInstanceMetadataDefaults	List	no	no	nominated	
 ec2:GetInstanceTpmEkPub	Read	no	no		
 ec2:GetInstanceTypesFromInstanceRequirements	List	no	no		
 ec2:GetInstanceUefiData	Read	no	yes		
@@ -1324,7 +1324,7 @@ ec2:GetRouteServerPropagations	Read	no	no
 ec2:GetRouteServerRoutingDatabase	Read	no	yes		
 ec2:GetSecurityGroupsForVpc	Read	no	no		
 ec2:GetSerialConsoleAccessStatus	Read	no	yes		
-ec2:GetSnapshotBlockPublicAccessState	Read	no	no		
+ec2:GetSnapshotBlockPublicAccessState	Read	no	no	nominated	
 ec2:GetSpotPlacementScores	Read	no	no		
 ec2:GetSubnetCidrReservations	Read	no	no		
 ec2:GetTransitGatewayAttachmentNatConfiguration	Read	no	no		
@@ -1353,31 +1353,31 @@ ec2:SearchTransitGatewayRoutes	List	no	no
 ec2:StartDeclarativePoliciesReport	Read	no	no		
 ec2:ValidateSecurityGroupQuotasForInterface	Read	no	no		
 firehose:DescribeDeliveryStream	Read	no	no		
-firehose:ListDeliveryStreams	List	no	no		
+firehose:ListDeliveryStreams	List	no	no	nominated	
 firehose:ListTagsForDeliveryStream	List	no	no		
 ecr:BatchCheckLayerAvailability	Read	no	no		
 ecr:BatchGetImage	Read	no	no		
 ecr:BatchGetRepositoryScanningConfiguration	Read	no	yes		
 ecr:DescribeImageReplicationStatus	Read	no	no		
-ecr:DescribeImageScanFindings	Read	no	yes		
+ecr:DescribeImageScanFindings	Read	no	yes	nominated	
 ecr:DescribeImageSigningStatus	Read	no	no		
-ecr:DescribeImages	List	no	no		
+ecr:DescribeImages	List	no	no	nominated	
 ecr:DescribePullThroughCacheRules	List	no	no		
 ecr:DescribeRegistry	Read	no	no		
 ecr:DescribeReplicationBackfillResults	Read	no	no		
-ecr:DescribeRepositories	Read	no	no		
+ecr:DescribeRepositories	Read	no	no	nominated	
 ecr:DescribeRepositoryCreationTemplates	Read	no	no		
 ecr:GetAccountSetting	Read	no	no		
 ecr:GetAuthorizationToken	Read	yes	yes	refuse	
 ecr:GetDownloadUrlForLayer	Read	no	yes		
 ecr:GetImageCopyStatus	Read	no	no		
-ecr:GetLifecyclePolicy	Read	no	yes		
+ecr:GetLifecyclePolicy	Read	no	yes	nominated	
 ecr:GetLifecyclePolicyPreview	Read	no	yes		
 ecr:GetRegistryPolicy	Read	no	yes		
-ecr:GetRegistryScanningConfiguration	Read	no	yes		
+ecr:GetRegistryScanningConfiguration	Read	no	yes	nominated	
 ecr:GetRepositoryPolicy	Read	no	yes		
 ecr:GetSigningConfiguration	Read	no	no		
-ecr:ListImages	List	no	no		
+ecr:ListImages	List	no	no	nominated	
 ecr:ListPullTimeUpdateExclusions	List	no	no		
 ecr:ListReplicationBackfills	List	no	no		
 ecr:ListTagsForResource	Read	no	no		
@@ -1390,21 +1390,21 @@ events:DescribeEventBus	Read	no	no
 events:DescribeEventSource	Read	no	no		
 events:DescribePartnerEventSource	Read	no	no		
 events:DescribeReplay	Read	no	no		
-events:DescribeRule	Read	no	no		
+events:DescribeRule	Read	no	no	nominated	
 events:DescribeSubscriber	Read	no	no		
 events:GetResourcePolicy	Read	no	yes		
 events:ListApiDestinations	List	no	no		
-events:ListArchives	List	no	no		
+events:ListArchives	List	no	no	nominated	
 events:ListConnections	List	no	no		
 events:ListEndpoints	List	no	no		
-events:ListEventBuses	List	no	no		
+events:ListEventBuses	List	no	no	nominated	
 events:ListEventSources	List	no	no		
 events:ListPartnerEventSourceAccounts	List	no	no		
 events:ListPartnerEventSources	List	no	no		
 events:ListReplays	List	no	no		
 events:ListResourcePolicies	List	no	no		
 events:ListRuleNamesByTarget	List	no	no		
-events:ListRules	List	no	no		
+events:ListRules	List	no	no	nominated	
 events:ListSubscribers	List	no	no		
 events:ListTagsForResource	List	no	no		
 events:ListTargetsByRule	List	no	no		

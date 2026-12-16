@@ -4,10 +4,15 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 -->
 
-# Wave 1 nominations
+# Wave 1 review record
 
-**Status: nominated, not admitted.** 157 actions an assistant proposes for the reviewed
-read set. A person admits them. Until then no policy should allow them.
+**Status: admitted.** The maintainer (@unclenate) admitted all 157 nominated actions on 2026-12-16, as a
+whole list and with none struck. An assistant nominated them; the maintainer did not rule on each one
+separately.
+
+On the same day each action was checked against AWS's Service Authorization Reference: all 157 exist, with
+the access level recorded here. The snapshot is [`wave-1-snapshot.tsv`](wave-1-snapshot.tsv) (every action of
+the 23 services, with its level), SHA-256 `20e377b942f565ba4f18bf19f2c1beab96ae37893001a9b71c645f53492c2b36`.
 
 ## How the review works
 
@@ -121,7 +126,7 @@ description. It is a screen, not proof.
 
 `GetCallerIdentity`
 
-## Worth a look before admitting
+## Worth knowing about the admitted actions
 
 | Action | What it can reveal |
 | --- | --- |

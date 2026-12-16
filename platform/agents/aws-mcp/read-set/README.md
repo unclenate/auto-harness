@@ -4,11 +4,12 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 -->
 
-# Reviewed read set — work in progress
+# Reviewed read set
 
-**Nothing in this directory has been reviewed by a person. No action here is admitted.**
+**Wave 1 is reviewed: 157 actions admitted by the maintainer on 2026-12-16.** Later waves have not started.
+Everything not marked `admit` stays denied.
 
-This is preparation for PRD-0042 Stage 1, wave 1: the 25 most-used AWS SDK clients, which map to 24 IAM
+Wave 1 covers the 25 most-used AWS SDK clients, which map to 24 IAM
 service prefixes.
 
 | File | What it is |
@@ -23,5 +24,5 @@ credential. It is a prompt for the reviewer and decides nothing.
 Read on 2026-12-13: the index listed 476 services; wave 1 holds 3,455 actions in total.
 
 `decision` is one of: blank (undecided, so denied), `refuse` (in the deny set), `nominated` (an assistant
-proposes it, still denied), or `admit` (a person admitted it, named in `reviewed_by`). The 157 nominations
-and the reasons are in [wave-1-nominations.md](wave-1-nominations.md).
+proposes it, still denied), or `admit` (a person admitted it, named in `reviewed_by`). The 157 admitted
+actions and the reasons are in [wave-1-nominations.md](wave-1-nominations.md).

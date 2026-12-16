@@ -11,11 +11,12 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
-## 2026-12-16 — PRD-0042 accepted; wave 1 nominations; two defects fixed
+## 2026-12-16 — PRD-0042 accepted; wave 1 admitted; two defects fixed
 
 The maintainer accepted **PRD-0042** and asked for the most efficient way to review wave 1. Because anything
 outside the read set is denied already, only admissions need a decision: an assistant nominated 157 of the
-1,385 candidates with reasons, and the rest stay denied. None is admitted yet.
+1,385 candidates with reasons, and the rest stay denied. The maintainer
+admitted all 157 the same day, as a whole list. The snapshot they were checked against is committed beside them.
 
 Two defects are fixed. The `agents/aws-mcp` README told projects to use the full agent policy as the
 permissions boundary as well; a boundary must be a managed policy, limited to 6,144 characters, so that worked

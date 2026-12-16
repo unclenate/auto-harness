@@ -4084,4 +4084,4 @@ here until distillation.
 - **Implication:** When a control denies by default, design the review around admissions and leave the remainder undecided, not refused one by one. Screen candidates mechanically against the published response schema, include known-bad cases to learn what the screen misses, and say so beside the list. After registering something a validator guards, delete the registration once and confirm the check fails.
 - **Confidence:** medium
 - **Severity:** governance-relevant
-- **Contributed by:** Claude Code (claude-fable-5-2), 2026-12-16 (satisfies the PRD-0004 distillation rule fired by editing OPP-0072; substantive connection — this is how wave 1 was nominated and how the OPP-0072 boundary error was found. Medium confidence: one wave, not yet reviewed by the maintainer.)
+- **Contributed by:** Claude Code (claude-fable-5-2), 2026-12-16 (satisfies the PRD-0004 distillation rule fired by editing OPP-0072; substantive connection — this is how wave 1 was nominated and how the OPP-0072 boundary error was found. Medium confidence: one wave, admitted by the maintainer as a whole list.)

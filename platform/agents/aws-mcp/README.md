@@ -120,8 +120,9 @@ form leaves a gap, which a test confirmed: inside a declared service, an action 
 neither allowed nor in the deny set is denied only implicitly, and a same-account
 resource policy that names the role's session can grant it.
 
-**The allow list is a placeholder.** The template ships no allowed actions, because no
-action has been reviewed and admitted yet (see the read set below).
+**The allow list is a placeholder to fill.** Use the admitted actions for the services
+the posture declares, and no others. All 157 do not fit one policy under the action
+ceiling, and no project should need them all.
 
 ### What has been tested
 
@@ -157,10 +158,10 @@ of allowed actions, the account deny against AWS-owned resources, the region den
   Authorization Reference on 2026-11-17. It is a seed and will grow as the read set is
   reviewed.
 - [`read-set/`](read-set/README.md) — the library of reviewed read actions. It targets
-  the whole AWS catalog in ranked waves. **Wave 1 has candidates and no admitted
-  actions:** of 1,385 List and Read candidates, 157 are
-  [nominated](read-set/wave-1-nominations.md) for a person to admit, and the rest stay
-  denied. An assistant may nominate; it does not admit an action.
+  the whole AWS catalog in ranked waves. **Wave 1 is reviewed:** the
+  maintainer [admitted 157](read-set/wave-1-nominations.md) of 1,385 List and Read
+  candidates on 2026-12-16, and the rest stay denied. An assistant may nominate; it does
+  not admit an action.
 
 A project builds its agent policy from the library for only the services its posture
 declares. Until the library has admitted actions for a service, a project that needs

@@ -38,6 +38,7 @@ optionalArtifacts:
   - docs/aws/aws-mcp-risk-register.md
   - docs/aws/aws-mcp-attestation.md
   - iam/aws-mcp/agent-policy.json
+  - iam/aws-mcp/agent-boundary.json
   - iam/aws-mcp/agent-trust.json
   - iam/aws-mcp/human-role-trust.json
   - iam/aws-mcp/human-role-exclusions.json

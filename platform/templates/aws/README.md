@@ -23,6 +23,7 @@ validator checks it yet (PRD-0042 Stage 1).
 | `aws-mcp-posture.md` | Accounts, services in scope, the agent role, credential isolation, write path, host, and audit | Yes |
 | `risk-register-aws-mcp.md` | Risks specific to assistant access | Optional |
 | `aws-mcp-agent-policy.json` | The agent role's policy: action ceiling, deny set, region and account denies, enumerated allow | Reference |
+| `aws-mcp-agent-boundary.json` | The agent role's permissions boundary: the enumerated allow alone, so it fits a managed policy | Reference |
 | `aws-mcp-agent-trust.json` | The agent role's trust policy | Reference |
 | `aws-mcp-human-role-trust.json` | Trust policy for a human-assumed write role: named people, MFA, source identity | Reference |
 | `aws-mcp-human-role-exclusions.json` | Denies attached to the human-assumed role: identity, organization, and audit-plane changes | Reference |

@@ -10,6 +10,7 @@ services_in_scope:
   - "[[IAM_SERVICE_PREFIX]]"
 policy_documents:
   agent_policy: iam/aws-mcp/agent-policy.json
+  agent_boundary: iam/aws-mcp/agent-boundary.json
   agent_trust: iam/aws-mcp/agent-trust.json
   ceiling_form: "[[CEILING_FORM]]"               # action | service
 inputs:
@@ -98,7 +99,9 @@ The agent role is denied every service not listed. List IAM service prefixes (`s
   only implicitly, and a same-account resource policy naming the role's session can
   grant it.
 
-The same document is attached as the role's permissions boundary.
+The role's permissions boundary is `iam/aws-mcp/agent-boundary.json`: the allow statement
+alone, with the same list. A boundary must be a managed policy, limited to 6,144
+characters, so the full document usually does not fit.
 
 ## Inputs the policy was built from
 

@@ -11,6 +11,14 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-20 — OPP-0075 filed: bind harness policy to a sandbox that enforces it
+
+The maintainer asked for the fastest value from integrating with OpenShell and NOCA. Four research agents
+profiled them and adjacent projects, and the claims that mattered were re-read from the sources. **OPP-0075**
+(proposed, design only) recommends an opt-in `agents/openshell` binding built on OpenShell's offline policy
+checker, defers NOCA, and records that NVIDIA's skill scanner found nothing to fix in the harness's nine
+skills. Nothing was built. Generalized in `docs/knowledge/shared-observations.md`.
+
 ## 2026-12-16 — PRD-0042 accepted; wave 1 admitted; two defects fixed
 
 The maintainer accepted **PRD-0042** and asked for the most efficient way to review wave 1. Because anything

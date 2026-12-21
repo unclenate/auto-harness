@@ -1,0 +1,46 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "NoIdentityOrPermissionsChanges",
+      "Effect": "Deny",
+      "Action": [
+        "iam:*",
+        "sso:*",
+        "identitystore:*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "NoOrganizationOrAccountChanges",
+      "Effect": "Deny",
+      "Action": [
+        "organizations:*",
+        "account:*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "NoAuditPlaneChanges",
+      "Effect": "Deny",
+      "Action": [
+        "access-analyzer:DeleteAnalyzer",
+        "cloudtrail:DeleteTrail",
+        "cloudtrail:PutEventSelectors",
+        "cloudtrail:StopLogging",
+        "cloudtrail:UpdateTrail",
+        "config:DeleteDeliveryChannel",
+        "config:StopConfigurationRecorder",
+        "guardduty:DeleteDetector",
+        "guardduty:UpdateDetector",
+        "macie2:DisableMacie",
+        "securityhub:DisableSecurityHub",
+        "logs:DeleteLogGroup",
+        "logs:PutRetentionPolicy",
+        "ec2:DeleteFlowLogs",
+        "s3:PutBucketLogging"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

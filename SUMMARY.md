@@ -357,6 +357,23 @@ A reference MCP-server-producing project (TypeScript) demonstrating the `archite
 * [MCP — Prompt-Injection Test Plan](platform/examples/sample-projects/mcp-server-starter/docs/mcp/prompt-injection-test-plan.md)
 * [Operating Principles](platform/examples/sample-projects/mcp-server-starter/docs/operating-principles.md)
 
+#### AWS Serverless API — Sample Project
+
+A fictional project that runs on AWS and lets an AI assistant read from it, with the `domains/aws` and `agents/aws-mcp` artifacts filled in. Nothing in it has been deployed.
+
+* [HARNESS.md](platform/examples/sample-projects/aws-serverless-api/HARNESS.md)
+* [AGENTS.md](platform/examples/sample-projects/aws-serverless-api/AGENTS.md)
+* [CLAUDE.md](platform/examples/sample-projects/aws-serverless-api/CLAUDE.md)
+* [PRD](platform/examples/sample-projects/aws-serverless-api/docs/PRD.md)
+* [Full Plan](platform/examples/sample-projects/aws-serverless-api/docs/full-plan.md)
+* [Architecture Overview](platform/examples/sample-projects/aws-serverless-api/docs/architecture/overview.md)
+* [AWS — Account Inventory](platform/examples/sample-projects/aws-serverless-api/docs/aws/account-inventory.md)
+* [AWS — Deploy Identity](platform/examples/sample-projects/aws-serverless-api/docs/aws/deploy-identity.md)
+* [AWS — Assistant Access Posture](platform/examples/sample-projects/aws-serverless-api/docs/aws/aws-mcp-posture.md)
+* [AWS — Assistant Access Risk Register](platform/examples/sample-projects/aws-serverless-api/docs/aws/aws-mcp-risk-register.md)
+* [AWS — What Building This Sample Found](platform/examples/sample-projects/aws-serverless-api/docs/aws/template-findings.md)
+* [Operating Principles](platform/examples/sample-projects/aws-serverless-api/docs/operating-principles.md)
+
 #### Node Web SaaS Postgres — Sample Project
 
 A complete sample project with all governance artifacts filled in.

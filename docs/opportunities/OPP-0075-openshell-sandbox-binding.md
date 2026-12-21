@@ -6,10 +6,10 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # OPP-0075 — Bind harness policy to a sandbox that enforces it: an `agents/openshell` binding
 
-**Status:** proposed
+**Status:** accepted
 **Owner:** @unclenate
 **Created:** 2026-12-20
-**Last Updated:** 2026-12-20
+**Last Updated:** 2026-12-21 *(accepted; the sensitive-path export shipped)*
 **Confidence:** low (design only; OpenShell was read from its repository and documentation on one day and never run; the mapping from harness paths and tiers to sandbox policy is untested)
 
 ---
@@ -161,9 +161,26 @@ ships an offline, exit-code checker, which is the form a harness validator can c
 
 ## Disposition
 
-Proposed 2026-12-20. Not yet reviewed by the maintainer.
+**Accepted 2026-12-21** by the maintainer.
+
+**What acceptance covers.** The direction: bind harness policy to an external enforcement point through its
+offline checker, with OpenShell first. It does not cover the untested claims. OpenShell has still not been
+run, and the tier-to-network mapping is still a guess.
+
+**Shipped with the acceptance (part 5).** `platform/bootstrap/export-sensitive-paths.sh` prints the
+sensitive-path patterns of every module a manifest activates, as text, JSON with the declaring module, or
+flags for the `agents/acp` reference proxy. `HarnessRegistry` gained the helper it uses, and
+`validate-sensitive-paths.sh` now calls the same helper, so the exported list and the validated list cannot
+differ. It is runtime-neutral and makes no reference to OpenShell.
+
+**Not built.** The module, the posture, the boundary templates, and the CI check (parts 1 to 4 and 6). They
+wait for the step named under Promotion.
 
 ## Promotion
 
-If accepted: the sensitive-path export can ship directly from this record. The module, templates, and
-reference check need a short PRD or a first consumer, because the tier-to-network mapping is untested.
+The sensitive-path export shipped directly from this record on 2026-12-21.
+
+The module, templates, and reference check need a short PRD, and before that PRD one real run: an assistant
+in an OpenShell sandbox under a draft boundary, with what breaks written down. That run installs and starts
+software on a machine, so it needs the maintainer's go-ahead. The lesson of PRD-0042, where four stages were
+planned around a consumer that did not exist, applies: name who will use the binding before staging it.

@@ -154,13 +154,8 @@ end
 active_modules = HarnessRegistry.active_modules(platform_root, manifest)
 
 # Collect every (sensitive_pattern, module_id) tuple across active modules.
-sensitive_entries = []
-active_modules.each do |mod|
-  mod_id = mod["id"] || "(unknown)"
-  Array(mod["sensitivePaths"]).each do |group|
-    patterns = group.is_a?(Hash) ? Array(group["patterns"]) : Array(group)
-    patterns.each { |p| sensitive_entries << [p.to_s, mod_id] }
-  end
+sensitive_entries = HarnessRegistry.sensitive_path_entries(active_modules).map do |e|
+  [e["pattern"], e["module"]]
 end
 
 # Collect every trigger pattern (flat array; module identity not needed

@@ -53,7 +53,9 @@ python3 proxy.py \
   of the built-in `tier-policy.yaml`; omit to use the built-in default.
 - `--sensitive REGEX` — a `sensitivePaths` pattern (repeatable); source these from your
   `harness.manifest.yaml` so an edit to a sensitive path bumps the tier and withholds
-  `allow_always`.
+  `allow_always`. `platform/bootstrap/export-sensitive-paths.sh --format acp-flags` prints
+  the full set for a manifest, one shell-quoted flag per line. The patterns are written
+  as Ruby regular expressions; every pattern shipped today also compiles in Python.
 - `--audit PATH` — JSONL audit sink; omit for no log.
 
 Point your editor's ACP agent command at this proxy instead of the agent directly, and

@@ -21,6 +21,17 @@ circulation belongs to an unrelated order. The AWS SDK row, previously empty, is
 post-quantum TLS mostly depends on the language runtime and not the SDK version. The proposed inventory gains
 three fields. Generalized in `docs/knowledge/shared-observations.md`.
 
+## 2026-12-21 — OPP-0075 accepted; a project's sensitive paths can be exported as one list
+
+The maintainer accepted **OPP-0075**. Acceptance covers the direction, binding harness policy to an external
+enforcement point through its offline checker; OpenShell has still not been run. The one part that needs no
+runtime ships now: `platform/bootstrap/export-sensitive-paths.sh` prints the sensitive-path patterns of every
+module a manifest activates, as text, JSON, or flags for the `agents/acp` reference proxy, which until now
+took them as hand-typed arguments. `validate-sensitive-paths.sh` calls the same new `HarnessRegistry` helper.
+CI gains one step that runs the tool's integration tests; no action is added to the workflow. The module,
+posture, boundary templates, and CI check are not built and wait for one real sandbox run and a short PRD.
+Generalized in `docs/knowledge/shared-observations.md`.
+
 ## 2026-12-20 — Deny set grows to 149; sample findings written into the AWS module
 
 Follows the sample project. Eight read actions are added to the `agents/aws-mcp` deny set because AWS's API

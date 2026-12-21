@@ -245,6 +245,9 @@ jobs:
       - name: Run link-skills.sh integration tests
         run: ruby platform/bootstrap/test/test_link_skills.rb
 
+      - name: Run export-sensitive-paths.sh integration tests
+        run: ruby platform/bootstrap/test/test_export_sensitive_paths.rb
+
   shellcheck:
     name: Shellcheck
     runs-on: ubuntu-latest

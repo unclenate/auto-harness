@@ -4103,3 +4103,12 @@ here until distillation.
 - **Confidence:** high
 - **Severity:** governance-relevant
 - **Contributed by:** Claude Code (claude-fable-5-2), 2026-12-20 (satisfies the PRD-0004 distillation rule fired by editing OPP-0072; substantive connection — this is the correction made to OPP-0072 and PRD-0042 in the same change. High confidence in the facts; one instance.)
+
+### Re-reading a proposal's sources is cheap, mostly confirms it, and the one correction it finds is usually the claim the design leaned on
+
+- **Context:** OPP-0073 had marked each external fact by how it was read, and most were search-level. Before any decision on it, two research agents re-read fourteen claims from the publishers' own documents, and the author re-checked the decisive ones against the extracted text.
+- **Observation:** (1) **Thirteen of fourteen held.** Marking the level at the time made the re-read a bounded task with a list, not an open-ended audit. (2) **The one that failed mattered to the design.** The record said the standard treats decrypting old ciphertext as separately permitted "legacy use". The standard defines the term and applies it to nothing, so an inventory state built on that permission would have had no basis. (3) **An ambiguity the record carried was resolved in one request.** Two executive order numbers were in circulation; the register's own API named the right one and showed the other is an unrelated order. (4) **The row left empty was the most useful one filled.** SDK support turned out to follow the language runtime and the system library, which adds a field the inventory lacked. (5) **The agents erred too.** One reported that the standard never mentions inventories; a search of the same text found the sentence naming them as the first step. Agent findings that rest on an absence need the same check as any other.
+- **Implication:** Mark each external fact's level when writing a proposal, so the later re-read is a list. Do the re-read before the accept decision, not after. Check "the document does not say" claims by searching the text yourself. Expect the correction to land on a claim the design depends on, and look there first.
+- **Confidence:** medium
+- **Severity:** governance-relevant
+- **Contributed by:** Claude Code (claude-fable-5-2), 2026-12-21 (satisfies the PRD-0004 distillation rule fired by editing OPP-0073; substantive connection — this is the evidence pass recorded in OPP-0073. Medium confidence: one proposal, fourteen claims.)

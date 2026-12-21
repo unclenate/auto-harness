@@ -11,6 +11,16 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-21 — OPP-0073 to exploring: its external facts re-read from primary sources
+
+**OPP-0073** (governing the post-quantum migration) moves from proposed to exploring; it is not accepted.
+Its external facts, first gathered from search results on 2026-12-03, were re-read from the publishers'
+documents. All held but one: NIST's transition report defines "legacy use" and does not, as the record said,
+treat decrypting old data as separately permitted. The executive order is 14412; a second number in
+circulation belongs to an unrelated order. The AWS SDK row, previously empty, is filled, and shows that
+post-quantum TLS mostly depends on the language runtime and not the SDK version. The proposed inventory gains
+three fields. Generalized in `docs/knowledge/shared-observations.md`.
+
 ## 2026-12-20 — Deny set grows to 149; sample findings written into the AWS module
 
 Follows the sample project. Eight read actions are added to the `agents/aws-mcp` deny set because AWS's API

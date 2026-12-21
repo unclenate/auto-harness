@@ -6,10 +6,10 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # OPP-0073 — Govern the post-quantum migration: a `management/crypto-agility` overlay with a cryptographic inventory as its forcing artifact
 
-**Status:** proposed
+**Status:** exploring
 **Owner:** @unclenate
 **Created:** 2026-12-03
-**Last Updated:** 2026-12-03
+**Last Updated:** 2026-12-21 *(external facts re-read from primary sources; status to exploring)*
 **Confidence:** low-medium (the gap in the repo is a checkable fact; the external dates and vendor facts below were gathered in one sitting on 2026-12-03 and are marked by how each was read; the design is untested and no consumer has used it)
 
 ---
@@ -58,26 +58,38 @@ part 7 is written first.
 
 ### External facts, and how each was read
 
-Read on 2026-12-03. "Primary" means the publisher's own page was fetched; "secondary" means a third party's
-account of it; "search" means a search-result summary only. Anything below primary must be re-read before a
-build depends on it.
+First gathered on 2026-12-03, mostly from search results. **Re-read from the publishers' own documents on
+2026-12-20 and 2026-12-21** by two research agents; the rows marked *checked* were then confirmed again
+against the source text by the author of this record. "Primary" means the publisher's own page or document.
 
 | Fact | Level |
 |---|---|
-| NIST approved FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), and FIPS 205 (SLH-DSA) on 2024-08-13. | search, consistent across results |
-| NIST published the final IR 8547, *Transition to Post-Quantum Cryptography Standards*, on 2026-10-27. | primary (NIST publication page) |
-| The final IR 8547 deprecates RSA, ECDSA, EdDSA, and Diffie-Hellman-family key establishment after 2030 and disallows them after 2035, at every approved strength; it treats decrypting old ciphertext and verifying old signatures as separate "legacy use"; it allows hybrid key establishment where at least one input is approved; it recommends ML-KEM-768 as the default parameter set. | secondary (the PDF itself was not read) |
-| FN-DSA (expected as FIPS 206) and the HQC standard are still in development; NIST's PQC news page, updated 2026-12-02, lists neither as published. | primary for the absence; secondary for "in development" |
-| A United States executive order of 2026-06-22, *Securing the Nation Against Advanced Cryptographic Attacks*, sets 2030-12-31 for key establishment and 2031-12-31 for signatures on high-value federal systems and directs a contractor rule. The Federal Register lists it as EO 14412; much coverage calls it EO 14409. | search (the order was not read) |
-| CNSA 2.0, the UK NCSC timeline (2028 / 2031 / 2035), and the EU coordinated roadmap (high-risk systems by end of 2030, the rest by 2035) set comparable dates. | search; sources disagree on some dates |
-| RFC 10024 (August 2026, Standards Track) defines the hybrid TLS 1.3 groups, including X25519MLKEM768. | search (RFC Editor page appeared in results; not read) |
-| CycloneDX carries a cryptographic bill of materials (CBOM) since v1.6; v1.7 is current and is published as ECMA-424 2nd edition. | search |
-| AWS deploys ML-KEM hybrid key exchange on its own public service endpoints and publishes a per-service readiness table. Customers must update their clients to negotiate it. | primary (AWS PQC pages) |
-| For customer-configured AWS resources (Application and Network Load Balancer listeners, API Gateway, Transfer Family) the customer must select a post-quantum TLS policy; CloudFront client-to-edge is on by default; Classic Load Balancer has no PQC plan. | primary |
-| AWS advises setting the TLS policy explicitly in infrastructure-as-code because defaults "may cause regressions to older policies", and restricting policy choice with IAM condition keys. | primary |
-| AWS KMS, CloudHSM, and Private CA support ML-DSA; IAM Roles Anywhere accepts ML-DSA trust anchors. | primary |
-| AWS names CloudTrail `tlsDetails`, load balancer logs, and CloudFront headers as ways to verify the negotiated key exchange. | primary |
-| Per-SDK defaults and minimum versions for post-quantum TLS. | not established; the AWS SDK reference page was not read |
+| FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), and FIPS 205 (SLH-DSA) were published on 2024-08-13; the Federal Register notice of 2024-08-14 announces the approval. | primary |
+| NIST published the final IR 8547, *Transition to Post-Quantum Cryptography Standards*, on 2026-10-27. | primary |
+| IR 8547 marks ECDSA, EdDSA, RSA signatures, finite-field and elliptic-curve Diffie-Hellman and MQV, and RSA key establishment as deprecated after 2030 and disallowed after 2035, for every strength of 112 bits and above. | primary, checked (Tables 2 and 4) |
+| IR 8547 **defines** "legacy use" (processing already-protected information, such as decrypting or verifying) but assigns it to no algorithm and no date; the detail is left to a later revision of SP 800-131A. *This corrects the first version of this record, which said the report treats such use as separately permitted.* | primary, checked |
+| IR 8547 allows a hybrid key-establishment technique when at least one input comes from an approved scheme, and calls hybrids temporary measures that lead to a second transition. | primary, checked |
+| IR 8547 recommends ML-KEM-768 as the default parameter set. | primary, checked |
+| IR 8547 names cryptographic inventories as the first step of the migration, and says 112-bit symmetric algorithms and SHA-1 also end in 2030. | primary, checked for the inventory sentence |
+| FN-DSA (to be FIPS 206) and an HQC-based standard are in development; no draft of either is published. | primary for the statements; the absence of a draft rests on NIST's site search |
+| Executive Order 14412 of 2026-06-22, *Securing the Nation Against Advanced Cryptographic Attacks* (91 FR 38483). EO 14409 is an unrelated order. It directs guidance requiring post-quantum key establishment by 2030-12-31 and signatures by 2031-12-31 on federal high value assets and high impact systems, excluding national security systems. | primary, number checked |
+| The same order directs a proposed acquisition rule requiring covered contractors to comply with NIST's FIPS by 2030-12-31, and directs minimum elements for a cryptographic bill of materials. No proposed rule was found in the Federal Register as of 2026-12-21. | primary |
+| CNSA 2.0 (NSA FAQ version 2.2, October 2026): required in new national security system acquisitions from 2027-01-01; equipment that cannot support it phased out by 2030-12-31; mandated by 2031-12-31. | primary; the original per-equipment table could not be retrieved |
+| UK NCSC timeline: by 2028 discover and plan; by 2031 complete the highest-priority migrations; by 2035 complete. | primary, read through a summarizing fetch |
+| EU coordinated roadmap (version 1.1, 2025-06-11, a recommendation): national roadmaps by end of 2026; high-risk use cases by end of 2030; medium-risk by end of 2035; low-risk as far as feasible. | primary |
+| RFC 10024 (August 2026, Standards Track) defines three hybrid TLS 1.3 groups: X25519MLKEM768, SecP256r1MLKEM768, and SecP384r1MLKEM1024. Only the first is marked recommended. It obsoletes the earlier draft group X25519Kyber768Draft00. | primary, header checked |
+| CycloneDX has carried cryptographic assets since v1.6 (ECMA-424 1st edition); v1.7 is current (ECMA-424 2nd edition, December 2025). | primary |
+| AWS deploys ML-KEM hybrid key exchange on its own public service endpoints and publishes a per-service readiness table. Customers must update their clients to negotiate it. | primary (2026-12-03) |
+| For customer-configured AWS resources (Application and Network Load Balancer listeners, API Gateway, Transfer Family) the customer must select a post-quantum TLS policy; CloudFront client-to-edge is on by default; Classic Load Balancer has no PQC plan. | primary (2026-12-03) |
+| AWS advises setting the TLS policy explicitly in infrastructure-as-code because defaults "may cause regressions to older policies", and restricting policy choice with IAM condition keys. | primary (2026-12-03) |
+| AWS KMS, CloudHSM, and Private CA support ML-DSA; IAM Roles Anywhere accepts ML-DSA trust anchors. | primary (2026-12-03) |
+| AWS names CloudTrail `tlsDetails`, load balancer logs, and CloudFront headers as ways to verify the negotiated key exchange. | primary (2026-12-03) |
+| **AWS SDK defaults differ by SDK and mostly follow the runtime, not the SDK version.** On by default: Rust; Go from Go 1.24; JavaScript on Node.js 22.20 or 24.9; the Java CRT HTTP client from 2.35.11; the CLI from 2.34.54 on Linux. Dependent on OpenSSL 3.5 or the operating system: Python, .NET, C++, PHP, Ruby, and the default Java clients before JDK 27. No plans: Swift, SAP, Tools for PowerShell. | primary (AWS SDK reference guide), read by an agent and not re-checked |
+
+**Where the regimes disagree.** The EU roadmap recommends standardized hybrid solutions; NSA does not require
+hybrids and counts only an NSA-identified hybrid as compliant; NIST allows hybrids and expects them to be
+temporary. A posture has to name the regime it follows, because "use a hybrid" is right under one and
+insufficient under another.
 
 ## What is proposed
 
@@ -89,12 +101,16 @@ cross-cutting overlay depending on `kernel/base`. It composes with `domains/cryp
 `domains/web3`, `management/privacy-by-design`, and the OPP-0072 binding without requiring any of them.
 
 **2. The inventory (required artifact).** `docs/crypto/cryptographic-inventory.md`, one entry per use of
-public-key cryptography. Each entry records:
+public-key cryptography, and per use of a symmetric or hash algorithm that also ends in 2030 (112-bit
+symmetric, SHA-1). Each entry records:
 
 - **where** it is used (a path, a resource type, or a named external service);
 - **purpose**, from a fixed list: key establishment, signature, certificate, code or artifact signing, token
   signing, key wrapping;
-- **algorithm and parameters** as currently deployed, or `unknown`;
+- **algorithm and parameters** as currently deployed, or `unknown`; for TLS, the protocol version and the
+  exact key-exchange group, since an obsolete draft group and the standard one are different entries;
+- **runtime that decides it**, where the algorithm comes from a language runtime or a system library and not
+  from project code (the AWS SDK facts above show this is the common case);
 - **control**: project code, a dependency, a platform default, or provider-managed;
 - **exposure**: how long the protected data must stay confidential, and whether recorded traffic decrypted
   later would matter (the "harvest now, decrypt later" case), or whether only authenticity at the time of use
@@ -191,13 +207,25 @@ table with the date each row was read, and the rule in part 6.
    state list must not assume the current three standards are the final set.
 6. **Dates move.** The final IR 8547 tightened the draft. Any date written into reference material needs the
    date it was read beside it.
-7. **Evidence quality.** Most of the external table above is below primary. The PDF of IR 8547, the executive
-   order, the national timelines, RFC 10024, and the AWS SDK reference must be read before a PRD cites them.
+7. **Evidence quality.** *Largely closed on 2026-12-21:* IR 8547, the executive order, the national
+   timelines, RFC 10024, and the AWS SDK reference were read from the publishers. One claim was corrected
+   (legacy use) and the SDK row, previously empty, is filled. Still unverified: CNSA 2.0's original
+   per-equipment table, and the AWS rows last read on 2026-12-03.
 8. **Whether the harness activates it for itself.** The harness uses SSH-signed commits and SHA-pinned
    actions and has little else; a short inventory would be an honest dogfood and a cheap first test.
 9. **Overlap with OPP-0072.** Both touch key management on AWS. OPP-0072 governs what the agent may call; this
    record governs what the project records about algorithms. The PRD should keep that line explicit.
 
 ## Disposition
+
+**Exploring, 2026-12-21.** The maintainer asked for this record to move forward; it has not been accepted.
+The step taken is the one risk 7 named: the external facts were re-read from primary sources, one was
+corrected, and the inventory gained three fields the sources showed were missing (symmetric and hash
+algorithms, the TLS group, and the runtime that decides the algorithm). The design is otherwise unchanged and
+still untested.
+
+What an acceptance decision would now rest on: whether an inventory-first overlay is wanted at all (risks 1
+and 2), and who would use it first. PRD-0042 was staged around a consumer that did not exist; this record
+should name its first user before it is staged. The cheapest candidate is this repository itself (risk 8).
 
 ## Promotion

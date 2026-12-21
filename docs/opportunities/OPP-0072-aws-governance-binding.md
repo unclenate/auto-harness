@@ -9,7 +9,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 **Status:** accepted
 **Owner:** @unclenate
 **Created:** 2026-11-17
-**Last Updated:** 2026-12-16
+**Last Updated:** 2026-12-20
 **Confidence:** low (the design is in its third revision. Its agent-role policy was exercised by hand in a sandbox account on 2026-11-19 and the explicit denies held; the generator, the validator, credential isolation, and the write path are untested, and there is no AWS consumer to try the contract against. The factual base is firmer than the design: the tool surface, IAM context keys, and audit events were re-read from AWS's current documentation and a live tool listing on 2026-11-17, and a first account test that day recorded what CloudTrail captures for `aws___run_script` calls, in one region and on the proxy path only)
 
 ---
@@ -219,6 +219,7 @@ Four reviewers checked the second revision against the test evidence, this repo,
 - **Side effects of the environment denies.** A deny on resources outside the role's own account is expected to block reads of AWS-owned and shared resources, such as public machine images and AWS-managed policies. The seven reads in the second account test were unaffected, but none touched such a resource. The PRD must find the exceptions by test.
 - **The script text has no AWS-side record.** The reference host binding records it before the call is sent. On a host with no binding nothing does, and the tool stays at Tier 5.
 - **Limits of the account test.** One account, one region, one day, and the proxy path only; neither OAuth path was exercised, and six of the eight tools were not called. Whether read-only tools are unrecorded or are logged somewhere the test trail did not capture was not followed up. The event shape is undocumented in any API reference and can change server-side.
+- **Corrected 2026-12-20: there is no first AWS consumer.** The maintainer clarified that this work prepares for future AWS projects; none is under way. The item below, and the acceptance note that the binding "has a first consumer to be validated against", rested on a misreading. PRD-0042 Stages 2 to 4 are paused until a real project uses Stage 1.
 - **A first AWS consumer now exists (2026-12-03), and nothing has been validated against it yet.** Operating-principles § 9 says to ship a contract and validate it against real adoption before building enforcement on it. The PRD should stage the posture contract and reference policies first, and the validator second.
 - **The managed server cannot be pinned.** A proxy version can be pinned; the server changes underneath every client, as the `call_aws` removal showed, and the OAuth direct path, which this revision does not support, has no proxy and no `--read-only` flag. The binding does not depend on any one tool's shape, and the posture records the tool listing it was last verified against.
 - **What the script tool can reach.** The tool's description says the sandbox has no network access except through its AWS call helper. AWS documents no restriction on which services a script may call (a toolkit issue reports an undocumented per-script service cap) and no completeness guarantee for the `api_calls` list in its response. The design assumes a script can call anything the role allows and treats `api_calls` as informational.

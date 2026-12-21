@@ -23,6 +23,10 @@ cloudwatch:DisableAlarmActions
 codeartifact:GetAuthorizationToken
 codebuild:StartBuild
 cognito-identity:GetCredentialsForIdentity
+cognito-identity:GetOpenIdToken
+cognito-identity:GetOpenIdTokenForDeveloperIdentity
+cognito-idp:DescribeUserPoolClient
+cognito-idp:ListUserPoolClientSecrets
 config:DeleteDeliveryChannel
 config:StopConfigurationRecorder
 dynamodb:DeleteTable
@@ -34,8 +38,10 @@ ec2:CreateSnapshot
 ec2:DeleteFlowLogs
 ec2:DeleteSnapshot
 ec2:DescribeInstanceAttribute
+ec2:DescribeVpnConnections
 ec2:GetConsoleOutput
 ec2:GetPasswordData
+ec2:GetVpnConnectionDeviceSampleConfiguration
 ec2:ModifyImageAttribute
 ec2:ModifySnapshotAttribute
 ec2:PurchaseReservedInstancesOffering
@@ -128,7 +134,9 @@ sqs:AddPermission
 sqs:ReceiveMessage
 sqs:SetQueueAttributes
 ssm:ExecuteAPI
+ssm:GetAccessToken
 ssm:GetParameter
+ssm:GetParameterHistory
 ssm:GetParameters
 ssm:GetParametersByPath
 ssm:SendCommand

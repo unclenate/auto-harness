@@ -434,8 +434,8 @@ cognito-identity:GetIdentityPoolAnalytics	Read	no	no
 cognito-identity:GetIdentityPoolDailyAnalytics	Read	no	no		
 cognito-identity:GetIdentityPoolRoles	Read	no	no	admit	@unclenate 2026-12-16
 cognito-identity:GetIdentityProviderDailyAnalytics	Read	no	no		
-cognito-identity:GetOpenIdToken	Read	no	yes		
-cognito-identity:GetOpenIdTokenForDeveloperIdentity	Read	no	yes		
+cognito-identity:GetOpenIdToken	Read	yes	yes	refuse	
+cognito-identity:GetOpenIdTokenForDeveloperIdentity	Read	yes	yes	refuse	
 cognito-identity:GetPrincipalTagAttributeMap	Read	no	no		
 cognito-identity:ListIdentities	List	no	no		
 cognito-identity:ListIdentityPools	List	no	no	admit	@unclenate 2026-12-16
@@ -476,7 +476,7 @@ ssm:DescribePatchGroups	List	no	no
 ssm:DescribePatchProperties	List	no	no		
 ssm:DescribeSessions	List	no	yes		
 ssm:ExecuteAPI	Read	yes	no	refuse	
-ssm:GetAccessToken	Read	no	yes		
+ssm:GetAccessToken	Read	yes	yes	refuse	
 ssm:GetAutomationExecution	Read	no	no		
 ssm:GetCalendar	Read	no	no		
 ssm:GetCalendarState	Read	no	no		
@@ -499,7 +499,7 @@ ssm:GetOpsItem	Read	no	yes
 ssm:GetOpsMetadata	Read	no	no		
 ssm:GetOpsSummary	Read	no	no		
 ssm:GetParameter	Read	yes	yes	refuse	
-ssm:GetParameterHistory	Read	no	yes		
+ssm:GetParameterHistory	Read	yes	yes	refuse	
 ssm:GetParameters	Read	yes	yes	refuse	
 ssm:GetParametersByPath	Read	yes	yes	refuse	
 ssm:GetPatchBaseline	Read	no	no		
@@ -940,7 +940,7 @@ cognito-idp:DescribeTerms	Read	no	no
 cognito-idp:DescribeTermsByClient	Read	no	no		
 cognito-idp:DescribeUserImportJob	Read	no	no		
 cognito-idp:DescribeUserPool	Read	no	no	admit	@unclenate 2026-12-16
-cognito-idp:DescribeUserPoolClient	Read	no	no		
+cognito-idp:DescribeUserPoolClient	Read	yes	no	refuse	
 cognito-idp:DescribeUserPoolDomain	Read	no	no		
 cognito-idp:GetCSVHeader	Read	no	no		
 cognito-idp:GetDevice	Read	no	no		
@@ -967,7 +967,7 @@ cognito-idp:ListResourcesForWebACL	List	no	no
 cognito-idp:ListTagsForResource	List	no	no		
 cognito-idp:ListTerms	List	no	no		
 cognito-idp:ListUserImportJobs	List	no	no		
-cognito-idp:ListUserPoolClientSecrets	List	no	yes		
+cognito-idp:ListUserPoolClientSecrets	List	yes	yes	refuse	
 cognito-idp:ListUserPoolClients	List	no	no	admit	@unclenate 2026-12-16
 cognito-idp:ListUserPoolReplicas	List	no	no		
 cognito-idp:ListUserPools	List	no	no	admit	@unclenate 2026-12-16
@@ -1257,7 +1257,7 @@ ec2:DescribeVpcEndpoints	List	no	no	admit	@unclenate 2026-12-16
 ec2:DescribeVpcPeeringConnections	List	no	no	admit	@unclenate 2026-12-16
 ec2:DescribeVpcs	List	no	no	admit	@unclenate 2026-12-16
 ec2:DescribeVpnConcentrators	List	no	no		
-ec2:DescribeVpnConnections	List	no	no		
+ec2:DescribeVpnConnections	List	yes	no	refuse	
 ec2:DescribeVpnGateways	List	no	no		
 ec2:ExportClientVpnClientCertificateRevocationList	Read	no	yes		
 ec2:ExportClientVpnClientConfiguration	Read	no	yes		
@@ -1341,7 +1341,7 @@ ec2:GetVerifiedAccessEndpointTargets	List	no	no
 ec2:GetVerifiedAccessGroupPolicy	List	no	yes		
 ec2:GetVerifiedAccessInstanceWebAcl	List	no	no		
 ec2:GetVpcResourcesBlockingEncryptionEnforcement	List	no	yes		
-ec2:GetVpnConnectionDeviceSampleConfiguration	List	no	no		
+ec2:GetVpnConnectionDeviceSampleConfiguration	List	yes	no	refuse	
 ec2:GetVpnConnectionDeviceTypes	List	no	no		
 ec2:GetVpnTunnelReplacementStatus	List	no	no		
 ec2:ListImagesInRecycleBin	List	no	no		

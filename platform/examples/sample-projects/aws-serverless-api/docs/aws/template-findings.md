@@ -30,14 +30,14 @@ A fictional project is not adoption. It does not meet any PRD-0042 exit conditio
 - In a throwaway repository, changing `.mcp.json`, the posture, or the agent policy
   with no record failed the companion check, and adding a risk-register entry
   passed it.
-- The agent policy for seven services (47 admitted actions) is 6,742 characters,
+- The agent policy for seven services (47 admitted actions) is 7,031 characters with the current deny set (6,742 when first built),
   inside the 10,240 inline limit. The boundary document is 1,383.
 
 ## Findings
 
 | # | Finding | Where it bites |
 |---|---------|----------------|
-| 1 | **The full policy does not fit a boundary even for a small project.** 6,742 characters against the 6,144 managed-policy limit, for seven services. The separate boundary document is needed by nearly everyone, not only large projects. | `agents/aws-mcp` README |
+| 1 | **The full policy does not fit a boundary even for a small project.** More than 6,700 characters against the 6,144 managed-policy limit, for seven services. The separate boundary document is needed by nearly everyone, not only large projects. | `agents/aws-mcp` README |
 | 2 | **"Only the agent role is resolvable" has no answer for how the role is obtained.** Assuming a role needs a starting credential, which is itself resolvable. This sample injects session credentials from a launcher outside the container; the templates do not describe that, and the trust template gives no guidance on who the principal should be. | posture template; trust template |
 | 3 | **The human trust template does not bind a person to their own source identity.** With one statement listing several people, any of them can set any listed identity. This sample uses one statement per person. | `aws-mcp-human-role-trust.json` |
 | 4 | **The posture cannot say which read set was hashed.** `read_set_sha256` here is the hash of the whole candidates file, which changes whenever any action is nominated, even in a service this project does not use. A per-service or admitted-only digest is needed before a validator can compare it. | posture template; PRD-0042 Stage 2 |
@@ -49,6 +49,16 @@ A fictional project is not adoption. It does not meet any PRD-0042 exit conditio
 | 10 | **One edit to `.claude/settings.json` fires three companion rules** with different satisfiers: `agents/aws-mcp` wants a risk-register entry, `agents/claude-code` wants `AGENTS.md`, an ADR, or a PRD, and touching `AGENTS.md` then fires the kernel's own rule. Only an ADR satisfies all three at once. | `agents/aws-mcp` module |
 | 11 | **A change under `iam/aws-mcp/` fires both AWS modules' rules.** Updating the account inventory satisfies `domains/aws` and not `agents/aws-mcp`. Intended, but worth saying in the README. | both module READMEs |
 | 12 | **`deploy-identity.md` assumes one pipeline and one account per row.** Two accounts had to share cells. | `deploy-identity.md` template |
+
+## Status of each finding
+
+| # | Status on 2026-12-20 |
+|---|----------------------|
+| 1, 7, 8, 9, 10, 11 | Stated in the `agents/aws-mcp` README |
+| 3 | Fixed in the template: one person per statement |
+| 5 | Stated in the README; API Gateway waits for wave 2 |
+| 6, 12 | Stated in the posture and deploy-identity templates |
+| 2, 4 | Open. Each needs a design decision before PRD-0042 Stage 2 |
 
 ## Not tested here
 

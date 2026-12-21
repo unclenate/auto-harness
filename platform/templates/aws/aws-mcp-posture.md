@@ -68,6 +68,9 @@ has decided to.
 |-------|-------------------|---------|------------|
 | [[ACCOUNT_ALIAS]] | [[ENVIRONMENT_CLASS]] | [[REGION]] | [[AGENT_ROLE_NAME]] |
 
+List only accounts where an assistant has a role. An account with no assistant access
+belongs in the account inventory, marked as none, and not here.
+
 A project that declares a `production` account should have `project.criticality` of
 `high` or `critical` in its manifest.
 

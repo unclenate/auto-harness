@@ -96,8 +96,8 @@ holds only the `ReviewedReads` statement with the same allow list.
 | Statement | What it does | Why it is written this way |
 |-----------|--------------|----------------------------|
 | `ActionCeiling` | Denies every action not in the allow list (`Deny` with `NotAction`) | An explicit deny holds against a grant made from the resource side, and an action AWS adds later is denied without anyone editing the policy. |
-| `AgentDenySet` | Denies 141 named actions | These are refused whatever AWS labels them: credential minting, secret and content reads, remote execution, permission changes, audit-plane changes. Under the action ceiling this is a second layer; under the service ceiling it is the only explicit deny inside a declared service. |
-| `RegionDeny` | Denies any request outside the declared regions | Requests to global services count as `us-east-1`. |
+| `AgentDenySet` | Denies 149 named actions | These are refused whatever AWS labels them: credential minting, secret and content reads, remote execution, permission changes, audit-plane changes. Under the action ceiling this is a second layer; under the service ceiling it is the only explicit deny inside a declared service. |
+| `RegionDeny` | Denies any request outside the declared regions | Requests to global services count as `us-east-1`. That includes the global STS endpoint, so with one declared region `sts:GetCallerIdentity` works only against the regional endpoint. Untested. |
 | `AccountDeny` | Denies any resource outside the role's own account | Expected to block reads of AWS-owned and shared resources, such as public machine images and AWS-managed policies. Which reads it breaks is not yet known. An action that sends no resource account is also denied, because `StringNotEquals` matches when the key is absent. |
 | `ReviewedReads` | Allows each reviewed action by full name | No wildcards and no `NotAction`. The list in `ActionCeiling` and this list are the same list. |
 
@@ -110,12 +110,12 @@ explicit denies live only in the inline policy: if that policy is removed, a res
 policy naming the role's session is no longer refused. This split has not been tested in
 an account; the 2026-11-19 test used one document for both. A project whose full document
 fits 6,144 characters can still use it for both, but few will: the sample project's policy
-for seven services is 6,742.
+for seven services is 7,031.
 
 **Size.** IAM does not count whitespace. With the full deny set and the two environment
-denies the policy is about 4,250 characters before any action is allowed. The inline
+denies the policy is about 4,500 characters before any action is allowed. The inline
 limit for a role is 10,240, and each allowed action appears twice, so the action
-ceiling has room for roughly 90 actions. A project that needs more uses the
+ceiling has room for roughly 100 actions. A project that needs more uses the
 **service ceiling**: `NotAction` lists a `service:*` entry per declared service. That
 form leaves a gap, which a test confirmed: inside a declared service, an action that is
 neither allowed nor in the deny set is denied only implicitly, and a same-account
@@ -156,14 +156,21 @@ of allowed actions, the account deny against AWS-owned resources, the region den
 
 ## The deny set and the reviewed read set
 
-- [`deny-set.txt`](deny-set.txt) — 141 actions, each checked against AWS's Service
-  Authorization Reference on 2026-11-17. It is a seed and will grow as the read set is
+- [`deny-set.txt`](deny-set.txt) — 149 actions: 141 from OPP-0072's appendix, checked
+  against AWS's Service Authorization Reference on 2026-11-17, and eight added on
+  2026-12-20 whose responses AWS's API models show to contain a credential, token,
+  secret, or pre-shared key. It is a seed and will grow as the read set is
   reviewed.
 - [`read-set/`](read-set/README.md) — the library of reviewed read actions. It targets
   the whole AWS catalog in ranked waves. **Wave 1 is reviewed:** the
   maintainer [admitted 157](read-set/wave-1-nominations.md) of 1,385 List and Read
   candidates on 2026-12-16, and the rest stay denied. An assistant may nominate; it does
   not admit an action.
+
+Wave 1 leaves real gaps. API Gateway is not in it, and listing Lambda functions, reading
+an ECS service, and listing CloudFront distributions were left out because their
+responses can carry secrets. An assistant in a serverless project can read a function's
+policy or concurrency only when told its name.
 
 A project builds its agent policy from the library for only the services its posture
 declares. Until the library has admitted actions for a service, a project that needs
@@ -201,6 +208,15 @@ Changes to these need a risk-register entry or an ADR in the same change:
 
 Configuration written at user level, outside the repository, is invisible to these
 rules.
+
+**Overlapping rules.** Some of these paths are also governed by other modules, and each
+rule wants its own record:
+
+- A change under `iam/aws-mcp/` also fires the `domains/aws` rule when that module is
+  active. Updating the account inventory satisfies `domains/aws` and not this module.
+- A change to `.claude/settings.json` also fires the `agents/claude-code` rule, which
+  wants `AGENTS.md`, an ADR, or a PRD; and editing `AGENTS.md` fires the kernel's rule.
+  An ADR is the one record that satisfies all of them.
 
 ## Getting started
 

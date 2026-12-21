@@ -22,8 +22,8 @@ policy_documents:
 inputs:
   snapshot_date: "2026-12-16"
   snapshot_sha256: "20e377b942f565ba4f18bf19f2c1beab96ae37893001a9b71c645f53492c2b36"
-  read_set_sha256: "5400a38a83906f471f837eb2a9936d339be628dce06cb654a29431b7ed3e8249"
-  deny_set_sha256: "e5460d5be1269e950da24eae375137e937ddcabaa13d3850ca71c36c9b93879a"
+  read_set_sha256: "c8ce14806a9eeec82997e485b4ffab7f7cda4355ce6f85818b4d8b911d8c0e67"
+  deny_set_sha256: "af6a14623a7f50c4f156fceed4a03b41efe8f8eea78012ebd3eda7b428ba8d76"
 connection:
   path: sigv4-proxy
   proxy_version: "1.8.0"
@@ -110,7 +110,7 @@ The agent role is denied every service not listed. List IAM service prefixes (`s
 | Agent policy | `iam/aws-mcp/agent-policy.json` | `platform/templates/aws/aws-mcp-agent-policy.json` |
 | Agent trust policy | `iam/aws-mcp/agent-trust.json` | `platform/templates/aws/aws-mcp-agent-trust.json` |
 
-**Ceiling form:** action — 47 allowed actions, 6,742 characters as an inline policy
+**Ceiling form:** action — 47 allowed actions, 7,031 characters as an inline policy
 
 - `action` — the ceiling denies every action not in the allow list. Use this when the
   whole policy fits 10,240 characters as an inline role policy.
@@ -130,8 +130,8 @@ characters, so the full document usually does not fit.
 |-------|-------|
 | Service Authorization Reference snapshot, date read | 2026-12-16 |
 | Snapshot SHA-256 | `20e377b9…2b36` (full value in the frontmatter) |
-| Reviewed read set SHA-256 | `5400a38a…8249` |
-| Deny set SHA-256 | `e5460d5b…879a` |
+| Reviewed read set SHA-256 | `c8ce1480…0e67` |
+| Deny set SHA-256 | `af6a1462…8d76` |
 
 Every allowed action must come from the harness's reviewed read set or from an addition
 this project reviewed and recorded under `iam/aws-mcp/`. AWS's List and Read labels

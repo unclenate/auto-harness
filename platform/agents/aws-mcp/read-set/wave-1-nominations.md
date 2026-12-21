@@ -154,9 +154,17 @@ description. It is a screen, not proof.
 | `ssm:ListCommands`, `events:ListTargetsByRule` | Return command parameters and target input |
 | `logs:DescribeSubscriptionFilters` | Destination headers and authentication settings |
 
-None of these is in the deny set today. Under the action ceiling they are denied
-anyway. Under the service ceiling they are denied only implicitly, so they are
-candidates for the deny set.
+Seven of these were added to the deny set on 2026-12-20, with one other action, because
+their responses contain a credential, token, secret, or pre-shared key by design:
+`ssm:GetAccessToken`, `ssm:GetParameterHistory`, `cognito-identity:GetOpenIdToken`,
+`cognito-identity:GetOpenIdTokenForDeveloperIdentity`,
+`cognito-idp:ListUserPoolClientSecrets`, `cognito-idp:DescribeUserPoolClient`,
+`ec2:DescribeVpnConnections`, and `ec2:GetVpnConnectionDeviceSampleConfiguration`.
+
+The rest are not in the deny set, because a project may have a sound reason to admit
+one: a function list is useful even though it carries environment variables. Under the
+action ceiling they are denied anyway. Under the service ceiling they are denied only
+implicitly.
 
 The cost is real: with these left out, an assistant cannot list Lambda functions,
 CloudFront distributions, or read an ECS service. A project that needs one should get

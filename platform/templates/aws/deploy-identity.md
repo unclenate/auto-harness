@@ -35,6 +35,8 @@ the role. State the narrowest condition that works.
 |----------|----------|---------------|------|---------------|
 | [[PIPELINE_NAME]] | [[TRIGGERS]] | [[ACCOUNT_ALIAS]] | [[DEPLOY_ROLE_NAME]] | [[SESSION_LIMIT]] |
 
+Use one row for each pipeline and account pair.
+
 ---
 
 ## What Each Deploy Role Can Reach

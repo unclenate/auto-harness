@@ -11,6 +11,15 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-20 — Deny set grows to 149; sample findings written into the AWS module
+
+Follows the sample project. Eight read actions are added to the `agents/aws-mcp` deny set because AWS's API
+models show their responses contain a credential, token, secret, or pre-shared key by design; this only
+tightens. The policy template, the sample's policy, and the sample posture's hashes are regenerated. Ten of
+the sample's twelve findings are now stated where a reader will meet them: overlapping companion rules, the
+regional STS endpoint, what wave 1 cannot see, accounts with no assistant access, and one row per pipeline and
+account. Two stay open for a design decision: how the agent role is obtained, and what the read-set hash covers.
+
 ## 2026-12-20 — A fictional AWS sample project, and what filling in the templates found
 
 Adds `platform/examples/sample-projects/aws-serverless-api/`: an invented serverless API with `domains/aws` and

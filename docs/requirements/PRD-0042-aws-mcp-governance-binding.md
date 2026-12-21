@@ -6,7 +6,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # PRD-0042: AWS MCP Server Governance Binding — `agents/aws-mcp`
 
-**Version:** 1.3 | **Owner:** @unclenate | **Last Updated:** 2026-12-16 | **Review Cycle:** On-change
+**Version:** 1.4 | **Owner:** @unclenate | **Last Updated:** 2026-12-20 | **Review Cycle:** On-change
 
 **Status:** Accepted (2026-12-16)
 **Date:** 2026-12-03
@@ -36,6 +36,20 @@ The design is in its third revision and mostly untested: one of nine parts has b
 sandbox account. This PRD therefore builds it in four stages, each of which must be used by the first consumer
 (an AWS project now under way) before the next begins. Operating-principles § 9 requires that order: ship the
 contract, see it adopted, then build enforcement on it.
+
+**Correction, 2026-12-20.** There is no first consumer. The maintainer clarified that the AWS work prepares
+for future AWS projects and apps; no AWS project is under way. Earlier statements here and in OPP-0072 that
+one exists came from a misreading of "we are working on an AWS project", which meant this work. Consequences:
+
+- Stage 1's harness side is shipped (module, templates, skill, deny set, wave 1 of the read set). Its exit
+  condition, a filled-in posture and a deployed role in a real project, is **not met and cannot be met yet**.
+- **Stages 2, 3, and 4 are paused.** Each was gated on real use of the stage before it, and operating-principles
+  § 9 is the reason for that gate. Building the generator and validator now would be building enforcement on a
+  contract nobody has used.
+- The answer recorded on 2026-12-04, that assistants will call AWS in the first consumer project, should be
+  read as the intended use when a project exists.
+- A fictional sample project can exercise the templates and find mistakes in them. It is not adoption and
+  does not meet an exit condition.
 
 ## Goals & Non-Goals
 

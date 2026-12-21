@@ -24,6 +24,15 @@ enables multi-profile, and the human-role trust template now holds one person pe
 are left for a decision: how the agent role is obtained under "only the agent role is resolvable", and what
 the posture's read-set hash covers.
 
+## 2026-12-20 — Correction: no AWS project exists yet; PRD-0042 Stages 2 to 4 paused
+
+The maintainer clarified that the AWS work prepares for future AWS projects and that none is under way.
+OPP-0072 and PRD-0042 had recorded a first consumer since 2026-12-03, from a misreading of "we are working on
+an AWS project". Both now carry a dated correction. What is shipped stays: `domains/aws`, the compositions, the
+`agents/aws-mcp` contract, and wave 1 of the read set are usable when a project arrives. What changes is the
+plan: PRD-0042's later stages were gated on real use, so they are paused, and Stage 1's exit condition is
+recorded as unmet. Generalized in `docs/knowledge/shared-observations.md`.
+
 ## 2026-12-20 — OPP-0075 filed: bind harness policy to a sandbox that enforces it
 
 The maintainer asked for the fastest value from integrating with OpenShell and NOCA. Four research agents

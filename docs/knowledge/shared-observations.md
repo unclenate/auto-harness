@@ -4094,3 +4094,12 @@ here until distillation.
 - **Confidence:** medium
 - **Severity:** governance-relevant
 - **Contributed by:** Claude Code (claude-fable-5-2), 2026-12-20 (satisfies the PRD-0004 distillation rule fired by adding OPP-0075; substantive connection — this is how OPP-0075's recommendation was reached. Medium confidence: the runtime was read and not run; the scanner was run once in static mode.)
+
+### A gate that depends on "the first user" needs the user named — an unnamed consumer can turn out not to exist
+
+- **Context:** A proposal was accepted on 2026-12-03 partly because "an AWS project gives it a first consumer", and its PRD gated four stages on use by that consumer. On 2026-12-20, asked for the project's repository, the maintainer said there was none: the AWS work was preparation for future projects.
+- **Observation:** (1) **The consumer was inferred from one sentence and never identified.** "We are working on an AWS project" was read as a project that would use the binding; it meant the binding work. No record named a repository, an account, or a date of first use, and nothing asked. (2) **The misreading survived three weeks and five merged PRs** because every later record repeated the phrase "the first consumer" and none tried to act on it. It surfaced only when a step needed something from the consumer. (3) **The stage gates did their job anyway.** Because each stage required real use, the error cost one contract-first stage and stopped before any enforcement was built on it. (4) **What shipped is still what a future project needs first**, so the correction changes the plan and not the artifacts.
+- **Implication:** When a design's staging or acceptance leans on an adopter, record who it is, where its repository is, and what it will do first, and treat "unnamed" as "none yet". Ask for something only the adopter can supply early, since that is what exposes the gap. Keep exit conditions tied to real use; they limit the cost of a wrong premise. When a premise fails, correct the records with a dated note and say which shipped work stands.
+- **Confidence:** high
+- **Severity:** governance-relevant
+- **Contributed by:** Claude Code (claude-fable-5-2), 2026-12-20 (satisfies the PRD-0004 distillation rule fired by editing OPP-0072; substantive connection — this is the correction made to OPP-0072 and PRD-0042 in the same change. High confidence in the facts; one instance.)

@@ -109,7 +109,8 @@ the role's identity policies can allow, so a policy attached later cannot widen 
 explicit denies live only in the inline policy: if that policy is removed, a resource
 policy naming the role's session is no longer refused. This split has not been tested in
 an account; the 2026-11-19 test used one document for both. A project whose full document
-fits 6,144 characters can still use it for both.
+fits 6,144 characters can still use it for both, but few will: the sample project's policy
+for seven services is 6,742.
 
 **Size.** IAM does not count whitespace. With the full deny set and the two environment
 denies the policy is about 4,250 characters before any action is allowed. The inline
@@ -142,8 +143,9 @@ of allowed actions, the account deny against AWS-owned resources, the region den
   one principal that may assume the agent role. Name the specific user or role the
   isolated environment signs in as, never the account.
 - [`aws-mcp-human-role-trust.json`](../../templates/aws/aws-mcp-human-role-trust.json)
-  — names specific people, requires MFA, and requires a source identity so the session
-  is attributable. Set the role's maximum session duration to one hour.
+  — names one person, requires MFA, and requires that person's own source identity so
+  the session is attributable. Copy the statement once per person; listing several
+  people in one statement lets any of them claim another's identity. Set the role's maximum session duration to one hour.
   `aws:MultiFactorAuthPresent` is not present on sessions that come from federated
   sign-in; for those, require MFA at the identity provider and remove the condition
   deliberately, with a risk-register entry.
@@ -169,7 +171,8 @@ that service reviews the actions itself and records the review under `iam/aws-mc
 
 ## The proxy
 
-Only the SigV4 proxy path is supported. Pin the proxy to an exact version.
+Only the SigV4 proxy path is supported. Pin the proxy to an exact version, using the
+`mcp-proxy-for-aws-cli` package, which also freezes its dependencies.
 
 **Floor: 1.8.0.** Read from the proxy's changelog on 2026-12-13:
 
@@ -180,7 +183,8 @@ Only the SigV4 proxy path is supported. Pin the proxy to an exact version.
 - 2.0.0 (2026-11-18) and 2.0.1 (2026-12-08) move to a new MCP SDK major version. They
   are above the floor and have not been exercised with this binding.
 
-Do not enable the proxy's multi-profile option. The Stage 3 host binding will refuse
+Do not enable the proxy's multi-profile option, which can be switched on by listing more
+than one profile after `--profile` or by setting `AWS_MCP_PROXY_PROFILES`. The Stage 3 host binding will refuse
 any call that carries an `aws_profile` parameter.
 
 ## Sensitive paths
@@ -212,6 +216,8 @@ rules.
 ## Related
 
 - Skill: [`harness-aws`](../../skills/harness-aws/SKILL.md)
+- A filled-in example, and what filling it in found:
+  [`aws-serverless-api`](../../examples/sample-projects/aws-serverless-api/HARNESS.md)
 - Templates: [`platform/templates/aws/`](../../templates/aws/README.md)
 - AWS project overlay: [`domains/aws`](../../profiles/domains/aws/README.md)
 - The reference-tool posture this follows: [`agents/acp`](../acp/README.md)

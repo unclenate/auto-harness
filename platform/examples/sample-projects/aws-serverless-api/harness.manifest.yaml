@@ -1,0 +1,34 @@
+# NOTE: This is an auto-harness sample-project file (reference implementation).
+# If you copy this file into your own project, replace the SPDX/copyright
+# header below with your own — running
+# `bash platform/bootstrap/set-consumer-headers.sh` from your project root
+# after the copy will do this for you.
+#
+# Copyright 2026 Nate DiNiro <UncleNate@gmail.com>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+schemaVersion: 1
+project:
+  id: aws-serverless-api
+  name: AWS Serverless API (field-notes service)
+  maturity: prototype
+  criticality: low
+modules:
+  core:
+    - kernel/base
+  stacks:
+    - node-typescript
+  architectures:
+    - api-service
+  delivery:
+    - prototype
+  management:
+    - interview-driven
+  domains:
+    - aws
+  agents:
+    - base
+    - claude-code
+    - aws-mcp
+overrides:
+  requiredArtifacts: []
+  disabledValidations: []

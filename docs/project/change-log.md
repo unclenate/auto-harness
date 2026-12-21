@@ -11,6 +11,19 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-20 — A fictional AWS sample project, and what filling in the templates found
+
+Adds `platform/examples/sample-projects/aws-serverless-api/`: an invented serverless API with `domains/aws` and
+`agents/aws-mcp` active, the account inventory, deploy identity, posture, and risk register filled in, and an
+agent policy built from the 47 admitted read actions for seven services. It is the first time the AWS templates
+have been filled in. It is not adoption and meets no PRD-0042 exit condition; nothing was deployed.
+
+Filling them in found twelve things, recorded in the sample's `docs/aws/template-findings.md`. Three small ones
+are fixed here: the `agents/aws-mcp` README now names the pinned proxy package and the environment variable that
+enables multi-profile, and the human-role trust template now holds one person per statement. The larger ones
+are left for a decision: how the agent role is obtained under "only the agent role is resolvable", and what
+the posture's read-set hash covers.
+
 ## 2026-12-20 — OPP-0075 filed: bind harness policy to a sandbox that enforces it
 
 The maintainer asked for the fastest value from integrating with OpenShell and NOCA. Four research agents

@@ -43,3 +43,14 @@ Node/TypeScript web app with PostgreSQL, using the `node-web-saas-postgres` comp
 - Operations: [Environment Inventory](sample-projects/node-web-saas-postgres/docs/ops/environment-inventory.md), [Release Checklist](sample-projects/node-web-saas-postgres/docs/ops/release-checklist.md), [Rollback Checklist](sample-projects/node-web-saas-postgres/docs/ops/rollback-checklist.md)
 - Project: [Scope Plan](sample-projects/node-web-saas-postgres/docs/project/scope-plan.md), [Milestones](sample-projects/node-web-saas-postgres/docs/project/milestones.md), [Change Log](sample-projects/node-web-saas-postgres/docs/project/change-log.md), [Dependency Log](sample-projects/node-web-saas-postgres/docs/project/dependency-log.md)
 - Governance: [Operating Principles](sample-projects/node-web-saas-postgres/docs/operating-principles.md)
+
+## AWS Serverless API
+
+A fictional project that runs on AWS and lets an AI assistant read from it. It fills in the
+`domains/aws` and `agents/aws-mcp` templates with invented values, including an agent policy
+built from the admitted read actions for seven services. Nothing in it has been deployed.
+
+- [HARNESS.md](sample-projects/aws-serverless-api/HARNESS.md)
+- [harness.manifest.yaml](sample-projects/aws-serverless-api/harness.manifest.yaml)
+- AWS: [Account Inventory](sample-projects/aws-serverless-api/docs/aws/account-inventory.md), [Deploy Identity](sample-projects/aws-serverless-api/docs/aws/deploy-identity.md), [Assistant Access Posture](sample-projects/aws-serverless-api/docs/aws/aws-mcp-posture.md), [Risk Register](sample-projects/aws-serverless-api/docs/aws/aws-mcp-risk-register.md)
+- [What building this sample found](sample-projects/aws-serverless-api/docs/aws/template-findings.md)

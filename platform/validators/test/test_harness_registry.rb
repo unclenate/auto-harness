@@ -1433,3 +1433,40 @@ class TestAgentMaxtierStatus < Minitest::Test
     assert_equal :below_declared, HarnessRegistry.agent_maxtier_status(3, 4, nil)
   end
 end
+
+# ---------------------------------------------------------------------------
+# sensitive_path_entries / sensitive_path_patterns
+# ---------------------------------------------------------------------------
+class TestSensitivePathEntries < Minitest::Test
+  def mods
+    [
+      { "id" => "a", "sensitivePaths" => [
+        { "description" => "infra", "patterns" => ["^infra/", "\\.tf$"] },
+        ["^legacy/"],
+      ] },
+      { "id" => "b", "sensitivePaths" => [{ "description" => "also infra", "patterns" => ["^infra/"] }] },
+      { "id" => "c" },
+    ]
+  end
+
+  def test_entries_carry_module_and_description_in_order
+    e = HarnessRegistry.sensitive_path_entries(mods)
+    assert_equal ["^infra/", "\\.tf$", "^legacy/", "^infra/"], e.map { |x| x["pattern"] }
+    assert_equal %w[a a a b], e.map { |x| x["module"] }
+    assert_equal ["infra", "infra", "", "also infra"], e.map { |x| x["description"] }
+  end
+
+  def test_patterns_are_distinct_first_occurrence_kept
+    assert_equal ["^infra/", "\\.tf$", "^legacy/"], HarnessRegistry.sensitive_path_patterns(mods)
+  end
+
+  def test_no_sensitive_paths_gives_empty_list
+    assert_equal [], HarnessRegistry.sensitive_path_entries([{ "id" => "c" }, { "id" => "d", "sensitivePaths" => nil }])
+  end
+
+  def test_missing_id_is_labelled_unknown
+    e = HarnessRegistry.sensitive_path_entries([{ "sensitivePaths" => [{ "patterns" => ["^x/"] }] }])
+    assert_equal "(unknown)", e.first["module"]
+    assert_equal "", e.first["description"]
+  end
+end

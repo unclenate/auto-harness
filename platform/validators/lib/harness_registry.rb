@@ -102,6 +102,30 @@ module HarnessRegistry
     end
   end
 
+  # Every sensitive-path pattern declared by the given modules, in module order,
+  # as hashes of { "pattern", "module", "description" }. A pattern declared by two
+  # modules appears once per module, so a caller can see who declared it.
+  # Groups may be { description, patterns: [...] } hashes or bare pattern lists.
+  def self.sensitive_path_entries(modules)
+    modules.flat_map do |mod|
+      mod_id = (mod["id"] || "(unknown)").to_s
+      Array(mod["sensitivePaths"]).flat_map do |group|
+        if group.is_a?(Hash)
+          Array(group["patterns"]).map do |p|
+            { "pattern" => p.to_s, "module" => mod_id, "description" => group["description"].to_s }
+          end
+        else
+          Array(group).map { |p| { "pattern" => p.to_s, "module" => mod_id, "description" => "" } }
+        end
+      end
+    end
+  end
+
+  # The distinct patterns from sensitive_path_entries, first occurrence kept.
+  def self.sensitive_path_patterns(modules)
+    sensitive_path_entries(modules).map { |e| e["pattern"] }.uniq
+  end
+
   def self.module_id_set(modules)
     modules.each_with_object({}) { |mod, acc| acc[mod.fetch("id")] = mod }
   end

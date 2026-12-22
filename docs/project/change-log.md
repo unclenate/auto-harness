@@ -11,6 +11,14 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-22 — PRD-0043 filed: the crypto-agility overlay, in three stages
+
+**PRD-0043** (proposed) promotes the accepted OPP-0073. Stage 1 is the contract: the module, the inventory
+and posture templates with the three format changes the trial found, and activation on this repository.
+Stage 2 is a shape-and-date validator. Stage 3, a skill and AWS reference material, needs a project with real
+cryptographic surface; none is identified, and the PRD says that stage may wait indefinitely. The first user
+is named and exists, which PRD-0042's was not. Nothing is built.
+
 ## 2026-12-22 — OPP-0073 accepted with a trial inventory; OpenShell's offline checker tested
 
 The maintainer accepted **OPP-0073** (governing the post-quantum migration) and named this repository its

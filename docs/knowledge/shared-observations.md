@@ -4130,3 +4130,12 @@ here until distillation.
 - **Confidence:** medium
 - **Severity:** governance-relevant
 - **Contributed by:** Claude Code (claude-fable-5-2), 2026-12-22 (satisfies the PRD-0004 distillation rule fired by editing OPP-0073 and OPP-0075; substantive connection — this is the first run recorded in OPP-0075 and the trial recorded in OPP-0073. Medium confidence: one machine, one release, seventeen policies, five entries.)
+
+### Write the exit condition a stage cannot meet into the plan as "may wait indefinitely", so nobody schedules around it
+
+- **Context:** PRD-0042 planned four stages, each gated on use by a first consumer, and three weeks later the consumer turned out not to exist. PRD-0043 was written the day after that correction, for an overlay whose first user is the harness itself.
+- **Observation:** (1) **The stage gate was kept and its weak point was named.** Two of PRD-0043's three stages can be met by this repository. The third needs a project that configures TLS, manages keys, or signs tokens, and the repository does none of those, so the PRD says in the stage itself that no such project is identified and the stage may never start. (2) **A self-hosted first user proves less than it seems.** Four of five entries in the trial inventory are decided by other parties, so the repository exercises the format's "unknown" and "platform-controlled" paths well and its key-management paths not at all. The PRD records which fields went untested. (3) **Findings from a trial went in as decisions, not as open questions.** Three format changes were settled by having tried the format once; reopening them in the PRD would have discarded the only evidence available. (4) **An earlier record had to be corrected by the PRD.** The proposal excluded hashes on the strength of a secondary account; the primary source said otherwise, and the stale line stayed in the proposal until the PRD's drafting met it.
+- **Implication:** For each stage, ask who can meet its exit condition today, and if nobody can, say so in the stage. When the first user is yourself, list what your own case cannot exercise. Promote trial findings to decisions. When a PRD contradicts its promoting record, fix the record in the same change.
+- **Confidence:** medium
+- **Severity:** governance-relevant
+- **Contributed by:** Claude Code (claude-fable-5-2), 2026-12-22 (satisfies the PRD-0004 distillation rule fired by editing OPP-0073; substantive connection — this is how PRD-0043's stages were set. Medium confidence: the PRD is filed and nothing under it is built.)

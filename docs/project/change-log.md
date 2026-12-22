@@ -11,6 +11,20 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-22 — OPP-0073 accepted with a trial inventory; OpenShell's offline checker tested
+
+The maintainer accepted **OPP-0073** (governing the post-quantum migration) and named this repository its
+first user. A trial `docs/crypto/cryptographic-inventory.md` covers the repository in five entries. Nothing
+requires or reads it. Writing it found three gaps in the proposed format, now recorded for the PRD: a
+purpose for hashes, a state for "no migration target yet", and `unknown` as a permanently valid value.
+
+With the maintainer's go-ahead, **OPP-0075**'s first run was attempted. No sandbox could start: OpenShell
+0.1.13 ships no container driver for macOS, an open bug upstream. The offline policy checker needs no gateway
+and was tested against a tier-shaped boundary with seventeen candidate policies. It catches every widening
+that was tried. It also returns "unsupported" for a policy in audit mode that the project's own linter calls
+valid, which is the concrete reason that result must be a failure. Generalized in
+`docs/knowledge/shared-observations.md`.
+
 ## 2026-12-21 — OPP-0073 to exploring: its external facts re-read from primary sources
 
 **OPP-0073** (governing the post-quantum migration) moves from proposed to exploring; it is not accepted.

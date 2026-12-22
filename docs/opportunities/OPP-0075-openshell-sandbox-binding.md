@@ -9,7 +9,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 **Status:** accepted
 **Owner:** @unclenate
 **Created:** 2026-12-20
-**Last Updated:** 2026-12-21 *(accepted; the sensitive-path export shipped)*
+**Last Updated:** 2026-12-22 *(first run: the offline checker tested; no sandbox could start)*
 **Confidence:** low (design only; OpenShell was read from its repository and documentation on one day and never run; the mapping from harness paths and tiers to sandbox policy is untested)
 
 ---
@@ -176,9 +176,60 @@ differ. It is runtime-neutral and makes no reference to OpenShell.
 **Not built.** The module, the posture, the boundary templates, and the CI check (parts 1 to 4 and 6). They
 wait for the step named under Promotion.
 
+### First run, 2026-12-22
+
+With the maintainer's go-ahead, on a Mac with OpenShell 0.1.13 installed from Homebrew and Docker running.
+
+**No sandbox could be started.** The gateway service had been failing since it was installed. Version 0.1.13
+moved its Docker, Podman, and VM drivers to a separate repository that has published no release, and the
+Homebrew package ships none, so the gateway finds no driver and exits. The project tracks this as an open
+bug (its issue 6705). Releases up to 0.1.12 shipped the driver, and lack the fixes for the two critical
+advisories of 2026-12-16. Nothing was downgraded or built from source. So parts 1 and 2, and whether a
+tier-shaped boundary leaves an assistant able to work, are **still untested**.
+
+**The offline checker was tested**, since it needs no gateway. A boundary was written for "no network
+writes": read-only access to one code host and one package registry, a non-root identity, and Landlock as a
+hard requirement. Seventeen candidate policies were checked against it with `openshell-prover` 0.1.13.
+
+| Candidate change | Exit | Result |
+| --- | --- | --- |
+| identical; an endpoint removed; network removed; a writable path made read-only | 0 | within boundary |
+| adds a cloud provider endpoint | 1 | exceeds |
+| read-only access raised to read-write | 1 | exceeds |
+| drops the protocol, so any method is allowed | 1 | exceeds |
+| adds a binary allowed to use an endpoint | 1 | exceeds |
+| Landlock lowered to best effort; identity changed to root | 1 | exceeds |
+| inspection set to audit, or the setting omitted | 3 | unsupported |
+| a writable path nested in a boundary path; a new writable path; the working directory included | 3 | unsupported |
+| a GraphQL endpoint; a wildcard host | 3 | unsupported |
+
+What this establishes:
+
+- **The tier-to-network mapping is checkable.** Every way of widening network reach that was tried is
+  caught, as exceeding or as unsupported. Narrowing passes.
+- **Exit 3 must fail, and the reason is now concrete.** A policy in audit mode, which logs and allows,
+  returns unsupported, while `openshell policy lint` calls the same file valid. A check that passed on
+  unsupported, or that relied on lint, would accept a policy that blocks nothing. Omitting the setting has
+  the same effect, since audit is the default.
+- **A new writable path is reported as unsupported, not as exceeding.** The checker compares only paths
+  that match exactly. A project's policy must therefore list the same paths as its boundary, character for
+  character, which makes the boundary templates closer to the policy itself than to a loose ceiling.
+- **Wildcard hosts are not modeled** when they overlap an exact host. Boundaries should name hosts.
+- **JSON output carries a schema version and a reason code**, which is what a validator should read.
+
+One limit found in the documentation, not by test: **the checker sees only the file it is given.** Access
+that an attached provider adds, such as the model API an assistant needs, is in the sandbox's effective
+policy and not in the committed file. A check of the committed file in CI therefore covers the base policy
+only. Checking the effective policy needs a running gateway, which a repository's CI does not have. This
+lowers the claim in the enforcement table: "the committed sandbox policy stays within the committed
+boundary" holds for the base policy alone.
+
 ## Promotion
 
 The sensitive-path export shipped directly from this record on 2026-12-21.
+
+The first run on 2026-12-22 tested the offline checker and could not start a sandbox (see Disposition). The
+sandbox half waits for a release that ships a driver for the installed platform.
 
 The module, templates, and reference check need a short PRD, and before that PRD one real run: an assistant
 in an OpenShell sandbox under a draft boundary, with what breaks written down. That run installs and starts

@@ -6,10 +6,10 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # OPP-0073 — Govern the post-quantum migration: a `management/crypto-agility` overlay with a cryptographic inventory as its forcing artifact
 
-**Status:** exploring
+**Status:** accepted
 **Owner:** @unclenate
 **Created:** 2026-12-03
-**Last Updated:** 2026-12-21 *(external facts re-read from primary sources; status to exploring)*
+**Last Updated:** 2026-12-22 *(accepted; a trial inventory written for this repository)*
 **Confidence:** low-medium (the gap in the repo is a checkable fact; the external dates and vendor facts below were gathered in one sitting on 2026-12-03 and are marked by how each was read; the design is untested and no consumer has used it)
 
 ---
@@ -218,14 +218,37 @@ table with the date each row was read, and the rule in part 6.
 
 ## Disposition
 
-**Exploring, 2026-12-21.** The maintainer asked for this record to move forward; it has not been accepted.
-The step taken is the one risk 7 named: the external facts were re-read from primary sources, one was
-corrected, and the inventory gained three fields the sources showed were missing (symmetric and hash
-algorithms, the TLS group, and the runtime that decides the algorithm). The design is otherwise unchanged and
-still untested.
+**Accepted 2026-12-22** by the maintainer.
 
-What an acceptance decision would now rest on: whether an inventory-first overlay is wanted at all (risks 1
-and 2), and who would use it first. PRD-0042 was staged around a consumer that did not exist; this record
-should name its first user before it is staged. The cheapest candidate is this repository itself (risk 8).
+**What acceptance covers.** The direction: govern the migration through an inventory and a posture, opt-in,
+under `management/crypto-agility` (the recommendations in risks 1 and 2 stand). It does not cover the
+untested design. No module, validator, template, or skill exists.
+
+**First user named.** This repository. A trial inventory is at
+[`docs/crypto/cryptographic-inventory.md`](../crypto/cryptographic-inventory.md), written the day of
+acceptance to the format in part 2. Nothing requires or reads it yet.
+
+**What the trial changed.** Five entries were enough to cover the repository, and writing them found three
+gaps in the format:
+
+- the purpose list needs **integrity (hash)**, because the entries for SHA-1 object identifiers and SHA-256
+  content hashes had no purpose to choose;
+- the state list needs a value for **no migration target exists yet**, distinct from a deliberate deferral;
+  two of five entries are in that position;
+- `unknown` and `not-assessed` must stay valid, permanently and not only at first. The TLS key-exchange
+  group could not be read with ordinary tools, and a format that forced a value would have recorded a guess.
+
+Four of the five entries are controlled by a platform and not by the project. For many adopters the
+inventory will mostly record dependencies on other parties' timelines.
+
+**Earlier, 2026-12-21 (exploring).** The external facts were re-read from primary sources, one was corrected,
+and the inventory gained three fields (symmetric and hash algorithms, the TLS group, and the runtime that
+decides the algorithm).
 
 ## Promotion
+
+Promotes to a PRD, not yet written. The module, a shape-and-freshness validator, templates, and a skill are
+more than half a day's work and carry open choices (risks 3 to 5). The PRD should take the trial's three
+format changes as given, state each claim's enforcement level, and stage the validator after the contract.
+A second trial against a project with real cryptographic surface, such as the fictional AWS sample project,
+would test the fields this repository did not exercise.

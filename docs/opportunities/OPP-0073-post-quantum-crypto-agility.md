@@ -165,8 +165,8 @@ table with the date each row was read, and the rule in part 6.
 - It does not scan code for algorithms. Scanners exist; their output is an input.
 - It does not carry a table of deadlines as enforced data. The regime table lives in the skill as dated
   reference; the dates a project is held to are the ones in its own posture.
-- It does not cover symmetric algorithms or hashes in the first version. The secondary account of IR 8547
-  did not show a transition requirement for them, and the PDF was not read.
+- *Superseded 2026-12-21:* this record first said symmetric algorithms and hashes were out of scope. The
+  standard, once read, sets dates for 112-bit symmetric algorithms and SHA-1, so they are in scope (part 2).
 
 ### Enforcement, part by part (operating-principles § 10)
 
@@ -247,7 +247,7 @@ decides the algorithm).
 
 ## Promotion
 
-Promotes to a PRD, not yet written. The module, a shape-and-freshness validator, templates, and a skill are
+Promotes to [PRD-0043](../requirements/PRD-0043-crypto-agility-overlay.md) (proposed 2026-12-22), in three stages. The module, a shape-and-freshness validator, templates, and a skill are
 more than half a day's work and carry open choices (risks 3 to 5). The PRD should take the trial's three
 format changes as given, state each claim's enforcement level, and stage the validator after the contract.
 A second trial against a project with real cryptographic surface, such as the fictional AWS sample project,

@@ -115,6 +115,7 @@ originating opportunity records.
 | [0040](requirements/PRD-0040-acp-audit-bridge.md) | ACP Audit → Knowledge-Capture Bridge, with a Tamper-Evident Audit Record (`agents/acp` follow-on) | Accepted | [OPP-0057](opportunities/OPP-0057-acp-audit-knowledge-capture-bridge.md) |
 | [0041](requirements/PRD-0041-out-of-band-memory-consolidation-dreaming.md) | Out-of-Band Memory Consolidation ("Dreaming") (`management/memory-consolidation`) | Accepted | [OPP-0058](opportunities/OPP-0058-out-of-band-memory-consolidation-dreaming.md) |
 | [0042](requirements/PRD-0042-aws-mcp-governance-binding.md) | AWS MCP Server Governance Binding (`agents/aws-mcp`) | Accepted | [OPP-0072](opportunities/OPP-0072-aws-governance-binding.md) |
+| [0043](requirements/PRD-0043-crypto-agility-overlay.md) | Crypto-Agility Overlay (`management/crypto-agility`) | Proposed | [OPP-0073](opportunities/OPP-0073-post-quantum-crypto-agility.md) |
 
 ---
 

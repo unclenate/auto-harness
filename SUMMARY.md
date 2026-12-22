@@ -645,6 +645,7 @@ Specifications for substantive new capabilities, paired with their originating o
 * [PRD-0040: ACP Audit → Knowledge-Capture Bridge, with a Tamper-Evident Audit Record](docs/requirements/PRD-0040-acp-audit-bridge.md)
 * [PRD-0041: Out-of-Band Memory Consolidation ("Dreaming")](docs/requirements/PRD-0041-out-of-band-memory-consolidation-dreaming.md)
 * [PRD-0042: AWS MCP Server Governance Binding](docs/requirements/PRD-0042-aws-mcp-governance-binding.md)
+* [PRD-0043: Crypto-Agility Overlay](docs/requirements/PRD-0043-crypto-agility-overlay.md)
 
 ### Opportunity Records (this project)
 

@@ -11,6 +11,20 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-22 — `management/crypto-agility` shipped and activated here (PRD-0043 Stage 1)
+
+First build PR for **PRD-0043**. Adds the opt-in `management/crypto-agility` overlay (experimental, declared
+Tier 4): the cryptographic inventory and the migration posture as required artifacts, sensitive paths on
+certificate, key, keystore, and signing-configuration files, a companion rule asking for an inventory, posture,
+or ADR update when they change, and review gates that keep an assistant from choosing algorithms or handling
+keys. Adds three templates under `platform/templates/crypto/`.
+
+The overlay is **activated on this repository**, its first user: `harness.manifest.yaml` and `HARNESS.md` list
+it, the trial inventory is moved to the final format, and a posture is written. The posture declares no regime
+and leaves two of four dates as `none`, because the code host and not this project decides them. No validator
+reads the inventory's contents; that is Stage 2. Stage 1's exit condition also needs one review after today,
+so it is not yet met.
+
 ## 2026-12-22 — PRD-0043 filed: the crypto-agility overlay, in three stages
 
 **PRD-0043** (proposed) promotes the accepted OPP-0073. Stage 1 is the contract: the module, the inventory

@@ -7,7 +7,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 # How to Use This Documentation
 
 This page helps you find the right starting point based on what you are trying to do.
-The harness documentation is large — 55 modules, 103 templates, 27 validators, 9 skills, 24 workflows —
+The harness documentation is large — 56 modules, 106 templates, 27 validators, 9 skills, 24 workflows —
 but most readers need only a narrow slice at any given time.
 
 <!--
@@ -100,7 +100,7 @@ precedence.
                               │
                     ┌─────────▼───────────┐
                     │   module.yaml tree   │  Contractual: each module's machine-
-                    │   (55 modules)       │  readable governance declaration.
+                    │   (56 modules)       │  readable governance declaration.
                     │                      │  Validators enforce these.
                     └─────────┬───────────┘
                               │
@@ -108,7 +108,7 @@ precedence.
               │               │               │
     ┌─────────▼─────┐ ┌──────▼──────┐ ┌──────▼──────┐
     │  validators   │ │  templates  │ │  workflows  │
-    │  (27 scripts)  │ │  (103 files)│ │ (24 guides) │
+    │  (27 scripts)  │ │  (106 files)│ │ (24 guides) │
     │               │ │             │ │             │
     │  Operational: │ │  Generative:│ │  Procedural:│
     │  enforce the  │ │  produce    │ │  how to use │

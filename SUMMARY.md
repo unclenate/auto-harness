@@ -160,6 +160,7 @@ Product, project, and program governance overlays.
 * [Knowledge Capture](platform/profiles/management/knowledge-capture/README.md)
 * [Opportunity Capture](platform/profiles/management/opportunity-capture/README.md)
 * [Privacy by Design](platform/profiles/management/privacy-by-design/README.md) — default-on privacy-by-design overlay; Cavoukian's 7 principles + a consumer-declared legal regime
+* [Crypto Agility](platform/profiles/management/crypto-agility/README.md) — opt-in cryptographic inventory and declared post-quantum migration posture; experimental
 * [Security Static Analysis](platform/profiles/management/security-static-analysis/README.md) — opt-in SAST coverage posture for agent-generated code (Wave 5.4; PRD-0016)
 * [Digital Twin / Scenario Runtime](platform/profiles/management/digital-twin/README.md) — default-off overlay for scenario-driven twins; maturity-gated twin-profile + dual-spine standards anchor (interoperability + Gemini Principles)
 * [Work Package](platform/profiles/management/work-package/README.md) — default-off overlay for parallel multi-agent delivery; a per-task lane (allowedFiles / readOnlyFiles / prMode) checked against the dispatched agent's actual diff by `validate-lane-integrity.sh`

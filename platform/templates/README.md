@@ -208,7 +208,7 @@ Jump to: [Discovery](#discovery) | [Product](#product) | [Project](#project) |
 [Program](#program) | [Testing](#testing) | [Governance](#governance) |
 [Architecture and Operations](#architecture-and-operations) | [Database](#database) |
 [Web3](#web3-templates) | [AWS](#aws-templates) | [Healthcare](#healthcare-templates) |
-[Privacy](#privacy-templates)
+[Privacy](#privacy-templates) | [Crypto Agility](#crypto-agility-templates)
 
 > [!NOTE]
 > Templates for the Cybersecurity domain family (OPP-0043 / PRD-0022) are deferred to Phase 2.
@@ -414,6 +414,14 @@ for projects with the `architectures/intelligent-model-routing` overlay
 | Privacy profile (bias-guardrail + regime declaration) | `management/privacy-by-design` | `templates/privacy/privacy-profile.md` |
 | Data inventory | `management/privacy-by-design` | `templates/privacy/data-inventory.md` |
 | Privacy impact assessment (DPIA / PIA) | `management/privacy-by-design` | `templates/privacy/privacy-impact-assessment.md` |
+
+### Crypto Agility Templates
+
+| Template | Required By Module | Path |
+| -------- | ------------------ | ---- |
+| Cryptographic inventory | `management/crypto-agility` | `templates/crypto/cryptographic-inventory.md` |
+| Post-quantum migration posture | `management/crypto-agility` | `templates/crypto/pqc-migration-posture.md` |
+| Signature-migration ADR | `management/crypto-agility` (optional) | `templates/crypto/adr-signature-migration.md` |
 
 ### Digital Twin
 

@@ -13,7 +13,7 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ## 2026-12-22 — `management/crypto-agility` shipped and activated here (PRD-0043 Stage 1)
 
-First build PR for **PRD-0043**. Adds the opt-in `management/crypto-agility` overlay (experimental, declared
+First build PR for **PRD-0043**, which the maintainer accepted on 2026-12-22. Adds the opt-in `management/crypto-agility` overlay (experimental, declared
 Tier 4): the cryptographic inventory and the migration posture as required artifacts, sensitive paths on
 certificate, key, keystore, and signing-configuration files, a companion rule asking for an inventory, posture,
 or ADR update when they change, and review gates that keep an assistant from choosing algorithms or handling

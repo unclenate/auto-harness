@@ -6,7 +6,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # PRD-0043: Crypto-Agility Overlay — `management/crypto-agility`
 
-**Version:** 1.1 | **Owner:** @unclenate | **Last Updated:** 2026-12-22 | **Review Cycle:** On-change
+**Version:** 1.2 | **Owner:** @unclenate | **Last Updated:** 2026-12-23 | **Review Cycle:** On-change
 
 **Status:** Accepted (2026-12-22)
 **Date:** 2026-12-22
@@ -83,6 +83,11 @@ Each stage is one or more PRs held at the merge gate. A stage is complete when i
 **Exit condition:** the overlay is active on this repository with both artifacts present, and the inventory
 has been reviewed once after the day it was written, with the review recorded in it. Everything in this
 stage is Asserted-only except artifact presence and the companion rule.
+
+**Met 2026-12-23.** The overlay was activated on 2026-12-22 and the inventory was reviewed the next day; the
+review is recorded in the inventory's review log. The review found the inventory wrong about what signs the
+history on `main`, which is direct evidence for the table below: "entries are true" is Asserted-only, and an
+author's care did not make it otherwise.
 
 ### Stage 2 — Validator
 
@@ -173,7 +178,9 @@ fires on every dependency change.
 - **How the validator reads Markdown entries.** Heading-and-bullet parsing is fragile. Stage 2 decides
   between that and a small frontmatter block per entry, using the trial inventory as the test.
 - **What "reviewed" should require.** A date alone invites a bump with no review. Stage 1's exit condition
-  is where this gets its first evidence.
+  is where this gets its first evidence. *Evidence, 2026-12-23:* the first review changed three of five
+  entries and added two. It recorded, per entry, how the fact was checked and what was found. Stage 2 should
+  require a review-log entry of that shape, and should not accept a changed date alone.
 - **Whether the posture belongs in the inventory file.** Two required files for a five-entry inventory may
   be one too many.
 

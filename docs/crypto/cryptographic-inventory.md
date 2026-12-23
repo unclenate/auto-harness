@@ -7,7 +7,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 # Cryptographic Inventory — auto-harness
 
 **Owner:** @unclenate
-**Last reviewed:** 2026-12-22
+**Last reviewed:** 2026-12-23
 **Module:** `management/crypto-agility`
 **Posture:** [`pqc-migration-posture.md`](pqc-migration-posture.md)
 
@@ -22,19 +22,21 @@ cryptography is what its tools and its code host use on its behalf.
 
 ## Entries
 
-### 1. Commit signatures
+### 1. Commit signatures on branches
 
-- **Where:** every commit; `git` configured with `gpg.format = ssh` and `commit.gpgsign = true`
+- **Where:** every commit the maintainer makes on a branch; `git` configured with
+  `gpg.format = ssh` and `commit.gpgsign = true`
 - **Purpose:** `signature`
-- **Algorithm and parameters:** Ed25519 (SSH signature), read from the configured key on 2026-12-22
+- **Algorithm and parameters:** Ed25519 (SSH signature), read from the configured key on
+  2026-12-22 and again on 2026-12-23
 - **Control:** `project-code` (the maintainer's key, held in a password manager's SSH agent)
 - **Runtime that decides it:** the key type; Git and the code host accept what OpenSSH produces
-- **Exposure:** authenticity only, but long-lived: a signature made today is expected to be
-  verifiable for the life of the repository. A forged signature on a new commit matters;
-  decrypting nothing is at stake.
+- **Exposure:** authenticity during review. These signatures do **not** reach `main`:
+  pull requests are squash-merged, which replaces the branch commits with one new commit
+  (entry 6). They persist only on the code host's record of the pull request.
 - **State:** `no-migration-target`. Reason: neither OpenSSH signatures nor the code host's
   verification support a post-quantum signature algorithm. Look again by 2027-06-30.
-- **Last reviewed:** 2026-12-22
+- **Last reviewed:** 2026-12-23
 
 ### 2. Git object identifiers, including pinned actions
 
@@ -49,36 +51,39 @@ cryptography is what its tools and its code host use on its behalf.
 - **State:** `no-migration-target`. Reason: the code host does not accept SHA-256
   repositories. Not exposed to quantum attack the way signatures are; NIST's date for
   SHA-1 is 2030. Look again by 2027-06-30.
-- **Last reviewed:** 2026-12-22
+- **Last reviewed:** 2026-12-23
 
 ### 3. TLS to the code host
 
 - **Where:** `git` over HTTPS to the remote; the `gh` CLI; CI runners fetching the repository
 - **Purpose:** `key-establishment`
-- **Algorithm and parameters:** TLS 1.3 observed on 2026-12-22 from the maintainer's
-  machine. Key-exchange group: `unknown`. The system `curl` did not report it, and its TLS
-  library predates post-quantum groups.
+- **Algorithm and parameters:** TLS 1.3 with the X25519 group, observed on 2026-12-23 from
+  the maintainer's machine with OpenSSL 4.1.1. A connection offering only the hybrid group
+  X25519MLKEM768 was refused with a handshake failure. What the CI runners negotiate:
+  `unknown`.
 - **Control:** `platform-default` on both ends
-- **Runtime that decides it:** the TLS library each client links (the system library for
-  `git` and `curl` on the maintainer's machine; the runner image in CI)
+- **Runtime that decides it:** the code host's edge, and the TLS library each client links
 - **Exposure:** low. The repository is public, so recorded traffic decrypted later reveals
   nothing confidential. Credentials in transit are short-lived tokens.
-- **State:** `not-assessed`. Whether the code host negotiates a hybrid group, and whether
-  each client offers one, has not been checked.
-- **Last reviewed:** 2026-12-22
+- **State:** `no-migration-target`. Reason: the code host's web endpoint did not accept a
+  hybrid group on the day tested. One endpoint, one client, one day. Look again by
+  2027-06-30.
+- **Last reviewed:** 2026-12-23
 
 ### 4. Packages installed in CI
 
-- **Where:** `.github/workflows/harness.yml`: `npm install -g markdownlint-cli2@0.23.2`,
-  `pip install pyyaml==6.0.2`, `apt-get install ripgrep`
-- **Purpose:** `key-establishment` (TLS to the registries) and, for `apt`, `signature`
-  verification of package indexes
+- **Where:** `.github/workflows/harness.yml`: `apt-get install` of `ripgrep` and
+  `shellcheck`, `brew install` of `ripgrep` and `bash`, `npm install -g
+  markdownlint-cli2@0.23.2`, `pip install pyyaml==6.0.2`
+- **Purpose:** `key-establishment` (TLS to each registry) and `signature` (verification of
+  package indexes by `apt` and of bottles by `brew`)
 - **Algorithm and parameters:** `unknown`
 - **Control:** `platform-default` (the runner image and each registry)
 - **Runtime that decides it:** the runner image's TLS library and package tools
-- **Exposure:** integrity at the time of use. Versions are pinned; content hashes are not.
+- **Exposure:** integrity at the time of use. Two of six packages are pinned to a version;
+  none is pinned to a content hash.
 - **State:** `not-assessed`
-- **Last reviewed:** 2026-12-22
+- **Last reviewed:** 2026-12-23
 
 ### 5. Content hashes in records
 
@@ -91,7 +96,34 @@ cryptography is what its tools and its code host use on its behalf.
 - **Exposure:** detecting that a file changed. No secrecy and no signature.
 - **State:** `not-applicable`. Reason: SHA-256 is not among the algorithms the transition
   retires.
-- **Last reviewed:** 2026-12-22
+- **Last reviewed:** 2026-12-23
+
+### 6. Commit signatures on `main`
+
+- **Where:** every squash-merge commit on `main`: 194 of the most recent 200 commits on
+  2026-12-23. The other six are older direct commits.
+- **Purpose:** `signature`
+- **Algorithm and parameters:** RSA with SHA-256 (an OpenPGP version 4 signature), read from
+  the signature packets. The key size was not read.
+- **Control:** `provider-managed`. The code host creates the merge commit and signs it with
+  its own key.
+- **Runtime that decides it:** the code host
+- **Exposure:** long-lived authenticity. This is the signature on the history people
+  actually clone. It says the code host made the commit, not that the maintainer did.
+- **State:** `no-migration-target`. Reason: the project cannot choose this algorithm, and
+  the code host offers no alternative. Look again by 2027-06-30.
+- **Last reviewed:** 2026-12-23
+
+### 7. The code host's TLS certificate
+
+- **Where:** the certificate presented at the remote's HTTPS endpoint
+- **Purpose:** `certificate`
+- **Algorithm and parameters:** ECDSA on P-256 with SHA-256, observed 2026-12-23
+- **Control:** `provider-managed`
+- **Runtime that decides it:** the code host and its certificate authority
+- **Exposure:** authenticity at the time of use
+- **State:** `no-migration-target`. Reason: provider-decided. Look again by 2027-06-30.
+- **Last reviewed:** 2026-12-23
 
 ## What is not here
 
@@ -115,3 +147,24 @@ the entries above now use them.
 4. **The state list had no value for "nothing to migrate to yet".** It gained
    `no-migration-target`, used by entries 1 and 2.
 5. **A date in `classical-accepted-until` is a guess when the dependency sets the pace.**
+
+## Review log
+
+### 2026-12-23 — first review
+
+Every entry was re-checked against the repository and the tools, not re-read.
+
+| Entry | Checked how | Result |
+|-------|-------------|--------|
+| 1 | Read the Git signing settings and the key type; then read what signs the commits on `main` | **Incomplete as written.** The maintainer's signatures do not reach `main`. Entry narrowed to branches; entry 6 added |
+| 2 | Read the object format and the length of each pinned action identifier | Confirmed |
+| 3 | Connected with a TLS library that reports the group, then offered only the hybrid group | **Changed** from `not-assessed`: X25519 negotiated, hybrid refused |
+| 4 | Read every install command in the workflow | **Incomplete as written.** Three package installs were missing |
+| 5 | Searched the code for hash and signing calls | Confirmed |
+| 6, 7 | New | Found during this review |
+
+What the review showed about reviewing: a date bump would have recorded none of this.
+Three of five entries changed and two were added, a day after an author who had just
+read the repository wrote them. The most important correction came from asking what
+signs the history people clone, which the first pass answered from configuration instead
+of from the commits.

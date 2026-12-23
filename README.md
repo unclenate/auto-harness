@@ -444,6 +444,7 @@ Twenty-seven validators, each targeting a specific governance layer:
 | `validate-twin-profile.sh` | Digital Twin overlay — gated; validates the `docs/twin/twin-profile.md` contract (maturity, conformance, governing principles) and WARN-surfaces standards-overclaim (emerging ISO 23247-5/-6, ISO/IEC 30188 marked published) |
 | `validate-scenario-manifest.sh` | Digital Twin overlay — gated; validates scenario manifests carry the required epistemic-discipline sections (datasets with source/version/asOf/confidence, assumptions with sensitivity, provenance, publication-approval gating) |
 | `validate-lane-integrity.sh` | Work-package overlay — gated; parses the `docs/work-package/lane.md` contract and fails if the branch's diff strays outside `allowedFiles` or touches `readOnlyFiles` |
+| `validate-agent-bus.sh` | Agent-coordination overlay — a `--scan-file` linter for an inter-agent bus transcript: message schema, correlation ids, lifecycle, and the tier ceiling. Fixture-tested; not run against this repository in CI because the runtime bus is not committed |
 | `validate-publication-boundary.sh` | Always-on publication gate — fails if any git-tracked file declares a `do-not-publish` marker; protects untracked private working material against an accidental commit on a public remote (needs no name corpus) |
 | `validate-module-stability.sh` | Always-on structural check — every module declares a `stability` tier (`experimental`/`beta`/`stable`); a third axis from trust tier (risk) and §10 (per-claim enforcement), surfacing module readiness honestly |
 

@@ -27,6 +27,16 @@ this repository's CI workflow (`agent-bus`, `lane-integrity`, `scenario-manifest
 belongs to an overlay this repository does not activate and is exercised through fixtures, which appears
 deliberate and was left alone.
 
+## 2026-12-22 — A skill missing from a skill list is now caught (list-completeness check 13)
+
+Deleting a skill's row from each of the six files that list skills, one at a time, showed that no validator
+noticed any of them. The lists were consistent, but only by hand, and `AGENTS.md` and `CLAUDE.md` are what
+tell an assistant a skill exists. `validate-list-completeness.sh` gains check 13: every skill under
+`platform/skills/` must appear in `SUMMARY.md`, `README.md`, `AGENTS.md`, `CLAUDE.md`,
+`platform/workflow/skills-and-agents.md`, and `platform/README.md`. Each is matched on the row's own shape, so
+a mention in prose, or a longer skill with the same prefix, does not count. It is platform-only and skips a
+file that is absent. Four tests cover it, including decoys. Assertions on this repository rise from 673 to 727.
+
 ## 2026-12-22 — Status made plain where a reader lands
 
 A sweep after the month's AWS, sandbox, and cryptography work found two places that understated how unfinished

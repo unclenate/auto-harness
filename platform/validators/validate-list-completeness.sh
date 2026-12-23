@@ -52,6 +52,10 @@
 #  10. README table    platform/profiles/**/module.yaml → README.md Module System table (leaf)
 #  11. Active modules   harness.manifest.yaml modules:   → HARNESS.md Active Modules (active⇒listed)
 #  12. Active modules   HARNESS.md Active Modules table  → harness.manifest.yaml (listed⇒active)
+#  13. Skills           platform/skills/<name>/SKILL.md  → SUMMARY.md + README.md (link target)
+#                                                        + AGENTS.md + CLAUDE.md (list item)
+#                                                        + platform/workflow/skills-and-agents.md (table row)
+#                                                        + platform/README.md (tree comment)
 #
 # ADR/PRD/OPP → SUMMARY.md nav is anchored on the record's link-target PATH
 # (docs/<dir>/<filename>), NOT the bare record id: SUMMARY module descriptions
@@ -113,10 +117,10 @@ Arguments:
                 no docs/adr/), the corresponding check is a no-op.
 
 Behavior:
-  For each of twelve checks (ADRs, PRDs, OPPs, compositions, template
+  For each of thirteen checks (ADRs, PRDs, OPPs, compositions, template
   subdirectories, profile modules, agent modules, module catalog, discovery
-  matrix, README table, and HARNESS.md active-module parity in both
-  directions), discovers the entity set and asserts each entity is referenced
+  matrix, README table, HARNESS.md active-module parity in both directions,
+  and the skill lists), discovers the entity set and asserts each entity is referenced
   in its canonical index file(s).
 
   Index file definitions:
@@ -464,6 +468,46 @@ if [[ -f "$manifest_file" && -f HARNESS.md ]] && grep -qE '^#+[[:space:]]+Active
       fi
     done <<<"$harness_listed"
   fi
+fi
+
+# ----------------------------------------------------------------------
+# Check 13 — Skills → the six files that list them
+# ----------------------------------------------------------------------
+#
+# A skill an agent is never told about is a skill that never loads, and each of
+# these files is read by a different audience: AGENTS.md and CLAUDE.md by
+# assistants, the README and SUMMARY by people, the workflow guide by both.
+# Found 2026-12-22 by deleting a skill's row from each file in turn: no
+# validator noticed any of the six.
+#
+# Each surface is anchored on the row's own shape, not a bare name, so a
+# mention in prose or as part of a longer skill name does not satisfy it.
+# Platform-only: a consumer project has no platform/skills/ at its root, and
+# each surface is skipped when its file is absent.
+
+assert_skill_row() {
+  local file="$1" pattern="$2" skill="$3" shape="$4"
+  [[ -f "$file" ]] || return 0
+  checks_run=$((checks_run + 1))
+  if ! grep -qE -- "$pattern" "$file"; then
+    echo "✗ $file: missing skill row for $skill (expected $shape)" >&2
+    violations=$((violations + 1))
+  fi
+}
+
+if [[ -d platform/skills ]]; then
+  while IFS= read -r skill_md; do
+    skill="$(basename "$(dirname "$skill_md")")"
+    # Skill names are lowercase letters, digits, and hyphens. Escape a dot
+    # anyway, so a name can never act as a wildcard in the patterns below.
+    s="${skill//./\\.}"
+    assert_skill_row "SUMMARY.md" "\\]\\(platform/skills/${s}/SKILL\\.md\\)" "$skill" "a link to its SKILL.md"
+    assert_skill_row "README.md" "\\]\\(platform/skills/${s}/SKILL\\.md\\)" "$skill" "a link to its SKILL.md"
+    assert_skill_row "AGENTS.md" "^- \`${s}\`" "$skill" "a list item starting with the backticked name"
+    assert_skill_row "CLAUDE.md" "^- \\*\\*\`${s}\`\\*\\*" "$skill" "a list item starting with the bold backticked name"
+    assert_skill_row "platform/workflow/skills-and-agents.md" "^\\| \`${s}\` \\|" "$skill" "a table row starting with the backticked name"
+    assert_skill_row "platform/README.md" "Agent Skills:.*[ ,:]${s}(,|\$)" "$skill" "the name in the skills tree comment"
+  done < <(find platform/skills -mindepth 2 -maxdepth 2 -name SKILL.md | sort)
 fi
 
 # ----------------------------------------------------------------------

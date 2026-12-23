@@ -23,6 +23,7 @@ modules:
     - prototype
   management:
     - interview-driven
+    - crypto-agility
   domains:
     - aws
   agents:

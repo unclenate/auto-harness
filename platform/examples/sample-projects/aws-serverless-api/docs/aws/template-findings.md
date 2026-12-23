@@ -58,7 +58,8 @@ A fictional project is not adoption. It does not meet any PRD-0042 exit conditio
 | 3 | Fixed in the template: one person per statement |
 | 5 | Stated in the README; API Gateway waits for wave 2 |
 | 6, 12 | Stated in the posture and deploy-identity templates |
-| 2, 4 | Open. Each needs a design decision before PRD-0042 Stage 2 |
+| 2 | Design recorded 2026-12-22, untested: a launcher outside the environment assumes the role and passes in session credentials. In the README and the posture template |
+| 4 | Design recorded 2026-12-22, not built: the hash covers admitted actions for the declared services only. In the posture template; computing it is PRD-0042 Stage 2 |
 
 ## Not tested here
 

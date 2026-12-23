@@ -33,14 +33,19 @@ must stay confidential or what the project decided, so it does not replace this 
 - **State:** [[STATE_WITH_DATE_REASON_OR_EVIDENCE]]
 - **Last reviewed:** YYYY-MM-DD
 
-For TLS, give the protocol version and the exact key-exchange group. For **Exposure**,
+For TLS, give the protocol version and the exact key-exchange group. Say whether a value
+is what the project configured or what was observed in use; they are different facts.
+Where a project chooses a key and a provider uses it, give both under **Control**. For **Exposure**,
 say whether traffic recorded today and decrypted later would matter, or whether only
 authenticity at the time of use does.
 
 ## Allowed values
 
 **Purpose:** `key-establishment`, `signature`, `certificate`, `code-signing`, `token-signing`,
-`key-wrapping`, `integrity-hash`.
+`key-wrapping`, `integrity-hash`, `symmetric-encryption`, `message-authentication`.
+
+The last three are not public-key uses. List them when the algorithm is one that standards
+retire (SHA-1, 112-bit symmetric), or to record plainly that a use is not affected.
 
 **Control:** `project-code`, `dependency`, `platform-default`, `provider-managed`.
 

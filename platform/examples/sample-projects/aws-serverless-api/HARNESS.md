@@ -30,6 +30,7 @@ The project uses the manifest at `harness.manifest.yaml` and composes:
 - `architectures/api-service` — HTTP API
 - `delivery/prototype` — early-validation delivery posture
 - `management/interview-driven` — single PRD and plan
+- `management/crypto-agility` — cryptographic inventory and posture (the second trial of that format)
 - `domains/aws` — AWS project overlay (the account inventory)
 - `agents/base`, `agents/claude-code` — assistant packs
 - `agents/aws-mcp` — assistant access to AWS (the posture and the agent role)
@@ -43,6 +44,7 @@ The AWS artifacts:
 - `iam/aws-mcp/` — the agent role's policy, boundary, and trust documents, and the
   human role's trust and exclusions
 - `.mcp.json` and `.claude/settings.json` — the client configuration
+- `docs/crypto/` — the cryptographic inventory and migration posture
 
 What building this sample found is recorded in
 [`docs/aws/template-findings.md`](docs/aws/template-findings.md).

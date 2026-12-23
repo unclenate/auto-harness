@@ -6,7 +6,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # PRD-0042: AWS MCP Server Governance Binding — `agents/aws-mcp`
 
-**Version:** 1.4 | **Owner:** @unclenate | **Last Updated:** 2026-12-20 | **Review Cycle:** On-change
+**Version:** 1.5 | **Owner:** @unclenate | **Last Updated:** 2026-12-22 | **Review Cycle:** On-change
 
 **Status:** Accepted (2026-12-16)
 **Date:** 2026-12-03
@@ -271,6 +271,13 @@ Still open, carried from OPP-0072 and owed an answer by the stage named:
 - The exact tier values for the module's baseline and ceiling (Stage 1, against `validate-trust-tier.sh`).
   **Answered 2026-12-13:** declared Tier 1 with an equal ceiling of 1. Reads and analysis are Tier 1 in the
   kernel's model, and the module's sensitive paths match none of the validator's Tier 4 or Tier 5 samples.
+
+Two design gaps the sample project found were answered on 2026-12-22 with the maintainer's agreement, as
+intended design and with nothing built. **How the agent role is obtained:** a launcher outside the assistant's
+environment assumes the role and passes in only short-lived session credentials; the launcher's identity is
+the trust policy's principal and is never inside the environment. **What the read-set hash covers:** the
+sorted admitted actions for the services a posture declares, so that changes elsewhere in the library do not
+alter it; Stage 2's generator computes it. Both are untested and Stage 2 remains paused.
 
 Stage 1 is being built in more than one PR. The first carries the module, the posture, the reference
 policies, the deny set, and the skill. It ships wave 1 of the read set as candidates only: 1,385 actions

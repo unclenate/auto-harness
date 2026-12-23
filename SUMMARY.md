@@ -373,6 +373,8 @@ A fictional project that runs on AWS and lets an AI assistant read from it, with
 * [AWS — Assistant Access Posture](platform/examples/sample-projects/aws-serverless-api/docs/aws/aws-mcp-posture.md)
 * [AWS — Assistant Access Risk Register](platform/examples/sample-projects/aws-serverless-api/docs/aws/aws-mcp-risk-register.md)
 * [AWS — What Building This Sample Found](platform/examples/sample-projects/aws-serverless-api/docs/aws/template-findings.md)
+* [Crypto — Cryptographic Inventory](platform/examples/sample-projects/aws-serverless-api/docs/crypto/cryptographic-inventory.md)
+* [Crypto — Migration Posture](platform/examples/sample-projects/aws-serverless-api/docs/crypto/pqc-migration-posture.md)
 * [Operating Principles](platform/examples/sample-projects/aws-serverless-api/docs/operating-principles.md)
 
 #### Node Web SaaS Postgres — Sample Project

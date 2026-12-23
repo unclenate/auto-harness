@@ -11,6 +11,19 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-22 — Second inventory trial on the AWS sample; two AWS design answers recorded
+
+The fictional AWS sample project now activates `management/crypto-agility` and carries a seven-entry
+cryptographic inventory and a posture, as the second trial PRD-0043 allows. It exercised what this
+repository's own inventory could not: TLS a project configures, a key it manages, tokens it relies on. The
+format gained two purposes for symmetric uses, and the template now asks whether a TLS value was configured or
+observed. Two findings are left for Stage 2: split control, and duplication across environments.
+
+Separately, the two design gaps the AWS sample exposed are answered as intended design, with the maintainer's
+agreement and nothing built: a launcher outside the assistant's environment obtains the agent role, and the
+read-set hash covers only the admitted actions for a project's declared services. They are in the
+`agents/aws-mcp` README, the posture template, and PRD-0042. PRD-0042's later stages stay paused.
+
 ## 2026-12-22 — `management/crypto-agility` shipped and activated here (PRD-0043 Stage 1)
 
 First build PR for **PRD-0043**, which the maintainer accepted on 2026-12-22. Adds the opt-in `management/crypto-agility` overlay (experimental, declared

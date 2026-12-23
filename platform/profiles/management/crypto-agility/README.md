@@ -58,6 +58,10 @@ first, and the format changed as a result:
 3. **"Nothing to move to yet" is its own state.** `no-migration-target` is distinct from a
    decision to wait.
 
+A [second trial](../../../examples/sample-projects/aws-serverless-api/docs/crypto/cryptographic-inventory.md)
+on a fictional AWS service added two purposes for symmetric uses, and showed that
+"configured" and "verified in use" need to be told apart in every TLS entry.
+
 ## Sensitive paths
 
 The default set is deliberately narrow and is true in most repositories:

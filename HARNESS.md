@@ -52,6 +52,7 @@ This file states *what governance is active*. The other root files each have a d
 | Management | `product-lite` | Problem framing, requirements, release intent, PRDs |
 | Management | `knowledge-capture` | Append-only shared observations and distilled longitudinal learnings (`docs/knowledge/`) |
 | Management | `opportunity-capture` | Forward-looking pre-PRD candidate records with promotion-to-PRD contract (`docs/opportunities/`) |
+| Management | `crypto-agility` | Cryptographic inventory and declared post-quantum posture (`docs/crypto/`); experimental, self-hosted first user |
 | Agents | `base` | Cross-agent trust tier contract |
 | Agents | `generic-llm` | Neutral adapter for non-Claude AI tooling |
 | Agents | `openclaw` | OpenClaw agent pack (self-dogfood) |
@@ -74,6 +75,7 @@ This file states *what governance is active*. The other root files each have a d
 | Shared observations | `docs/knowledge/shared-observations.md` |
 | Curated longitudinal knowledge | `docs/operating-principles.md` *(historical pointer at `docs/knowledge/distilled-learnings.md` — see ADR-0014)* |
 | Opportunity records | `docs/opportunities/` (policy README + `OPP-NNNN-slug.md` per candidate) |
+| Cryptographic inventory and posture | `docs/crypto/cryptographic-inventory.md`, `docs/crypto/pqc-migration-posture.md` |
 | ADRs | `docs/adr/` |
 | PRDs | `docs/requirements/` |
 

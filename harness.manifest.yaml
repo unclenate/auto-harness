@@ -21,6 +21,7 @@ modules:
     - product-lite
     - knowledge-capture
     - opportunity-capture
+    - crypto-agility
   agents:
     - base
     - generic-llm

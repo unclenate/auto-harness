@@ -1,0 +1,86 @@
+# Copyright 2026 Nate DiNiro <UncleNate@gmail.com>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+id: crypto-agility
+type: management
+version: 0.1.0
+stability: experimental
+summary: >-
+  Crypto-agility overlay. A project records where it uses cryptography, who decides
+  each use, and where each stands against the post-quantum transition, in an inventory
+  and a declared posture. Opt-in. Stage 1 of PRD-0043: the contract only. No validator
+  reads the inventory yet. The harness ships no cryptography and recommends no library.
+
+tier:
+  declared: 4
+  rationale: >-
+    The paths this overlay marks sensitive hold certificates, keys, and signing
+    configuration. Changing one alters what a system trusts or how it proves itself,
+    which is an environment-altering change that a person authorizes. Generating,
+    rotating, or deleting a key in a live system is Tier 5 and is not done by an
+    assistant. The patterns match none of validate-trust-tier's Tier 5 samples, so a
+    low-criticality project can activate the overlay.
+
+dependsOn:
+  - kernel/base
+
+conflictsWith: []
+
+requiredArtifacts:
+  - docs/crypto/cryptographic-inventory.md
+  - docs/crypto/pqc-migration-posture.md
+
+optionalArtifacts: []
+
+sensitivePaths:
+  - description: Certificate, key, and keystore files — a change alters what the system trusts or the identity it presents
+    patterns:
+      - \.(pem|crt|cer|der|p12|pfx|jks|keystore)$
+      - (^|/)(certs?|pki)/
+  - description: Signing configuration — a change alters whose signatures are accepted or how artifacts are signed
+    patterns:
+      - (^|/)allowed_signers$
+      - (^|/)cosign\.(pub|key)$
+      - (^|/)\.sigstore/
+
+companionRules:
+  - description: A change to a certificate, key, keystore, or signing configuration requires a cryptographic inventory or posture update, or an ADR, in the same change
+    triggerPaths:
+      - \.(pem|crt|cer|der|p12|pfx|jks|keystore)$
+      - (^|/)(certs?|pki)/
+      - (^|/)allowed_signers$
+      - (^|/)cosign\.(pub|key)$
+      - (^|/)\.sigstore/
+    requiredAny:
+      - ^docs/crypto/cryptographic-inventory\.md$
+      - ^docs/crypto/pqc-migration-posture\.md$
+      - ^docs/adr/ADR-
+    humanReview: >-
+      Reviewers verify that the inventory entry for the changed surface still names the
+      algorithm, who controls it, and its state; that no private key or secret is in
+      the change; and that a person, not an assistant, chose any new algorithm.
+  - description: A change to the declared regime or its dates requires a change-log entry or an ADR
+    triggerPaths:
+      - ^docs/crypto/pqc-migration-posture\.md$
+    requiredAny:
+      - ^docs/project/change-log\.md$
+      - ^docs/adr/ADR-
+    humanReview: Reviewers confirm a change of regime, date, or hybrid policy is intentional and say why.
+
+validators:
+  - validate-required-artifacts
+  - validate-companions
+
+reviewGates:
+  - An assistant does not choose a cryptographic algorithm, parameter set, or library. It proposes; a person decides; the decision is recorded in the inventory or an ADR.
+  - An assistant does not write or modify a cryptographic primitive, and does not generate, rotate, import, export, or delete keys.
+  - An inventory entry may say unknown or not-assessed. It may not state an algorithm or a state that nobody verified.
+  - A provider-managed entry is marked verified only with evidence of what was actually negotiated, not of what the provider supports.
+
+agentAdapters:
+  - platform/agents/base
+
+compiledFragments:
+  - platform/profiles/management/crypto-agility/README.md
+
+recommendedSkills:
+  - harness-governance   # trust tiers and companion rules (source: platform/skills/)

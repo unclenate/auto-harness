@@ -231,6 +231,7 @@ modules. Use it to populate `harness.manifest.yaml`.
 | Publishing or consuming geospatial data via OGC formats/services (GeoJSON, GeoPackage, WMS/WFS, OGC API)? | `domains/geospatial-exchange` |
 | Pinning a federated BIM/IFC model to real-world coordinates (IfcMapConversion, survey point)? | `domains/geospatial-bim-georeference` (first cross-family dependency; also requires `domains/aec-openbim-exchange`) |
 | Handles any personal or sensitive data? (default: yes) | `management/privacy-by-design` (default-on; opt out only with a documented `regime: none` exemption) |
+| Under a post-quantum transition regime, or holding data that must stay confidential for many years? | `management/crypto-agility` (opt-in; cryptographic inventory and declared posture) |
 | Models a real-world system / runs scenarios / publishes decision-support? | `management/digital-twin` (default-off; declare maturity in `docs/twin/twin-profile.md`) |
 | Dispatching parallel multi-agent work-packages in isolated worktrees? | `management/work-package` (default-off; declare the lane in `docs/work-package/lane.md`) |
 | Coordinating two or more agents *live* — dispatching work between sessions, broadcasting shared state, supervising for stalls? | `management/agent-coordination` (default-off; the runtime dual of the work-package lane — governs the channel via `docs/coordination/control-loop-contract.md` + `docs/coordination/adapter-contract.md`) |

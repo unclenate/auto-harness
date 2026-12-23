@@ -6,9 +6,9 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # PRD-0043: Crypto-Agility Overlay — `management/crypto-agility`
 
-**Version:** 1.0 | **Owner:** @unclenate | **Last Updated:** 2026-12-22 | **Review Cycle:** On-change
+**Version:** 1.1 | **Owner:** @unclenate | **Last Updated:** 2026-12-22 | **Review Cycle:** On-change
 
-**Status:** Proposed
+**Status:** Accepted (2026-12-22)
 **Date:** 2026-12-22
 **Author:** @unclenate
 **Reviewers:** @unclenate
@@ -160,7 +160,9 @@ fires on every dependency change.
 
 ## Open Questions
 
-- **The module's tier.** Decide in Stage 1 against `validate-trust-tier.sh`, as PRD-0042 did. Key and
+- **The module's tier.** *Answered in Stage 1:* declared Tier 4. The default paths match none of the
+  validator's Tier 5 samples, so a low-criticality project can activate the overlay. The original question:
+  decide in Stage 1 against `validate-trust-tier.sh`, as PRD-0042 did. Key and
   certificate paths may match the validator's Tier 5 samples; the declared tier follows from what the default
   trigger paths honestly are, and a low-criticality project must still be able to activate the overlay.
 - **How the validator reads Markdown entries.** Heading-and-bullet parsing is fragile. Stage 2 decides

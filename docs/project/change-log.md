@@ -21,6 +21,13 @@ tell an assistant a skill exists. `validate-list-completeness.sh` gains check 13
 a mention in prose, or a longer skill with the same prefix, does not count. It is platform-only and skips a
 file that is absent. Four tests cover it, including decoys. Assertions on this repository rise from 673 to 727.
 
+## 2026-12-22 — Status made plain where a reader lands
+
+A sweep after the month's AWS, sandbox, and cryptography work found two places that understated how unfinished
+things are. The `agents/aws-mcp` README said later stages "come" without saying they are paused for want of a
+real project; it now says so. The roadmap did not mention any of this work; its shipped section now lists the
+four pieces with their true state, including the two that are waiting on something outside this repository.
+
 ## 2026-12-22 — Second inventory trial on the AWS sample; two AWS design answers recorded
 
 The fictional AWS sample project now activates `management/crypto-agility` and carries a seven-entry

@@ -33,9 +33,14 @@ exists and that changes to the off-switch paths carry a record.**
 | Tools are tiered and scripts recorded at the host | Asserted-only |
 | Changes to the off-switch paths carry a risk or decision record | Half-enforced (companion rule, repository paths only) |
 
-A policy generator and a repository check come in Stage 2, a Claude Code host binding
-in Stage 3, and a live check with an attestation in Stage 4. Each stage waits for the
-previous one to be used by a real project.
+A policy generator and a repository check are planned for Stage 2, a Claude Code host
+binding for Stage 3, and a live check with an attestation for Stage 4. Each stage waits
+for the previous one to be used by a real project.
+
+**Stages 2 to 4 are paused.** No real project uses this module yet. The one filled-in
+example is fictional and was never deployed. Treat everything here as a design that has
+been written down carefully and tried on paper, not as something proven in use. If you
+adopt it, what you find is the evidence the later stages are waiting for.
 
 ## When to activate
 

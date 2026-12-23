@@ -15,7 +15,7 @@ OPP backlog).
 **Maturity:** Alpha; pre-1.0. Versions are semver-disciplined per
 [`platform/workflow/release-and-versioning.md`](../platform/workflow/release-and-versioning.md).
 
-> **Updated:** 2026-06-27 *(factual-freshness pass — a large governance +
+> **Updated:** 2026-12-22 *(added the AWS, sandbox, and cryptography work of 2026-11 to 2026-12 to the shipped section, with what is paused or waiting. Prior: 2026-06-27 factual-freshness pass — a large governance +
 > catalog wave shipped to `main` since the 2026-05-25 revision but was never
 > release-tagged, so the "Planned" section below described shipped work as
 > proposed. The now-shipped items are flagged inline and summarized under
@@ -118,6 +118,19 @@ as "Planned" further down because that text predates their shipping.
   consolidation: a **propose-only** batch process mining cross-session transcripts into an
   evidence-backed proposed knowledge-tree diff a human ratifies (Tier 2, writes a branch, never
   merges — the machine proposes, the human is the trust anchor).
+
+**AWS, sandboxing, and cryptography (2026-11 to 2026-12):**
+
+- `domains/aws` (OPP-0074): recognize, assess, and onboard a project that runs on AWS. Two starter
+  compositions and a fictional sample project.
+- `agents/aws-mcp` (OPP-0072, PRD-0042 Stage 1): the contract for an AI assistant's read-only access to AWS,
+  with a deny set of 149 actions and a first wave of 157 reviewed read actions. **Stages 2 to 4 are paused:**
+  no AWS project uses it yet, and each later stage was gated on real use.
+- `management/crypto-agility` (OPP-0073, PRD-0043 Stage 1): a cryptographic inventory and a declared
+  post-quantum posture, active on this repository as its first user. The validator is Stage 2.
+- `export-sensitive-paths.sh` (OPP-0075): a project's sensitive-path patterns as one list. The rest of
+  OPP-0075, a binding to the OpenShell sandbox, is **waiting on an upstream release**: the versions tried
+  ship no container driver for macOS, so no sandbox run has been possible.
 
 **Doctrine:** operating-principles §§ 9 (Split Design from Implementation), 10
 (Classify Claims Before Enforcing Them), 11 (Privacy by Design), 12 (Author Deep

@@ -23,6 +23,11 @@ are exercised only through fixtures. Assertions on this repository rise from 727
 The help-flag tests no longer keep their own list of validators; they discover the scripts on disk. That
 hand-kept list is what had left one validator untested.
 
+A cycle-end distillation pass before a planned restart added two records to
+`docs/knowledge/shared-observations.md` that the month's work had not yet left there: the deletion test as a
+way to find unguarded lists, and reviewing a record against the thing it describes. Eleven others from
+2026-12-13 onward were already recorded with the work that produced them.
+
 ## 2026-12-23 — `validate-crypto-inventory.sh` (PRD-0043 Stage 2); every validator now answers `--help`
 
 Adds the twenty-eighth validator. When `management/crypto-agility` is active it reads the cryptographic

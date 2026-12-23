@@ -7,7 +7,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 # Post-Quantum Migration Posture — auto-harness
 
 **Owner:** @unclenate
-**Last reviewed:** 2026-12-22
+**Last reviewed:** 2026-12-23
 **Module:** `management/crypto-agility`
 **Inventory:** [`cryptographic-inventory.md`](cryptographic-inventory.md)
 
@@ -26,7 +26,7 @@ disallowed after 2035.
 |------------|------|
 | Every entry assessed (no `not-assessed` left) | 2027-06-30 |
 | Quantum-vulnerable key establishment no longer used | none: decided by the code host and its clients |
-| Quantum-vulnerable signatures no longer used | none: no post-quantum option exists for commit signing |
+| Quantum-vulnerable signatures no longer used | none: no post-quantum option exists for commit signing, and the commits on `main` are signed by the code host |
 | Hard stop: nothing `classical-accepted-until` later than | 2035-12-31 |
 
 Two of the four are `none` because this project does not control them. That is recorded

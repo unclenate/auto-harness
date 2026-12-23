@@ -11,6 +11,18 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-23 — First review of the cryptographic inventory; PRD-0043 Stage 1 exit condition met
+
+The inventory was reviewed a day after it was written, by re-checking each entry against the repository and
+the tools. Three of five entries changed and two were added. The main correction: commits on `main` are not
+signed by the maintainer's key. Pull requests are squash-merged, so 194 of the last 200 commits carry the code
+host's RSA signature, and the maintainer's Ed25519 signatures stay on discarded branch commits. Also: the code
+host negotiated a classical key exchange and refused a hybrid-only offer, and the list of packages installed in
+CI was missing three. The inventory now has a review log saying how each entry was checked.
+
+This meets PRD-0043 Stage 1's exit condition, and is the evidence for one of its open questions: a review must
+record what was checked, because a changed date would have recorded none of this. Stage 2 can now start.
+
 ## 2026-12-22 — Five hand-kept lists brought back in line; more unguarded lists found
 
 After check 13, the same test (delete one row, see whether any validator fails) was run across the

@@ -377,6 +377,13 @@ A fictional project that runs on AWS and lets an AI assistant read from it, with
 * [Crypto — Migration Posture](platform/examples/sample-projects/aws-serverless-api/docs/crypto/pqc-migration-posture.md)
 * [Operating Principles](platform/examples/sample-projects/aws-serverless-api/docs/operating-principles.md)
 
+#### Submodule Consumer — Sample Project
+
+What a consumer repository looks like after it adds auto-harness as a git submodule.
+
+* [README](platform/examples/sample-projects/submodule-consumer/README.md)
+* [HARNESS.md](platform/examples/sample-projects/submodule-consumer/HARNESS.md)
+
 #### Node Web SaaS Postgres — Sample Project
 
 A complete sample project with all governance artifacts filled in.

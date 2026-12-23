@@ -256,6 +256,7 @@ Jump to: [Discovery](#discovery) | [Product](#product) | [Project](#project) |
 | -------- | ------------------ | ---- |
 | Opportunity README | `management/opportunity-capture` | `templates/opportunity/README.md` |
 | Opportunity record (`OPP-NNNN-slug.md`) | `management/opportunity-capture` | `templates/opportunity/opp-template.md` |
+| Opportunity candidates index | `management/opportunity-capture` (optional) | `templates/opportunity/candidates.md` |
 
 ### Program
 

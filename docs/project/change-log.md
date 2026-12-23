@@ -11,6 +11,22 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-22 — Five hand-kept lists brought back in line; more unguarded lists found
+
+After check 13, the same test (delete one row, see whether any validator fails) was run across the
+repository's other lists. Most are unguarded, and five had already drifted. Fixed here: the examples index
+listed two of six sample projects and now lists all six; `submodule-consumer` was also absent from
+`SUMMARY.md`; `upgrade.sh` was missing from the bootstrap README; the opportunity candidates template was
+missing from the templates README; and `validate-agent-bus.sh` was missing from the root README's validator
+table.
+
+Not changed, recorded for a decision: nothing checks that a validator is listed in either README, that a
+template file or a sample project or a workflow guide is indexed, or that an agent module is in the README
+table and the onboarding catalog (checks 8 to 10 cover profile modules only). Four validators are not run by
+this repository's CI workflow (`agent-bus`, `lane-integrity`, `scenario-manifest`, `twin-profile`); each
+belongs to an overlay this repository does not activate and is exercised through fixtures, which appears
+deliberate and was left alone.
+
 ## 2026-12-22 — Status made plain where a reader lands
 
 A sweep after the month's AWS, sandbox, and cryptography work found two places that understated how unfinished

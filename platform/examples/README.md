@@ -54,3 +54,36 @@ built from the admitted read actions for seven services. Nothing in it has been 
 - [harness.manifest.yaml](sample-projects/aws-serverless-api/harness.manifest.yaml)
 - AWS: [Account Inventory](sample-projects/aws-serverless-api/docs/aws/account-inventory.md), [Deploy Identity](sample-projects/aws-serverless-api/docs/aws/deploy-identity.md), [Assistant Access Posture](sample-projects/aws-serverless-api/docs/aws/aws-mcp-posture.md), [Risk Register](sample-projects/aws-serverless-api/docs/aws/aws-mcp-risk-register.md)
 - [What building this sample found](sample-projects/aws-serverless-api/docs/aws/template-findings.md)
+
+## Interview-Driven Hackathon
+
+A project governed with the `management/interview-driven` overlay: one product requirements
+document and one plan in place of the multi-file product and project set.
+
+- [HARNESS.md](sample-projects/interview-driven-hackathon/HARNESS.md)
+- [harness.manifest.yaml](sample-projects/interview-driven-hackathon/harness.manifest.yaml)
+
+## Agentic UI Starter
+
+A SaaS web app that ships an in-product agentic interface: a copilot sidebar and a small
+generative-UI surface, governed with `domains/agentic-interfaces`.
+
+- [HARNESS.md](sample-projects/agentic-ui-starter/HARNESS.md)
+- [harness.manifest.yaml](sample-projects/agentic-ui-starter/harness.manifest.yaml)
+
+## MCP Server Starter
+
+A project that produces an MCP server, with three example tools at different trust tiers,
+governed with `architectures/mcp-server`.
+
+- [HARNESS.md](sample-projects/mcp-server-starter/HARNESS.md)
+- [harness.manifest.yaml](sample-projects/mcp-server-starter/harness.manifest.yaml)
+
+## Submodule Consumer
+
+What a consumer repository looks like after it adds auto-harness as a git submodule. A
+static demonstration, not something to clone and run.
+
+- [README.md](sample-projects/submodule-consumer/README.md)
+- [HARNESS.md](sample-projects/submodule-consumer/HARNESS.md)
+- [harness.manifest.yaml](sample-projects/submodule-consumer/harness.manifest.yaml)

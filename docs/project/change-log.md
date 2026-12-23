@@ -11,6 +11,16 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-22 — A skill missing from a skill list is now caught (list-completeness check 13)
+
+Deleting a skill's row from each of the six files that list skills, one at a time, showed that no validator
+noticed any of them. The lists were consistent, but only by hand, and `AGENTS.md` and `CLAUDE.md` are what
+tell an assistant a skill exists. `validate-list-completeness.sh` gains check 13: every skill under
+`platform/skills/` must appear in `SUMMARY.md`, `README.md`, `AGENTS.md`, `CLAUDE.md`,
+`platform/workflow/skills-and-agents.md`, and `platform/README.md`. Each is matched on the row's own shape, so
+a mention in prose, or a longer skill with the same prefix, does not count. It is platform-only and skips a
+file that is absent. Four tests cover it, including decoys. Assertions on this repository rise from 673 to 727.
+
 ## 2026-12-22 — Second inventory trial on the AWS sample; two AWS design answers recorded
 
 The fictional AWS sample project now activates `management/crypto-agility` and carries a seven-entry

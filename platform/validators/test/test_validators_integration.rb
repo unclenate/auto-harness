@@ -1663,6 +1663,8 @@ class TestValidateListCompleteness < Minitest::Test
       | Family | Purpose | Examples |
       | ------ | ------- | ------- |
       | **Management** | governance | `test-mod` |
+
+      | [`harness-onboarding`](platform/skills/harness-onboarding/SKILL.md) | onboarding |
     MD
 
     # Template subdirectory + directory-map row
@@ -1688,6 +1690,7 @@ class TestValidateListCompleteness < Minitest::Test
     File.write(File.join(root, "SUMMARY.md"), <<~MD)
       * [Test](platform/profiles/management/test-mod/README.md)
       * [Test Agent](platform/agents/test-agent/README.md)
+      * [harness-onboarding](platform/skills/harness-onboarding/SKILL.md)
       * [ADR-0001: Test](docs/adr/ADR-0001-test.md)
       * [PRD-0001: Test](docs/requirements/PRD-0001-test.md)
       * [OPP-0001: Test](docs/opportunities/OPP-0001-test.md)
@@ -1748,6 +1751,82 @@ class TestValidateListCompleteness < Minitest::Test
         assert_equal 1, code, "prose mention of #{mod} must not satisfy the nav check"
         assert_match(/missing #{label} row/, err)
       end
+    end
+  end
+
+  # Check 13: every skill is listed in each file that names skills. The complete
+  # fixture carries SUMMARY.md and README.md; the other four surfaces are written
+  # here so each can be removed in turn.
+  SKILL_SURFACES = {
+    "SUMMARY.md" => "* [harness-onboarding](platform/skills/harness-onboarding/SKILL.md)\n",
+    "README.md" => "| [`harness-onboarding`](platform/skills/harness-onboarding/SKILL.md) | onboarding |\n",
+    "AGENTS.md" => "- `harness-onboarding` — onboarding\n",
+    "CLAUDE.md" => "- **`harness-onboarding`** — onboarding\n",
+    "platform/workflow/skills-and-agents.md" => "| `harness-onboarding` | `platform/skills/harness-onboarding/` | onboarding |\n",
+    "platform/README.md" => "├── skills/   # Agent Skills: harness-governance, harness-onboarding\n",
+  }.freeze
+
+  def write_skill_surfaces(root)
+    SKILL_SURFACES.each do |rel, row|
+      path = File.join(root, rel)
+      FileUtils.mkdir_p(File.dirname(path))
+      existing = File.exist?(path) ? File.read(path) : ""
+      File.write(path, existing.include?(row) ? existing : existing + row)
+    end
+  end
+
+  def test_skill_listed_everywhere_passes
+    Dir.mktmpdir do |tmp|
+      write_complete_fixture(tmp)
+      write_skill_surfaces(tmp)
+      out, err, code = run_validator("validate-list-completeness.sh", tmp)
+      assert_equal 0, code, "skill listed on all six surfaces must pass. stderr: #{err}\nstdout: #{out}"
+    end
+  end
+
+  def test_skill_missing_from_any_one_surface_fails
+    SKILL_SURFACES.each do |rel, row|
+      Dir.mktmpdir do |tmp|
+        write_complete_fixture(tmp)
+        write_skill_surfaces(tmp)
+        path = File.join(tmp, rel)
+        File.write(path, File.read(path).sub(row, ""))
+        _out, err, code = run_validator("validate-list-completeness.sh", tmp)
+        assert_equal 1, code, "skill row removed from #{rel} must exit 1"
+        assert_match(/#{Regexp.escape(rel)}: missing skill row for harness-onboarding/, err)
+      end
+    end
+  end
+
+  # A mention in prose, or a longer skill whose name starts the same way, is not a row.
+  def test_skill_prose_mention_and_longer_name_do_not_satisfy
+    decoys = {
+      "SUMMARY.md" => "* [Other](docs/adr/ADR-0001-test.md) — see harness-onboarding and platform/skills/harness-onboarding/\n",
+      "README.md" => "Load the harness-onboarding skill; also [x](platform/skills/harness-onboarding-extra/SKILL.md)\n",
+      "AGENTS.md" => "Use harness-onboarding when assessing.\n- `harness-onboarding-extra` — other\n",
+      "CLAUDE.md" => "- **`harness-onboarding-extra`** — other; not `harness-onboarding`\n",
+      "platform/workflow/skills-and-agents.md" => "| `harness-onboarding-extra` | x | mentions `harness-onboarding` |\n",
+      "platform/README.md" => "├── skills/   # Agent Skills: harness-governance, harness-onboarding-extra\n",
+    }
+    decoys.each do |rel, decoy|
+      Dir.mktmpdir do |tmp|
+        write_complete_fixture(tmp)
+        write_skill_surfaces(tmp)
+        path = File.join(tmp, rel)
+        File.write(path, File.read(path).sub(SKILL_SURFACES[rel], decoy))
+        _out, err, code = run_validator("validate-list-completeness.sh", tmp)
+        assert_equal 1, code, "decoy in #{rel} must not satisfy the skill check"
+        assert_match(/#{Regexp.escape(rel)}: missing skill row for harness-onboarding/, err)
+      end
+    end
+  end
+
+  def test_skill_surface_absent_is_noop
+    Dir.mktmpdir do |tmp|
+      write_complete_fixture(tmp)
+      refute File.exist?(File.join(tmp, "AGENTS.md"))
+      _out, err, code = run_validator("validate-list-completeness.sh", tmp)
+      assert_equal 0, code, "an absent surface is skipped, not failed. stderr: #{err}"
     end
   end
 
@@ -1964,6 +2043,8 @@ class TestValidateListCompleteness < Minitest::Test
         Compositions: [test-comp.yaml](platform/compositions/test-comp.yaml)
 
         The test-mod overlay is discussed here in prose, with no table row.
+
+        [`harness-onboarding`](platform/skills/harness-onboarding/SKILL.md)
       MD
       # No family-row block at all → check 10 degrades to a skip (consumer
       # safety), so this must PASS — the prose mention neither satisfies nor

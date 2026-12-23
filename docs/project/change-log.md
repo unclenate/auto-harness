@@ -11,6 +11,13 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-22 — Status made plain where a reader lands
+
+A sweep after the month's AWS, sandbox, and cryptography work found two places that understated how unfinished
+things are. The `agents/aws-mcp` README said later stages "come" without saying they are paused for want of a
+real project; it now says so. The roadmap did not mention any of this work; its shipped section now lists the
+four pieces with their true state, including the two that are waiting on something outside this repository.
+
 ## 2026-12-22 — Second inventory trial on the AWS sample; two AWS design answers recorded
 
 The fictional AWS sample project now activates `management/crypto-agility` and carries a seven-entry

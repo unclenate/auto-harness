@@ -23,6 +23,7 @@ connection:
   proxy_version: "[[PROXY_VERSION]]"
 credentials:
   isolation: "[[ISOLATION]]"                     # none | os-user | container | remote-sandbox
+  obtained_by: "[[LAUNCHER_OR_NONE]]"
   resolvable:
     - "[[RESOLVABLE_CREDENTIAL]]"
 write_path:
@@ -112,8 +113,13 @@ characters, so the full document usually does not fit.
 |-------|-------|
 | Service Authorization Reference snapshot, date read | [[SNAPSHOT_DATE]] |
 | Snapshot SHA-256 | [[SNAPSHOT_SHA256]] |
-| Reviewed read set SHA-256 | [[READ_SET_SHA256]] |
+| Reviewed read set SHA-256 (see note) | [[READ_SET_SHA256]] |
 | Deny set SHA-256 | [[DENY_SET_SHA256]] |
+
+**What the read-set hash covers.** Intended: the sorted list of admitted actions for the
+services this posture declares, and nothing else, so that a change to a service the
+project does not use leaves the hash alone. Until a generator computes it that way
+(PRD-0042 Stage 2), record the hash of the library file used and say so here.
 
 Every allowed action must come from the harness's reviewed read set or from an addition
 this project reviewed and recorded under `iam/aws-mcp/`. AWS's List and Read labels
@@ -144,6 +150,12 @@ variables, instance or container roles, SSO sessions):
 - [[RESOLVABLE_CREDENTIAL]]
 
 If this list holds anything but the agent role, isolation is `none`.
+
+**How the role is obtained:** [[LAUNCHER_OR_NONE]]
+
+Name what assumes the agent role and hands its session credentials to the environment.
+It runs outside the environment, and its own identity is not reachable from inside. If
+the environment holds a credential that can assume the role itself, isolation is `none`.
 
 ## Write path
 

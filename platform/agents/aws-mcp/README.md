@@ -137,11 +137,28 @@ Not tested: this template as written, a policy on the server's path, a realistic
 of allowed actions, the account deny against AWS-owned resources, the region deny with
 `us-east-1` undeclared, credential isolation, either trust policy, and the write path.
 
+## How the assistant obtains the agent role
+
+Assuming a role needs a starting credential, and a starting credential inside the
+assistant's environment would be a second thing it can resolve. The intended design,
+recorded on 2026-12-22 and not yet tested:
+
+- A **launcher** runs outside the assistant's environment, under a person's or a
+  machine's own identity. It assumes the agent role and passes only the resulting
+  short-lived session credentials into the environment when it starts.
+- The launcher's identity is the principal in the agent role's trust policy. It is never
+  configured inside the environment.
+- When the session expires, the launcher starts a new one. The assistant cannot renew it.
+
+The posture lists the session credentials as the one resolvable credential and names the
+launcher. A setup in which the environment itself holds a credential that can assume the
+agent role does not meet "only the agent role is resolvable", and its isolation is `none`.
+
 ## The trust policies
 
 - [`aws-mcp-agent-trust.json`](../../templates/aws/aws-mcp-agent-trust.json) — names
-  one principal that may assume the agent role. Name the specific user or role the
-  isolated environment signs in as, never the account.
+  one principal that may assume the agent role: the launcher's identity (see above),
+  never the account and never an identity present inside the assistant's environment.
 - [`aws-mcp-human-role-trust.json`](../../templates/aws/aws-mcp-human-role-trust.json)
   — names one person, requires MFA, and requires that person's own source identity so
   the session is attributable. Copy the statement once per person; listing several

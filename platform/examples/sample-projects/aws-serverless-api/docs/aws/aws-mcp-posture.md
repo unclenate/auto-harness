@@ -29,6 +29,7 @@ connection:
   proxy_version: "1.8.0"
 credentials:
   isolation: "container"
+  obtained_by: "notes-agent-launcher, run by the operator outside the container"
   resolvable:
     - "session credentials for notes-agent-read, injected at container start"
 write_path:
@@ -133,6 +134,10 @@ characters, so the full document usually does not fit.
 | Reviewed read set SHA-256 | `c8ce1480…0e67` |
 | Deny set SHA-256 | `af6a1462…8d76` |
 
+**What the read-set hash covers.** Here it is the hash of the whole library file
+`wave-1-candidates.tsv`, not of this project's seven services, because no generator
+computes the narrower hash yet.
+
 Every allowed action must come from the harness's reviewed read set or from an addition
 this project reviewed and recorded under `iam/aws-mcp/`. AWS's List and Read labels
 propose candidates; they do not admit an action.
@@ -162,6 +167,10 @@ variables, instance or container roles, SSO sessions):
 - Session credentials for `notes-agent-read`, injected when the container starts by a launcher the operator runs outside it. The launcher's own identity is not present in the container.
 
 If this list holds anything but the agent role, isolation is `none`.
+
+**How the role is obtained:** `notes-agent-launcher`, a role the operator uses outside the
+container. It assumes `notes-agent-read` and passes the session credentials in at start.
+The launcher's identity is not present in the container.
 
 ## Write path
 

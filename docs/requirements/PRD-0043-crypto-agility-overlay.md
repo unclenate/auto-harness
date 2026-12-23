@@ -58,7 +58,8 @@ These are taken as decided, on the evidence of the trial and the re-read sources
    inventory is written. A machine-readable bill of materials is an input and not the artifact.
 2. **Scope includes hashes and symmetric algorithms that also end in 2030.** This reverses the line in
    OPP-0073 that left them out; the standard was read and it does set dates for them.
-3. **Purpose gains `integrity-hash`.**
+3. **Purpose gains `integrity-hash`**, and after the second trial `symmetric-encryption` and
+   `message-authentication`.
 4. **State gains `no-migration-target`**, carrying a reason and a date to look again. It is distinct from
    `classical-accepted-until`, which records a decision to wait.
 5. **`unknown` and `not-assessed` are valid permanently.** The validator never fails an entry for being
@@ -106,7 +107,11 @@ manages, or tokens it signs. This repository has none of those. **No such projec
 Stage 3 may wait indefinitely**, and that is stated here so it is not planned around.
 
 A second trial against the fictional AWS sample project may be run at any stage to exercise the fields this
-repository does not. It is not adoption and meets no exit condition.
+repository does not. It is not adoption and meets no exit condition. *Run 2026-12-22:* seven entries, in
+`platform/examples/sample-projects/aws-serverless-api/docs/crypto/`. It added two purposes and found that a
+TLS entry must say whether its value was configured or observed, that control is often split between a
+project and a provider, and that per-environment duplication has no shorthand. The last two are left for
+Stage 2 to weigh against what a validator can parse.
 
 ## The companion rule
 

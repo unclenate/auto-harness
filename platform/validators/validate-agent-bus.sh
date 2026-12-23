@@ -29,6 +29,40 @@
 #   AGENT_BUS_MAX_SYNC_PER_SENDER    (default 1 — coalesce; >N same-sender sync = WARN)
 set -euo pipefail
 
+case "${1:-}" in
+  -h|--help)
+    cat <<'USAGE'
+validate-agent-bus.sh — Check an agent-coordination bus transcript against the
+control-loop contract.
+
+Usage:
+  validate-agent-bus.sh --scan-file <bus-transcript.jsonl>
+
+Arguments:
+  --scan-file   A file with one bus message (a JSON object) per line. To check
+                a live session, concatenate an agent's inbox and outbox first.
+
+Behavior:
+  Checks each message's envelope shape, the payload keys its type requires,
+  the correlation-id rule, lifecycle validity per message id, tier_ceiling
+  sanity, and sync shape with its size and rate caps.
+
+  The runtime bus is not committed, so this is a reference tool: an operator
+  runs it on a transcript, and CI runs it on fixtures.
+
+Environment:
+  AGENT_BUS_MAX_SYNC_STATE_BYTES  Warn above this sync state size (default 8192)
+  AGENT_BUS_MAX_SYNC_PER_SENDER   Warn above this many syncs per sender (default 1)
+
+Exit codes:
+  0  clean, or warnings only
+  1  at least one contract violation
+  2  usage error (bad arguments, file not found)
+USAGE
+    exit 0
+    ;;
+esac
+
 if [[ "${1:-}" != "--scan-file" ]]; then
   echo "Usage: validate-agent-bus.sh --scan-file <bus-transcript.jsonl>" >&2
   exit 2

@@ -145,3 +145,11 @@ on. What the trial found is at the end.
 6. **Seven entries for a small service** took one sitting. Five came from reading the
    architecture overview; the token and audit-log entries came only from asking "what
    else is signed?".
+
+## Review log
+
+### 2026-12-22 — written
+
+Invented in one sitting from the sample's architecture overview. Nothing was checked
+against a system, because there is none. A real project's first entry here would say how
+each fact was verified.

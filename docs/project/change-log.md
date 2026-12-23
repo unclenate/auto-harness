@@ -11,6 +11,23 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-23 — `validate-crypto-inventory.sh` (PRD-0043 Stage 2); every validator now answers `--help`
+
+Adds the twenty-eighth validator. When `management/crypto-agility` is active it reads the cryptographic
+inventory and the posture and checks that every entry has all eight fields, uses only the listed values,
+carries the date, reason, or evidence its state requires, has no date in the past or beyond the posture's hard
+stop, and is not still unassessed after the posture's own deadline. It requires a review log and rejects a
+"Last reviewed" date newer than the newest entry in it. `unknown` always passes. It never checks that an entry
+is true, and the module's README says so with the example of this repository's own corrected inventory.
+
+It runs in this repository's CI and over every sample project. `module.yaml` lists it and moves to 0.2.0. On
+its first runs it flagged two tool names in backticks in this repository's inventory, which fixed the wording
+and added a rule to the template, and a missing review log in the AWS sample. Twenty fixture tests cover it.
+
+Separately, `validate-agent-bus.sh` was the one validator without the standard `--help`, so it had been left
+out of the help tests and the documented count of those tests was three too high. It now has one, and all
+twenty-eight are tested.
+
 ## 2026-12-23 — First review of the cryptographic inventory; PRD-0043 Stage 1 exit condition met
 
 The inventory was reviewed a day after it was written, by re-checking each entry against the repository and

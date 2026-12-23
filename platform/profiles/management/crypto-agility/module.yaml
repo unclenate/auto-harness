@@ -2,13 +2,14 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 id: crypto-agility
 type: management
-version: 0.1.0
+version: 0.2.0
 stability: experimental
 summary: >-
   Crypto-agility overlay. A project records where it uses cryptography, who decides
   each use, and where each stands against the post-quantum transition, in an inventory
-  and a declared posture. Opt-in. Stage 1 of PRD-0043: the contract only. No validator
-  reads the inventory yet. The harness ships no cryptography and recommends no library.
+  and a declared posture. Opt-in. Stage 2 of PRD-0043: a validator checks the inventory's
+  shape, values, dates, and review log; nothing checks that an entry is true. The harness
+  ships no cryptography and recommends no library.
 
 tier:
   declared: 4
@@ -68,6 +69,7 @@ companionRules:
 
 validators:
   - validate-required-artifacts
+  - validate-crypto-inventory
   - validate-companions
 
 reviewGates:

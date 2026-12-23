@@ -64,6 +64,22 @@ retire (SHA-1, 112-bit symmetric), or to record plainly that a use is not affect
 `unknown` is a valid algorithm, and `not-assessed` a valid state, for as long as they are
 true. Do not replace either with a guess.
 
+In **Purpose**, **Control**, and **State**, backticks are reserved for the values above.
+Write other names, such as a tool or a file, without them.
+
 ## What is not here
 
 [[SCOPE_EXCLUSIONS]]
+
+## Review log
+
+A review re-checks each fact against the thing itself: the commits, a live connection,
+the configuration that is actually deployed. Record how each entry was checked and what
+was found. Changing a "Last reviewed" date without an entry here is not a review, and
+the validator rejects it.
+
+### YYYY-MM-DD — [[REVIEW_NAME]]
+
+| Entry | Checked how | Result |
+|-------|-------------|--------|
+| [[ENTRY_NUMBER]] | [[HOW_CHECKED]] | [[RESULT]] |

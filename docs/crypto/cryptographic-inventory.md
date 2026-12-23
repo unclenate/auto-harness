@@ -76,7 +76,7 @@ cryptography is what its tools and its code host use on its behalf.
   `shellcheck`, `brew install` of `ripgrep` and `bash`, `npm install -g
   markdownlint-cli2@0.23.2`, `pip install pyyaml==6.0.2`
 - **Purpose:** `key-establishment` (TLS to each registry) and `signature` (verification of
-  package indexes by `apt` and of bottles by `brew`)
+  package indexes by apt and of bottles by Homebrew)
 - **Algorithm and parameters:** `unknown`
 - **Control:** `platform-default` (the runner image and each registry)
 - **Runtime that decides it:** the runner image's TLS library and package tools

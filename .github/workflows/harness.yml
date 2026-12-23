@@ -135,6 +135,12 @@ jobs:
         # enum, each with a live/roadmap status. Artifact-content shape check.
         run: bash platform/validators/validate-foundry-target.sh harness.manifest.yaml .
 
+      - name: Validate cryptographic inventory
+        # Opt-in (PRD-0043 Stage 2): when management/crypto-agility is not active, exits 0.
+        # When it is, checks the inventory's shape, listed values, dates against the
+        # project's own posture, and review log. Never checks that an entry is true.
+        run: bash platform/validators/validate-crypto-inventory.sh harness.manifest.yaml .
+
       - name: Validate model routing
         # Opt-in (OPP-0051 phase 3): when no active module requires
         # docs/architecture/model-routing.md (architectures/intelligent-model-routing),
@@ -346,6 +352,7 @@ jobs:
             bash platform/validators/validate-required-artifacts.sh "$sample/harness.manifest.yaml" "$sample"
             bash platform/validators/validate-agent-pack.sh "$sample/harness.manifest.yaml" "$sample"
             bash platform/validators/validate-trust-tier.sh "$sample/harness.manifest.yaml" "$sample"
+            bash platform/validators/validate-crypto-inventory.sh "$sample/harness.manifest.yaml" "$sample"
             echo "::endgroup::"
           done
 

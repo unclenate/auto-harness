@@ -15,7 +15,7 @@ Run locally during development and in CI on every pull request.
 
 - **Ruby 3.0+** — all validators use inline Ruby for YAML parsing and logic
 - **ripgrep (`rg`)** — required by `validate-placeholders.sh` only; other validators work without it
-- **Bash** — the twenty-seven `validate-*.sh` scripts delegate to Ruby and work with Bash 3.2 (macOS default) and 4+. The bootstrap scripts (`install.sh`, `link-skills.sh`, `add-license-headers.sh`) require Bash 4+ (use `declare -A` and other 4+ features); macOS users must `brew install bash` for those.
+- **Bash** — the twenty-eight `validate-*.sh` scripts delegate to Ruby and work with Bash 3.2 (macOS default) and 4+. The bootstrap scripts (`install.sh`, `link-skills.sh`, `add-license-headers.sh`) require Bash 4+ (use `declare -A` and other 4+ features); macOS users must `brew install bash` for those.
 
 ---
 
@@ -45,6 +45,7 @@ below).
 | `validate-sast-coverage.sh` | `[<manifest>] [<project-root>]` (or `--scan-file <path>`) | Opt-in validator for the `management/security-static-analysis` overlay. When the module is not active, exits 0 with a "module inactive" message — the harness itself does not activate the module, so its own CI run is a no-op pass (predict-clean absorption per PRD-0016 FR-003). When the module is active, reads `docs/security/sast-coverage.md`, parses YAML frontmatter, and asserts `tool:` is from the recommended set (`semgrep` / `codeql` / `bandit` / `gosec` / `eslint-plugin-security` / `snyk-code`), `scanPaths:` is a non-empty list, `severityThreshold:` is a non-empty string. `--scan-file <path>` provides direct content scanning for fixture tests and ad-hoc validation. Half-enforces safety-security-sweep §11 (the largest mission-relative gap in the sweep) — the harness validates the contract; consumer CI honors it for end-to-end enforcement. PRD-0016 / OPP-0035 / ADR-0017 Wave 5.4 |
 | `validate-trace-contract.sh` | `[<manifest>] [<project-root>]` (or `--scan-file <path>`) | Opt-in validator for the OpenTelemetry multi-agent trace contract. Activates when **any active module requires `docs/observability/trace-contract.md`** (`architectures/agent-observability`, which owns it, or `architectures/ai-foundry-target`, which reuses it via the deferred-dependency model); when none does, exits 0 with a "skipping" message (predict-clean — the harness activates neither). When active, parses the artifact's YAML frontmatter and asserts `semconv_version:` is a non-empty pin, `spans:` declares at least one conventional GenAI operation (`chat` / `invoke_agent` / `execute_tool` / `create_agent` / `embeddings` / `invoke_workflow`), and `content_capture:` is one of `{opt-in, none}`. Presence + shape only — the artifact-content half of the frontier-agent cluster's v2 enforcement; the code-cross-reference half (declared spans match emitted telemetry) stays deferred. `--scan-file <path>` for fixture tests. PRD-0031 / OPP-0051 / OPP-0027 |
 | `validate-foundry-target.sh` | `[<manifest>] [<project-root>]` (or `--scan-file <path>`) | Opt-in content validator (OPP-0051 phase 2). Activates when any active module requires `docs/architecture/foundry-targets.md` (`architectures/ai-foundry-target`); predict-clean otherwise. Asserts the `foundries:` frontmatter is a non-empty list, each entry an `id` from the enum (`azure-ai-foundry` / `nvidia-ai-foundry` / `palantir-aip` / `aws-bedrock-agentcore` / `google-vertex-agent-engine` / `custom`) with a `status` of `{live, roadmap}`. Presence + shape only. `--scan-file` for fixtures. PRD-0032 / OPP-0051 |
+| `validate-crypto-inventory.sh` | `[<manifest>] [<project-root>]` (or `--scan-file <inventory> [--posture <posture>]`) | Opt-in content validator (PRD-0043 Stage 2). Activates when `management/crypto-agility` is active. Reads `docs/crypto/cryptographic-inventory.md` and the posture, and asserts every entry has all eight fields, uses only the listed Purpose, Control, and State values, carries the date, reason, or evidence its state requires, has no date in the past or beyond the posture's hard stop, and is not still `not-assessed` after the posture's assess-by date. Requires a review log and rejects a "Last reviewed" date newer than its newest entry. `unknown` is always valid. Never checks that an entry is true. `HARNESS_TODAY` pins the date for tests. |
 | `validate-model-routing.sh` | `[<manifest>] [<project-root>]` (or `--scan-file <path>`) | Opt-in content validator (OPP-0051 phase 3). Activates when any active module requires `docs/architecture/model-routing.md` (`architectures/intelligent-model-routing`); predict-clean otherwise. Asserts the `routes:` frontmatter is a non-empty list, each entry a non-empty `task` + `model`. Providers are free-form — no provider-enum check. Presence + shape only. `--scan-file` for fixtures. PRD-0032 / OPP-0051 |
 | `validate-agent-defense-in-depth.sh` | `[<manifest>] [<project-root>]` (or `--scan-file <path>`) | Opt-in content validator (OPP-0051 phase 4). Activates when any active module requires `docs/security/agent-defense-in-depth.md` (`architectures/agent-defense-in-depth`); predict-clean otherwise. Asserts the `patterns:` frontmatter names all four (`scope-containment`, `least-permissions`, `human-in-the-loop`, `agent-identity`). Presence + shape only. `--scan-file` for fixtures. PRD-0032 / OPP-0051 |
 | `validate-privacy-by-design.sh` | `[--block] [<manifest>] [<project-root>]` (or `--scan-file <path>`) | Opt-in validator for the `management/privacy-by-design` overlay. When the module is not active, exits 0 (module-gated no-op). When active, validates the privacy-profile presence/consistency (FAIL layer) and WARN-surfaces privacy-risk patterns; `--block` escalates WARN hits to a non-zero exit. PRD-0018 / §11 |
@@ -103,6 +104,7 @@ bash platform/validators/validate-observation-hygiene.sh harness.manifest.yaml .
 bash platform/validators/validate-sast-coverage.sh harness.manifest.yaml .
 bash platform/validators/validate-trace-contract.sh harness.manifest.yaml .
 bash platform/validators/validate-foundry-target.sh harness.manifest.yaml .
+bash platform/validators/validate-crypto-inventory.sh harness.manifest.yaml .
 bash platform/validators/validate-model-routing.sh harness.manifest.yaml .
 bash platform/validators/validate-agent-defense-in-depth.sh harness.manifest.yaml .
 bash platform/validators/validate-publication-boundary.sh .
@@ -189,8 +191,8 @@ ruby -I platform/validators/lib platform/validators/test/test_harness_registry.r
 
 ### Integration tests
 
-**`test/test_validators_integration.rb`** — hard-coded tests + 81 dynamically
-generated `--help` / `-h` coverage tests (3 per validator × 27 validators) that
+**`test/test_validators_integration.rb`** — hard-coded tests + 84 dynamically
+generated `--help` / `-h` coverage tests (3 per validator × 28 validators) that
 shell out to the actual validator scripts against fixture projects:
 
 - `validate-manifest.sh` — valid pass, bad schema fail, missing file → exit 2
@@ -224,6 +226,10 @@ shell out to the actual validator scripts against fixture projects:
   missing-arg → exit 2; inactive-modules skip (predict-clean)
 - `validate-foundry-target.sh` — `--scan-file` well-formed pass, empty-foundries
   fail, bad-id fail, bad-status fail, missing-arg → exit 2; inactive-modules skip
+- `validate-crypto-inventory.sh` — `--scan-file` fixtures: clean pass, `unknown` valid,
+  missing field, value outside the lists, each state's required date / reason / evidence,
+  past and beyond-hard-stop dates, not-assessed after the assess-by date, missing review
+  log, a date changed with no review-log entry; inactive-module skip
 - `validate-model-routing.sh` — `--scan-file` well-formed pass, empty-routes fail,
   missing-model fail, missing-arg → exit 2; inactive-modules skip
 - `validate-agent-defense-in-depth.sh` — `--scan-file` all-four pass, missing-one-pattern

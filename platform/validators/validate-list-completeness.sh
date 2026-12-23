@@ -56,6 +56,10 @@
 #                                                        + AGENTS.md + CLAUDE.md (list item)
 #                                                        + platform/workflow/skills-and-agents.md (table row)
 #                                                        + platform/README.md (tree comment)
+#  14. Agent modules    platform/agents/*/module.yaml    → README.md Module System table (Agents row)
+#                                                        + platform/skills/harness-onboarding/SKILL.md (catalog cell)
+#  15. Validators       platform/validators/validate-*.sh → README.md + platform/validators/README.md (table row)
+#                                                        + SUMMARY.md (link)
 #
 # ADR/PRD/OPP → SUMMARY.md nav is anchored on the record's link-target PATH
 # (docs/<dir>/<filename>), NOT the bare record id: SUMMARY module descriptions
@@ -117,10 +121,10 @@ Arguments:
                 no docs/adr/), the corresponding check is a no-op.
 
 Behavior:
-  For each of thirteen checks (ADRs, PRDs, OPPs, compositions, template
+  For each of fifteen checks (ADRs, PRDs, OPPs, compositions, template
   subdirectories, profile modules, agent modules, module catalog, discovery
   matrix, README table, HARNESS.md active-module parity in both directions,
-  and the skill lists), discovers the entity set and asserts each entity is referenced
+  the skill lists, the agent-module lists, and the validator lists), discovers the entity set and asserts each entity is referenced
   in its canonical index file(s).
 
   Index file definitions:
@@ -508,6 +512,72 @@ if [[ -d platform/skills ]]; then
     assert_skill_row "platform/workflow/skills-and-agents.md" "^\\| \`${s}\` \\|" "$skill" "a table row starting with the backticked name"
     assert_skill_row "platform/README.md" "Agent Skills:.*[ ,:]${s}(,|\$)" "$skill" "the name in the skills tree comment"
   done < <(find platform/skills -mindepth 2 -maxdepth 2 -name SKILL.md | sort)
+fi
+
+# ----------------------------------------------------------------------
+# Check 14 — Agent modules → README Module System table + onboarding catalog
+# ----------------------------------------------------------------------
+#
+# Checks 8 and 10 cover profile modules only. An agent module missing from the
+# onboarding catalog is one an onboarding assistant may never select, and one
+# missing from the README table is one a reader does not know exists. Found
+# 2026-12-22 by deleting an agent module's entry from each: nothing failed.
+#
+# README: the module's id must be backticked in the **Agents** row itself, so
+# the same word in another family's row does not count. Skipped when the README
+# has no family-row block at all (a consumer's README), as check 10 is.
+
+if [[ -d platform/agents ]]; then
+  agents_row=""
+  family_block=""
+  if [[ -f README.md ]]; then
+    family_block="$(grep -E '^\| \*\*(Core|Stacks|Architectures|Data|Delivery|Management|Domains|Agents)\*\*' README.md || true)"
+    agents_row="$(grep -E '^\| \*\*Agents\*\*' README.md || true)"
+  fi
+  while IFS= read -r mod; do
+    agent="$(basename "$(dirname "$mod")")"
+    if [[ -n "$family_block" ]]; then
+      checks_run=$((checks_run + 1))
+      if ! grep -qF -- "\`$agent\`" <<<"$agents_row"; then
+        echo "✗ README.md: missing Module System table entry for agents/$agent (expected \`$agent\` in the Agents row)" >&2
+        violations=$((violations + 1))
+      fi
+    fi
+    if [[ -f "$onboarding_catalog" ]]; then
+      checks_run=$((checks_run + 1))
+      assert_cell_listed "$onboarding_catalog" "agents/$agent" "module catalog"
+    fi
+  done < <(find platform/agents -mindepth 2 -maxdepth 2 -name module.yaml | sort)
+fi
+
+# ----------------------------------------------------------------------
+# Check 15 — Validators → the three files that list them
+# ----------------------------------------------------------------------
+#
+# A validator nobody can find is a validator nobody runs. Found 2026-12-22:
+# one validator had been missing from the root README's table for months.
+# Each surface is anchored on a row or link for that exact script name.
+# Whether CI runs a validator is deliberately NOT checked: some are exercised
+# only through fixtures because this repository does not activate their module.
+
+assert_validator_row() {
+  local file="$1" pattern="$2" script="$3" shape="$4"
+  [[ -f "$file" ]] || return 0
+  checks_run=$((checks_run + 1))
+  if ! grep -qE -- "$pattern" "$file"; then
+    echo "✗ $file: missing validator row for $script (expected $shape)" >&2
+    violations=$((violations + 1))
+  fi
+}
+
+if [[ -d platform/validators ]]; then
+  while IFS= read -r script_path; do
+    script="$(basename "$script_path")"
+    s="${script//./\\.}"
+    assert_validator_row "README.md" "^\\| \`${s}\` \\|" "$script" "a table row starting with the backticked name"
+    assert_validator_row "platform/validators/README.md" "^\\| \`${s}\` \\|" "$script" "a table row starting with the backticked name"
+    assert_validator_row "SUMMARY.md" "\\]\\(platform/validators/${s}\\)" "$script" "a link to the script"
+  done < <(find platform/validators -maxdepth 1 -name 'validate-*.sh' | sort)
 fi
 
 # ----------------------------------------------------------------------

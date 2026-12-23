@@ -11,6 +11,18 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-23 — Agent modules and validators are now checked against their lists (checks 14 and 15)
+
+The two unguarded lists worth guarding, from the sweep of 2026-12-22. `validate-list-completeness.sh` now
+asserts that every agent module is in the root README's Agents row and in the onboarding catalog (profile
+modules already were; agent modules were not), and that every validator has a row in the root README and the
+validators README and a link in `SUMMARY.md`. Each is matched on the row's shape, so a prose mention or a
+longer name with the same prefix does not count. Whether CI runs a validator is deliberately not checked: four
+are exercised only through fixtures. Assertions on this repository rise from 727 to 831.
+
+The help-flag tests no longer keep their own list of validators; they discover the scripts on disk. That
+hand-kept list is what had left one validator untested.
+
 ## 2026-12-23 — `validate-crypto-inventory.sh` (PRD-0043 Stage 2); every validator now answers `--help`
 
 Adds the twenty-eighth validator. When `management/crypto-agility` is active it reads the cryptographic

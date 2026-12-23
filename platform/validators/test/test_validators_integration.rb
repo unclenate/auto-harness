@@ -1514,6 +1514,8 @@ VALIDATOR_SCRIPTS = %w[
   validate-foundry-target.sh
   validate-model-routing.sh
   validate-agent-defense-in-depth.sh
+  validate-crypto-inventory.sh
+  validate-agent-bus.sh
 ].freeze
 
 class TestValidatorHelpFlag < Minitest::Test
@@ -3624,5 +3626,196 @@ class TestExemptionOverbroadWiring < Minitest::Test
       assert_equal 2, code, "char-class '[A-Za-z]' must fail closed. stderr: #{err}"
       assert_match(/over-broad exemption pattern/, err)
     end
+  end
+end
+
+# ---------------------------------------------------------------------------
+# validate-crypto-inventory.sh (PRD-0043 Stage 2)
+#
+# --scan-file fixtures built inline. HARNESS_TODAY pins "today" so the date
+# checks are deterministic.
+# ---------------------------------------------------------------------------
+class TestValidateCryptoInventory < Minitest::Test
+  TODAY = "2027-01-15"
+
+  ENTRY = <<~MD
+    ### 1. Service TLS
+
+    - **Where:** the listener in `infra/`
+    - **Purpose:** `key-establishment`
+    - **Algorithm and parameters:** `unknown`
+    - **Control:** `project-code`
+    - **Runtime that decides it:** the load balancer
+    - **Exposure:** five-year confidentiality
+    - **State:** `not-assessed`
+    - **Last reviewed:** 2027-01-10
+  MD
+
+  LOG = "## Review log\n\n### 2027-01-10 — first review\n\nChecked the listener.\n"
+
+  POSTURE = <<~MD
+    | Commitment | Date |
+    |------------|------|
+    | Every entry assessed (no `not-assessed` left) | 2027-06-30 |
+    | Hard stop: nothing `classical-accepted-until` later than | 2035-12-31 |
+  MD
+
+  def check(inventory, posture: POSTURE, today: TODAY)
+    Dir.mktmpdir do |tmp|
+      inv = File.join(tmp, "inventory.md")
+      File.write(inv, inventory)
+      args = ["--scan-file", inv]
+      if posture
+        pos = File.join(tmp, "posture.md")
+        File.write(pos, posture)
+        args += ["--posture", pos]
+      end
+      cmd = ["bash", File.join(SCRIPT_DIR, "validate-crypto-inventory.sh"), *args]
+      out, err, status = Open3.capture3({ "HARNESS_TODAY" => today }, *cmd)
+      return [out.strip, err.strip, status.exitstatus]
+    end
+  end
+
+  def doc(entry = ENTRY, log = LOG)
+    "# Inventory\n\n## Entries\n\n#{entry}\n#{log}"
+  end
+
+  def with_state(state_line)
+    doc(ENTRY.sub("- **State:** `not-assessed`", "- **State:** #{state_line}"))
+  end
+
+  def test_clean_inventory_passes
+    out, err, code = check(doc)
+    assert_equal 0, code, "stderr: #{err}"
+    assert_match(/1 entries/, out)
+  end
+
+  def test_unknown_algorithm_is_always_valid
+    _out, err, code = check(doc)
+    assert_equal 0, code, "unknown must not fail. stderr: #{err}"
+  end
+
+  def test_no_entries_fails
+    _out, err, code = check("# Inventory\n\n## Entries\n\n#{LOG}")
+    assert_equal 1, code
+    assert_match(/no entries found/, err)
+  end
+
+  def test_missing_field_fails
+    _out, err, code = check(doc(ENTRY.sub(/^- \*\*Exposure:.*\n/, "")))
+    assert_equal 1, code
+    assert_match(/missing field 'Exposure'/, err)
+  end
+
+  def test_value_outside_the_lists_fails
+    { "Purpose" => "`encryption`", "Control" => "`vendor`" }.each do |field, bad|
+      _out, err, code = check(doc(ENTRY.sub(/^- \*\*#{field}:\*\* `[^`]+`/, "- **#{field}:** #{bad}")))
+      assert_equal 1, code, "#{field} #{bad} must fail"
+      assert_match(/#{field} value #{Regexp.escape(bad)} is not one of/, err)
+    end
+  end
+
+  def test_value_without_backticks_fails
+    _out, err, code = check(doc(ENTRY.sub("- **Purpose:** `key-establishment`", "- **Purpose:** key establishment")))
+    assert_equal 1, code
+    assert_match(/Purpose names no value in backticks/, err)
+  end
+
+  def test_unknown_state_fails
+    _out, err, code = check(with_state("`done`"))
+    assert_equal 1, code
+    assert_match(/State value `done` is not one of/, err)
+  end
+
+  def test_classical_accepted_until_needs_date_and_reason
+    _out, err, code = check(with_state("`classical-accepted-until`"))
+    assert_equal 1, code
+    assert_match(/needs a date/, err)
+    assert_match(/needs a reason/, err)
+  end
+
+  def test_classical_accepted_until_in_the_past_fails
+    _out, err, code = check(with_state("`classical-accepted-until` 2026-12-31. Reason: waiting on a vendor."))
+    assert_equal 1, code
+    assert_match(/is in the past/, err)
+  end
+
+  def test_classical_accepted_until_beyond_hard_stop_fails
+    _out, err, code = check(with_state("`classical-accepted-until` 2036-01-01. Reason: waiting on a vendor."))
+    assert_equal 1, code
+    assert_match(/later than the posture's hard stop 2035-12-31/, err)
+  end
+
+  def test_classical_accepted_until_within_bounds_passes
+    _out, err, code = check(with_state("`classical-accepted-until` 2030-12-31. Reason: waiting on a vendor."))
+    assert_equal 0, code, "stderr: #{err}"
+  end
+
+  def test_no_migration_target_needs_reason_and_future_date
+    _out, err, code = check(with_state("`no-migration-target`"))
+    assert_equal 1, code
+    assert_match(/needs a reason/, err)
+    assert_match(/needs a date to look again/, err)
+    _out, err, code = check(with_state("`no-migration-target`. Reason: none offered. Look again by 2026-06-30."))
+    assert_equal 1, code
+    assert_match(/look-again date 2026-06-30 is in the past/, err)
+    _out, err, code = check(with_state("`no-migration-target`. Reason: none offered. Look again by 2027-06-30."))
+    assert_equal 0, code, "stderr: #{err}"
+  end
+
+  def test_not_applicable_and_verified_need_their_support
+    _out, err, code = check(with_state("`not-applicable`"))
+    assert_equal 1, code
+    assert_match(/not-applicable needs a reason/, err)
+    _out, err, code = check(with_state("`provider-managed-verified`"))
+    assert_equal 1, code
+    assert_match(/needs its evidence/, err)
+    _out, err, code = check(with_state("`provider-managed-verified`. Evidence: access log of 2027-01-09."))
+    assert_equal 0, code, "stderr: #{err}"
+  end
+
+  def test_not_assessed_fails_only_after_the_assess_by_date
+    _out, err, code = check(doc, today: "2027-06-30")
+    assert_equal 0, code, "on the assess-by date it still passes. stderr: #{err}"
+    late = doc(ENTRY.sub("2027-01-10", "2027-07-01"), LOG.sub("2027-01-10", "2027-07-01"))
+    _out, err, code = check(late, today: "2027-07-01")
+    assert_equal 1, code
+    assert_match(/still not-assessed after the posture's assess-by date 2027-06-30/, err)
+  end
+
+  def test_missing_review_log_fails
+    _out, err, code = check(doc(ENTRY, ""))
+    assert_equal 1, code
+    assert_match(/no review log/, err)
+  end
+
+  def test_date_bumped_without_a_review_log_entry_fails
+    _out, err, code = check(doc(ENTRY.sub("2027-01-10", "2027-01-14")))
+    assert_equal 1, code
+    assert_match(/later than the newest review-log entry 2027-01-10/, err)
+  end
+
+  def test_review_date_in_the_future_fails
+    future = doc(ENTRY.sub("2027-01-10", "2027-02-01"), LOG.sub("2027-01-10", "2027-02-01"))
+    _out, err, code = check(future)
+    assert_equal 1, code
+    assert_match(/is in the future/, err)
+  end
+
+  def test_without_a_posture_the_hard_stop_is_not_checked
+    _out, err, code = check(with_state("`classical-accepted-until` 2040-01-01. Reason: waiting."), posture: nil)
+    assert_equal 0, code, "stderr: #{err}"
+  end
+
+  def test_inactive_module_is_skipped
+    out, err, code = run_validator("validate-crypto-inventory.sh", fixture_manifest("valid-prototype"), fixture_project("valid-prototype"))
+    assert_equal 0, code, "stderr: #{err}"
+    assert_match(/skipped/, out)
+  end
+
+  def test_missing_scan_file_is_a_usage_error
+    _out, err, code = run_validator("validate-crypto-inventory.sh", "--scan-file", "/nonexistent/inventory.md")
+    assert_equal 2, code
+    assert_match(/File not found/, err)
   end
 end

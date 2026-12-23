@@ -6,7 +6,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # PRD-0043: Crypto-Agility Overlay — `management/crypto-agility`
 
-**Version:** 1.2 | **Owner:** @unclenate | **Last Updated:** 2026-12-23 | **Review Cycle:** On-change
+**Version:** 1.3 | **Owner:** @unclenate | **Last Updated:** 2026-12-23 | **Review Cycle:** On-change
 
 **Status:** Accepted (2026-12-22)
 **Date:** 2026-12-22
@@ -101,6 +101,17 @@ author's care did not make it otherwise.
 inventory, and what it wrongly flagged or missed is recorded. It starts with this repository's inventory
 passing, which is the "predict-clean" path.
 
+**Shipped 2026-12-23**, and the exit condition is met by the PR that shipped it, which changes the inventory
+and runs the validator in CI. What the first runs showed:
+
+- *Wrongly flagged:* two package-tool names written in backticks inside a Purpose field were read as values
+  outside the list. The rule was kept and stated in the template: in Purpose, Control, and State, backticks
+  are reserved for the listed values. The inventory's wording was changed, not the validator.
+- *Rightly flagged:* the fictional AWS sample's inventory had no review log.
+- *Missed, and will always miss:* whether an entry is true. The validator passes this repository's inventory
+  both as first written and as corrected by the first review.
+- *Not exercised:* the assess-by and hard-stop checks have never fired on a real inventory, only on fixtures.
+
 ### Stage 3 — Skill and provider reference
 
 - A `harness-crypto-agility` skill: the inventory method, the rule that an assistant proposes and a person
@@ -175,14 +186,21 @@ fires on every dependency change.
   decide in Stage 1 against `validate-trust-tier.sh`, as PRD-0042 did. Key and
   certificate paths may match the validator's Tier 5 samples; the declared tier follows from what the default
   trigger paths honestly are, and a low-criticality project must still be able to activate the overlay.
-- **How the validator reads Markdown entries.** Heading-and-bullet parsing is fragile. Stage 2 decides
-  between that and a small frontmatter block per entry, using the trial inventory as the test.
+- **How the validator reads Markdown entries.** *Answered in Stage 2:* headings and bullets, as the
+  inventories are written. An entry is a `### <n>. <name>` heading; a field is a `- **Name:** value` line
+  with indented continuation lines. It held for both inventories without a frontmatter block. Its one cost is
+  the backtick rule above. The original question: heading-and-bullet parsing is fragile; decide between that
+  and a small frontmatter block per entry.
 - **What "reviewed" should require.** A date alone invites a bump with no review. Stage 1's exit condition
   is where this gets its first evidence. *Evidence, 2026-12-23:* the first review changed three of five
   entries and added two. It recorded, per entry, how the fact was checked and what was found. Stage 2 should
   require a review-log entry of that shape, and should not accept a changed date alone.
 - **Whether the posture belongs in the inventory file.** Two required files for a five-entry inventory may
-  be one too many.
+  be one too many. *Kept as two in Stage 2:* the validator reads two table rows from the posture, which is
+  not enough reason to merge them, and a change of regime has its own companion rule.
+- **Split control and per-environment duplication** (from the second trial). Not addressed in Stage 2. The
+  validator accepts more than one Control value in an entry, which covers split control; duplication across
+  environments still has no shorthand.
 
 ## Technical Constraints
 

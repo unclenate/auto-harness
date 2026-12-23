@@ -6,7 +6,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # `management/crypto-agility` — know where you use cryptography before the dates arrive
 
-**Stability:** experimental. **Stage:** 1 of 3 ([PRD-0043](../../../../docs/requirements/PRD-0043-crypto-agility-overlay.md)).
+**Stability:** experimental. **Stage:** 2 of 3 ([PRD-0043](../../../../docs/requirements/PRD-0043-crypto-agility-overlay.md)).
 **Design:** [OPP-0073](../../../../docs/opportunities/OPP-0073-post-quantum-crypto-agility.md).
 
 Standards bodies have set dates after which today's public-key algorithms may not be
@@ -20,15 +20,29 @@ cryptography, recommends no library, and scans nothing.
 
 ## What is checked today
 
-| Claim | Level at Stage 1 |
+| Claim | Level at Stage 2 |
 |-------|------------------|
 | The inventory and the posture exist | Enforced when the module is active (required artifacts) |
 | A change to a certificate, key, keystore, or signing file carries a record | Half-enforced (the default paths below only; consumer CI must run the check) |
 | A change to the declared regime carries a record | Half-enforced (same) |
-| Entries are well-formed | Asserted-only until the Stage 2 validator |
+| Entries are well-formed, with listed values | Enforced by `validate-crypto-inventory.sh` when the consumer's CI runs it |
+| Dates are consistent with the project's own posture | Half-enforced. Checked against dates the project sets, which it can set loosely |
+| Entries are reviewed | Half-enforced. A review-log entry must exist and a date cannot move without one; nothing checks the review was done |
 | The inventory is complete | Asserted-only. Nothing here discovers cryptographic use |
 | Entries are true | Asserted-only |
 | An assistant does not choose algorithms or handle keys | Asserted-only |
+
+### What the validator does and does not check
+
+`validate-crypto-inventory.sh` reads the inventory and the posture. It fails an entry
+that is missing a field, uses a value outside the lists, carries a date in the past or
+beyond the posture's hard stop, or shows a "Last reviewed" date newer than the newest
+review-log entry. Once the posture's assess-by date has passed it fails any entry still
+`not-assessed`.
+
+It never checks that an entry is true. This repository's first review changed three of
+five entries a day after they were written, including which key signs its history; the
+validator would have passed both versions.
 
 ## When to activate
 

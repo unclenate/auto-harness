@@ -1487,36 +1487,9 @@ end
 # This guarantee is what makes `validate-X.sh --help` safe as the first thing
 # a new user runs.
 # ---------------------------------------------------------------------------
-VALIDATOR_SCRIPTS = %w[
-  validate-manifest.sh
-  validate-module-graph.sh
-  validate-required-artifacts.sh
-  validate-placeholders.sh
-  validate-agent-pack.sh
-  validate-companions.sh
-  validate-doc-references.sh
-  validate-catalog-counts.sh
-  validate-list-completeness.sh
-  validate-status-parity.sh
-  validate-trust-tier.sh
-  validate-sensitive-paths.sh
-  validate-knowledge-redaction.sh
-  validate-observation-hygiene.sh
-  validate-skill-content.sh
-  validate-sast-coverage.sh
-  validate-privacy-by-design.sh
-  validate-twin-profile.sh
-  validate-scenario-manifest.sh
-  validate-lane-integrity.sh
-  validate-publication-boundary.sh
-  validate-module-stability.sh
-  validate-trace-contract.sh
-  validate-foundry-target.sh
-  validate-model-routing.sh
-  validate-agent-defense-in-depth.sh
-  validate-crypto-inventory.sh
-  validate-agent-bus.sh
-].freeze
+# Discovered from disk, not listed by hand: a hand-kept list here once left a
+# validator out of these tests for months.
+VALIDATOR_SCRIPTS = Dir[File.join(SCRIPT_DIR, "validate-*.sh")].map { |p| File.basename(p) }.sort.freeze
 
 class TestValidatorHelpFlag < Minitest::Test
   VALIDATOR_SCRIPTS.each do |script|
@@ -1665,6 +1638,7 @@ class TestValidateListCompleteness < Minitest::Test
       | Family | Purpose | Examples |
       | ------ | ------- | ------- |
       | **Management** | governance | `test-mod` |
+      | **Agents** | packs | `test-agent` |
 
       | [`harness-onboarding`](platform/skills/harness-onboarding/SKILL.md) | onboarding |
     MD
@@ -1704,7 +1678,7 @@ class TestValidateListCompleteness < Minitest::Test
     # checks are existence-guarded (see test_module_catalog_surfaces_absent_is_noop).
     FileUtils.mkdir_p(File.join(root, "platform/skills/harness-onboarding"))
     File.write(File.join(root, "platform/skills/harness-onboarding/SKILL.md"),
-               "# Catalog\n\n| `management/test-mod` | when | artifacts |\n")
+               "# Catalog\n\n| `management/test-mod` | when | artifacts |\n| `agents/test-agent` | when |\n")
     FileUtils.mkdir_p(File.join(root, "platform/workflow"))
     File.write(File.join(root, "platform/workflow/discovery-to-composition.md"),
                "# Step 6\n\n| `management/test-mod` | pick when X |\n")
@@ -1829,6 +1803,79 @@ class TestValidateListCompleteness < Minitest::Test
       refute File.exist?(File.join(tmp, "AGENTS.md"))
       _out, err, code = run_validator("validate-list-completeness.sh", tmp)
       assert_equal 0, code, "an absent surface is skipped, not failed. stderr: #{err}"
+    end
+  end
+
+  # Check 14: an agent module must be in the README's Agents row and in the
+  # onboarding catalog.
+  def test_agent_module_missing_from_readme_agents_row_fails
+    Dir.mktmpdir do |tmp|
+      write_complete_fixture(tmp)
+      path = File.join(tmp, "README.md")
+      # Decoy: the id appears in another family's row and in prose, not in the Agents row.
+      File.write(path, File.read(path)
+        .sub("| **Agents** | packs | `test-agent` |", "| **Agents** | packs | `other-agent` |")
+        .sub("| **Management** | governance | `test-mod` |", "| **Management** | governance | `test-mod`, `test-agent` |") +
+        "\nSee the test-agent pack.\n")
+      _out, err, code = run_validator("validate-list-completeness.sh", tmp)
+      assert_equal 1, code, "agent in the wrong row must not satisfy check 14"
+      assert_match(%r{missing Module System table entry for agents/test-agent}, err)
+    end
+  end
+
+  def test_agent_module_missing_from_onboarding_catalog_fails
+    Dir.mktmpdir do |tmp|
+      write_complete_fixture(tmp)
+      File.write(File.join(tmp, "platform/skills/harness-onboarding/SKILL.md"),
+                 "# Catalog\n\n| `management/test-mod` | when | artifacts |\n\nUse agents/test-agent when needed.\n")
+      _out, err, code = run_validator("validate-list-completeness.sh", tmp)
+      assert_equal 1, code, "a prose mention must not satisfy the catalog check"
+      assert_match(%r{missing module catalog row for agents/test-agent}, err)
+    end
+  end
+
+  # Check 15: a validator must have a row in both READMEs and a link in SUMMARY.md.
+  VALIDATOR_SURFACES = {
+    "README.md" => "| `validate-thing.sh` | checks a thing |\n",
+    "platform/validators/README.md" => "| `validate-thing.sh` | `[<root>]` | checks a thing |\n",
+    "SUMMARY.md" => "* [validate-thing.sh](platform/validators/validate-thing.sh)\n",
+  }.freeze
+
+  def write_validator_fixture(root)
+    FileUtils.mkdir_p(File.join(root, "platform/validators"))
+    File.write(File.join(root, "platform/validators/validate-thing.sh"), "#!/usr/bin/env bash\n")
+    VALIDATOR_SURFACES.each do |rel, row|
+      path = File.join(root, rel)
+      existing = File.exist?(path) ? File.read(path) : ""
+      File.write(path, existing + row)
+    end
+  end
+
+  def test_validator_listed_everywhere_passes
+    Dir.mktmpdir do |tmp|
+      write_complete_fixture(tmp)
+      write_validator_fixture(tmp)
+      out, err, code = run_validator("validate-list-completeness.sh", tmp)
+      assert_equal 0, code, "stderr: #{err}\nstdout: #{out}"
+    end
+  end
+
+  def test_validator_missing_from_any_one_surface_fails
+    decoys = {
+      "README.md" => "Run validate-thing.sh first.\n| `validate-thing-else.sh` | other |\n",
+      "platform/validators/README.md" => "bash platform/validators/validate-thing.sh .\n",
+      "SUMMARY.md" => "* [Other](docs/adr/ADR-0001-test.md) — see validate-thing.sh\n",
+    }
+    VALIDATOR_SURFACES.each do |rel, row|
+      Dir.mktmpdir do |tmp|
+        write_complete_fixture(tmp)
+        write_validator_fixture(tmp)
+        path = File.join(tmp, rel)
+        File.write(path, File.read(path).sub(row, decoys[rel]))
+        _out, err, code = run_validator("validate-list-completeness.sh", tmp)
+        assert_equal 1, code, "validator row removed from #{rel} (decoy left) must exit 1"
+        assert_match(/#{Regexp.escape(rel)}: missing validator row for validate-thing\.sh/, err)
+      end
     end
   end
 

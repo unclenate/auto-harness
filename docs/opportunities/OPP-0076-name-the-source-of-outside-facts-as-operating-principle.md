@@ -6,10 +6,10 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # OPP-0076 — Name the source of every outside fact: an operating principle
 
-**Status:** proposed
+**Status:** exploring
 **Owner:** @unclenate
 **Created:** 2026-12-23
-**Last Updated:** 2026-12-23 *(filed; design only)*
+**Last Updated:** 2026-12-25 *(§ 13 added to the operating principles; status proposed → exploring. Prior: 2026-12-23 filed; design only)*
 **Confidence:** medium-high (eight recorded instances over three months; the wording below is a first draft and no record has yet been written under it)
 
 ---
@@ -121,7 +121,15 @@ The bar in § 9 for promoting a pattern is three instances. This has eight.
 
 ## Disposition
 
-Proposed 2026-12-23. No decision yet.
+Proposed 2026-12-23.
+
+**2026-12-25 (proposed → exploring):** § 13 "Name the Source of Every Outside Fact" was added to
+[operating-principles.md](../operating-principles.md) in the change that made this status move, as open
+question 7 planned. The seven open questions were settled as their stated biases: a new section; a stated
+scope for "outside fact"; source and date inline, with the read level for research-built proposals; no
+validator, labelled Asserted-only; no revision of existing records; agent reports treated as leads; no PRD.
+The section groups the eight instances under the four records they belong to. Acceptance is the
+maintainer's decision and has not been recorded.
 
 If accepted, the follow-up change adds § 13 to `docs/operating-principles.md` in the shape § 9 and § 10 use:
 the principle, a few explanatory points, a "First applied" paragraph naming the eight instances, and a
@@ -130,5 +138,5 @@ index rows in the same commit.
 
 ## Promotion
 
-No PRD is planned. If accepted, the promotion is the § 13 edit, cited from the change-log entry of the change
-that makes it.
+No PRD. The promotion is § 13 of [operating-principles.md](../operating-principles.md), described in the
+change-log entry dated 2026-12-25.

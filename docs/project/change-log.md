@@ -11,6 +11,21 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-23 — OPP-0076 filed: propose "name the source of every outside fact" as an operating principle
+
+Files a design-only proposal to add a § 13 to `docs/operating-principles.md`. Eight observations since
+September record the same failure: a record stated a fact about something outside the repository, often with
+a date, without saying where it was read, and the fact was wrong or stale when a design leaned on it. The
+proposed rule is to write the source and date beside each such fact, prefer the publisher's own registry or
+specification, re-read on the day a decision rests on it, and treat a dated fact with no source as unverified.
+
+Nothing is enforced and no principle is added by this change. Following § 9 and the OPP-0037 recipe, the
+section edit is a separate change made only if the maintainer accepts the proposal. No PRD is planned. The
+proposal's bias is to leave the rule unchecked by any validator for now and to say so in the section.
+
+One observation is added: the pattern was first reported from memory as three instances, and a search of the
+observations file found eight.
+
 ## 2026-12-23 — Agent modules and validators are now checked against their lists (checks 14 and 15)
 
 The two unguarded lists worth guarding, from the sweep of 2026-12-22. `validate-list-completeness.sh` now

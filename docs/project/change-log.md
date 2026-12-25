@@ -11,6 +11,12 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-25 — OPP-0076 accepted
+
+The maintainer accepted OPP-0076 after § 13 of the operating principles merged. The record, its two index
+rows, and the note in § 13 now say so. Nothing else changes: the principle stays unchecked by any validator,
+and the question of checking it is to be looked at again after three more records have been written under it.
+
 ## 2026-12-25 — Operating principle § 13 added: name the source of every outside fact
 
 Adds § 13 to `docs/operating-principles.md`, the section OPP-0076 proposed. When a record states a version, a

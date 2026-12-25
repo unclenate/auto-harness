@@ -11,6 +11,17 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-25 — Operating principle § 13 added: name the source of every outside fact
+
+Adds § 13 to `docs/operating-principles.md`, the section OPP-0076 proposed. When a record states a version, a
+limit, a tool name, or what a standard says about something outside this repository, it should say where the
+fact was read and when, prefer the publisher's own source, and be re-read on the day a decision rests on it.
+The section names the four records the eight instances came from.
+
+Nothing checks this rule, and the section says so in § 10's terms. Existing records are not revised. OPP-0076
+moves from proposed to exploring in the same change; there is no PRD, and the section edit is the record that
+satisfies the distillation rule for the OPP edit. Acceptance of OPP-0076 remains the maintainer's decision.
+
 ## 2026-12-23 — OPP-0076 filed: propose "name the source of every outside fact" as an operating principle
 
 Files a design-only proposal to add a § 13 to `docs/operating-principles.md`. Eight observations since

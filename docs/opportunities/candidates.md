@@ -532,7 +532,7 @@ the §9 split-design-from-implementation discipline.
   double the §9 three-instance bar. Phase 2 (§12 doctrine) shipped; Phase 3 (the
   playbook) and Phase 4 (meta-template) remain.
 - [OPP-0076](OPP-0076-name-the-source-of-outside-facts-as-operating-principle.md)
-  *(proposed 2026-12-23; design only)* — **Name the source of every outside fact: an operating principle** —
+  *(exploring 2026-12-25, § 13 added to the operating principles; proposed 2026-12-23)* — **Name the source of every outside fact: an operating principle** —
   eight times since September a record's fact about something outside the repository (a vendor's tool list, a package version, what a standard says) was wrong or stale when a design leaned on it, each time because the record gave the fact and a date but not where it was read. Proposes a new § 13 in the operating principles: write the source and date beside each outside fact, prefer the publisher's own registry or specification, re-read on the day a decision rests on it, and treat a dated fact with no source as unverified. Design only; the section is a separate change; no validator.
 
 ### Cybersecurity deep-domain vertical — OSINT / Maltego (2026-06-05)

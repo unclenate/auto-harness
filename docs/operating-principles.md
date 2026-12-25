@@ -7,7 +7,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 # Operating Principles — Development Harness Framework
 
 > Owner: @unclenate
-> Last updated: 2026-12-22 *(PRD-0043 Stage 1: `management/crypto-agility` activated on this repository as its first user, which adds it to `HARNESS.md`; § 9 gains the self-hosted-first-user note below. Prior: 2026-12-13 PRD-0042 Stage 1: added the staged-build, per-stage-label instance to § 10 with the `agents/aws-mcp` module, whose skill registration also touched the `AGENTS.md` and `CLAUDE.md` skill lists. Prior: 2026-11-17 OPP-0071: hardened the module-catalog-mirror checks 8/9/11 from an unanchored whole-file match to a table-cell / exact-column anchor after an adversarial pass found the prose-masking false-negative, making refinement (a)'s "token unique to the enumeration" claim true-on-disk rather than asserted, and added refinement (d) — a mechanization is only as strong as its proven anchor. Prior: 2026-11-16 § 3 promotion per OPP-0070: reconciled the active-module-catalog propagation bullet to state that the five-surface propagation is now machine-enforced by `validate-list-completeness.sh` checks 8–12 — closing a § 10-inward understatement where the doc read the propagation as honor-system after OPP-0067/0068/0069 mechanized it — and extended the mirror-drift law with the module-catalog mirror as its second worked instance plus three refinements (multi-surface mirror = a family of per-surface checks by anchor + authorship; bidirectional directions have asymmetric drift-frequency by triggering-edit; severity set by what the surface governs). Prior: § 3 gained the enumeration-surfaces-drift bullet 2026-06-11 — member lists for validators/skills drift independently of the totals they sum to: a count validator guarding "17" does not guard that the validator *table* lists 17 rows, which is how the `management/digital-twin` overlay (#112) bumped the asserted 17/8 counts yet left a dozen enumeration tables reading 15/7; corrected here by propagating the DT validators/skill to every catalog surface while keeping run-chain surfaces matched to `harness.yml`. Prior: § 3 gained a bullet 2026-06-10 — a new counted surface couples its entrypoint count in the same change (architecture-diagram worked example, the `management/digital-twin` family diagram, #14); § 3 gained the register-prose-counts bullet 2026-06-07 during the QA pass that fixed the HARNESS.md/README.md "twelve→thirteen" diagram-count drift; § 10 "Classify Claims Before Enforcing Them" added 2026-05-28 from the four-instance [[claim-vs-enforcement-classification]] observation chain (OPP-0037); § 9 "Split Design from Implementation" added 2026-05-26; the curated longitudinal destination role established 2026-05-25 per ADR-0014)*
+> Last updated: 2026-12-25 *(§ 13 "Name the Source of Every Outside Fact" added from eight observations recorded between 2026-09-16 and 2026-12-21, per OPP-0076. Prior: 2026-12-22 PRD-0043 Stage 1: `management/crypto-agility` activated on this repository as its first user, which adds it to `HARNESS.md`; § 9 gains the self-hosted-first-user note below. Prior: 2026-12-13 PRD-0042 Stage 1: added the staged-build, per-stage-label instance to § 10 with the `agents/aws-mcp` module, whose skill registration also touched the `AGENTS.md` and `CLAUDE.md` skill lists. Prior: 2026-11-17 OPP-0071: hardened the module-catalog-mirror checks 8/9/11 from an unanchored whole-file match to a table-cell / exact-column anchor after an adversarial pass found the prose-masking false-negative, making refinement (a)'s "token unique to the enumeration" claim true-on-disk rather than asserted, and added refinement (d) — a mechanization is only as strong as its proven anchor. Prior: 2026-11-16 § 3 promotion per OPP-0070: reconciled the active-module-catalog propagation bullet to state that the five-surface propagation is now machine-enforced by `validate-list-completeness.sh` checks 8–12 — closing a § 10-inward understatement where the doc read the propagation as honor-system after OPP-0067/0068/0069 mechanized it — and extended the mirror-drift law with the module-catalog mirror as its second worked instance plus three refinements (multi-surface mirror = a family of per-surface checks by anchor + authorship; bidirectional directions have asymmetric drift-frequency by triggering-edit; severity set by what the surface governs). Prior: § 3 gained the enumeration-surfaces-drift bullet 2026-06-11 — member lists for validators/skills drift independently of the totals they sum to: a count validator guarding "17" does not guard that the validator *table* lists 17 rows, which is how the `management/digital-twin` overlay (#112) bumped the asserted 17/8 counts yet left a dozen enumeration tables reading 15/7; corrected here by propagating the DT validators/skill to every catalog surface while keeping run-chain surfaces matched to `harness.yml`. Prior: § 3 gained a bullet 2026-06-10 — a new counted surface couples its entrypoint count in the same change (architecture-diagram worked example, the `management/digital-twin` family diagram, #14); § 3 gained the register-prose-counts bullet 2026-06-07 during the QA pass that fixed the HARNESS.md/README.md "twelve→thirteen" diagram-count drift; § 10 "Classify Claims Before Enforcing Them" added 2026-05-28 from the four-instance [[claim-vs-enforcement-classification]] observation chain (OPP-0037); § 9 "Split Design from Implementation" added 2026-05-26; the curated longitudinal destination role established 2026-05-25 per ADR-0014)*
 
 These principles govern how the harness platform itself is built and evolved.
 They are derived from the kernel doctrine and adapted to this project's context.
@@ -510,3 +510,74 @@ shapes, and add the second spine if it is an overlay. If no, it is a thinner
 module — build it as such, and do not borrow the vertical scaffold it does not
 need. Either way, if the vertical needs a *seventh* ingredient or a *fourth*
 composition shape, that extends this principle — record it here.
+
+## 13. Name the Source of Every Outside Fact
+
+When a record states a fact about something outside this repository, write
+beside it where the fact was read and on what date. Prefer the publisher's own
+registry, reference, or specification to a guide or summary that mentions it.
+Before a decision rests on the fact, read the source again on that day. A dated
+fact with no named source is unverified.
+
+- **An outside fact is a specific, checkable statement about someone else's
+  system.** A version, a count, a limit, a date, the name of a tool or field,
+  or what a specification or regulation says. General background ("TLS uses
+  certificates") is not in scope; this is not a rule to cite everything.
+- **A date is not a source.** "As of 2026-12-03" says when something was
+  written down, not where it came from. Two of the instances below were dated
+  facts that a later reader took as checked.
+- **Read the publisher's own source.** A package index lists every release
+  with its date; a specification says what it says; a tool listing shows the
+  tools that exist today. In every instance below the correct fact took one or
+  two requests to get. A launch announcement, a guide's example, and a search
+  summary are leads.
+- **Write the source and date in the sentence or in a table column.** For a
+  proposal built on research, also mark the level at which each fact was read:
+  publisher, third party, or search summary. That turns the later re-read into
+  a list. No footnotes and no separate bibliography are needed.
+- **Re-read on the day of a decision, and say what was not re-read.** A
+  proposal that waits weeks is stale input. When accepting it or resuming work
+  on it, read its sources again, and list any fact left at its earlier date so
+  that date is not taken as current. A note saying "confirmed against primary
+  sources" ages like any other claim; it should name the version and date of
+  what was read.
+- **A research agent's report is a lead at the level the agent read it.**
+  Check a finding that rests on an absence ("the document does not say") by
+  searching the text directly.
+- **Expect the correction to land on something the design depends on.** Look
+  first at the facts that would change what gets built.
+
+This principle is **Asserted-only** in [§ 10](#10-classify-claims-before-enforcing-them)'s
+terms: no validator checks it. A check could require a source column wherever
+a table has a date column, but it could not tell a real source from a plausible
+one. Existing records are not revised under it; it applies to new records, and
+to an old record on the day a decision is taken from it.
+
+**First applied** across eight instances between 2026-09-16 and 2026-12-21,
+each documented in `docs/knowledge/shared-observations.md`:
+
+- **[OPP-0064](opportunities/OPP-0064-antigravity-headless-adapter.md)** — a peer's
+  report of a vendor's new command-line mode was confirmed by the vendor's
+  documentation as to its existence and contradicted as to its argument form.
+- **[OPP-0062](opportunities/OPP-0062-a2a-agent-card-descriptor-layer.md)** —
+  a secondary research pass on an external protocol had four facts confirmed
+  and one refuted by the specification; seven weeks later the note recording
+  that confirmation was itself found to match an older version of the schema.
+- **[OPP-0072](opportunities/OPP-0072-aws-governance-binding.md)** — the first
+  draft was designed around a tool the vendor had removed, because the research
+  read a launch announcement and not the current tool listing. On acceptance,
+  one source was re-read and three were listed as not re-read. Ten days later a
+  dated "current version" in the same record was found to have been
+  superseded by a new major version before the day it was written.
+- **[OPP-0073](opportunities/OPP-0073-post-quantum-crypto-agility.md)** — each
+  fact was marked by the level it was read at; a later re-read of fourteen
+  claims from the publishers' documents confirmed thirteen and corrected one
+  that an inventory state depended on.
+
+[OPP-0076](opportunities/OPP-0076-name-the-source-of-outside-facts-as-operating-principle.md) is the design contract under which this section
+was promoted. It lists the eight observations by date and heading.
+
+**When writing a version, a limit, a tool name, or what a standard says, ask:**
+*where did I read this, and when?* Write both down. If the answer is a guide, a
+summary, or memory, read the publisher's own source before the fact carries a
+decision.

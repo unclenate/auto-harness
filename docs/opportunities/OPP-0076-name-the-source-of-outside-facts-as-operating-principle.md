@@ -128,15 +128,11 @@ Proposed 2026-12-23.
 question 7 planned. The seven open questions were settled as their stated biases: a new section; a stated
 scope for "outside fact"; source and date inline, with the read level for research-built proposals; no
 validator, labelled Asserted-only; no revision of existing records; agent reports treated as leads; no PRD.
-The section groups the eight instances under the four records they belong to. 
+The section groups the eight instances under the four records they belong to.
+
 **2026-12-25 (exploring → accepted):** Accepted by @unclenate after § 13 merged. The principle is in force
 for new records and for an old record on the day a decision is taken from it. It remains unchecked by any
 validator; open question 4 says to look at that again after three more records have been written under it.
-
-If accepted, the follow-up change adds § 13 to `docs/operating-principles.md` in the shape § 9 and § 10 use:
-the principle, a few explanatory points, a "First applied" paragraph naming the eight instances, and a
-closing prompt for someone drafting a record. It updates that file's header line and this record's status and
-index rows in the same commit.
 
 ## Promotion
 

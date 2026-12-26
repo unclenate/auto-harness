@@ -20,13 +20,15 @@ binding might use instead. Each statement about the tool carries its source page
 
 The adapter contract changes in two ways. Its first constraint gains a table of three headless permission
 models; the third, read from documentation only, is a mode plus allow rules in which a refused action does
-not fail the run. A fourth constraint is added: a runner posts `done` only for exit 0 with non-empty output,
-a `block` always carries a reason, and every run has a time limit set by the adapter. This adds requirements
+not fail the run. A fourth constraint is added: a runner posts `done` only for exit 0 with a result, a `block`
+always carries a reason, an adapter for a tool that can quietly refuse a step should read its error stream,
+and every run has a time limit set by the adapter. This adds requirements
 for non-native adapters and changes no message type, lifecycle edge, or tier rule, so it is recorded here and
 not in an ADR.
 
 `cli_runner.py` now posts `block` for exit 0 with empty output, and gives a reason when a failing run prints
-nothing. Seven tests are added. It does not read a structured result or the error stream. The only real
+nothing. A structured, non-text result is passed through as before. Nine tests are added. The runner does
+not read the error stream, so it would still report a quietly refused run as done. The only real
 process spawn, in `smoke_live.py`, already had a 180-second limit; an adopter's own invoker gets none from
 the runner, which the README now states.
 

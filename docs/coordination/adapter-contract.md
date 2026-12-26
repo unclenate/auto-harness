@@ -108,10 +108,17 @@ archetype in 1, the correction in 2, and constraint 4 added under OPP-0064 from 
    | Mode-and-policy with soft-deny | Antigravity CLI (`agy`) | An execution mode (`--mode`: `accept-edits`, `auto`, or `plan`; with no `agentMode` setting, `agy -p` runs in `auto` where that mode is available and in `default` otherwise) plus `permissions.allow` rules in the user's settings file; `--dangerously-skip-permissions` approves every tool call. A tool action that needs approval it cannot obtain headlessly is **soft-denied**: the run continues, exits `0`, and prints a notice to `stderr`. | Vendor documentation, read 2026-12-26: [headless mode][agy-headless] (default mode, soft-deny, allow rules, skip flag) and [CLI reference][agy-reference] (`--mode` values). No live run. |
 
    The third differs from the other two in what the adapter can rely on. Reach is not fixed by one flag:
-   it depends on the mode, on allow rules that live outside the argv, and on whether `auto` is available
+   it depends on the mode, on settings that live outside the argv, and on whether `auto` is available
    at all (it requires the terminal sandbox and is not offered to business or enterprise accounts —
-   [CLI reference][agy-reference], read 2026-12-26). And a refused step does not fail the run, which is
-   why constraint 4 exists.
+   [CLI reference][agy-reference], read 2026-12-26). The settings matter most: besides allow rules, the
+   same page documents a `toolPermission` preset whose `always-proceed` value "runs commands, web
+   requests, and MCP tools without prompting unless an ask or deny rule matches", and a `--settings` flag
+   that overrides settings for one session. A settings file can therefore grant broad reach that an argv
+   gate never sees; the page also says deny rules apply in every mode, which is the one lever that only
+   narrows. An open report in the vendor's tracker says headless mode ignores allow rules (issue 548 in
+   `google-antigravity/antigravity-cli`; open when its state was read from the GitHub API on 2026-12-26;
+   the thread was not re-read), so the allow-rule lever is documented, not confirmed. And a refused step
+   does not fail the run, which is why constraint 4 exists.
    **Unverified without a live run:** whether `plan` mode is read-only when headless (the reference page
    describes it only as researching and outlining steps before writing code — [CLI reference][agy-reference],
    read 2026-12-26); whether any mode can be mapped onto a trust tier the way Codex's sandbox flag can;
@@ -125,32 +132,45 @@ archetype in 1, the correction in 2, and constraint 4 added under OPP-0064 from 
    headless mode (`agy -p` / `--print` — [headless mode][agy-headless], read 2026-12-26). No adapter for it is shipped
    here, for two reasons: the invocation has not been exercised in a live run, and the vendor also
    offers an Agent Client Protocol stdio server (`agy acp` — [CLI reference][agy-reference], read
-   2026-12-26), a route the [`agents/acp`](../../platform/agents/acp/README.md) binding could use
-   instead of a per-dispatch process.
+   2026-12-26), which may be a better route than a per-dispatch process. That page describes the
+   server as existing "so ACP editors can run Antigravity CLI", so the tool is the agent side and
+   something must act as the client. This repository's [`agents/acp`](../../platform/agents/acp/README.md)
+   binding describes a governance proxy between a client and an agent and ships no client, so whether
+   that route is usable from here is not established.
 3. **Model / account selection is operator configuration, not adapter logic.** Pass the model per-call
    (e.g. Codex `-c model=…`), never bake it into the adapter, and let an account/model failure surface as
    a **`block`** (never swallowed). A restricted account rejecting a model is an operator-environment
    condition the adapter reports honestly — not an adapter defect.
 4. **Judge success on output, not on exit status — and bound every run.** Exit code `0` says the process
-   ended; it does not say the task was done. The documented example is Antigravity CLI's soft-deny: a
-   tool action that needs approval it cannot obtain in headless mode is refused, and "the run continues,
-   exits `0`, and prints a notice to `stderr`" ([headless mode][agy-headless], read 2026-12-26). A runner
-   therefore MUST post `done` only when the run exited `0` **and** returned a non-empty result. Exit `0`
-   with empty or whitespace-only output is a `block` whose `reason` says so; a `block` never carries an
-   empty `reason`. Non-empty output is necessary, not sufficient — a soft-denied run continues, so it may
-   still print a response (inferred from the documented behaviour, not observed in a live run) — so where the vendor returns a structured result, an adapter SHOULD read that and not the
-   exit code (the same page documents a `status` field in the `--output-format json` envelope, with
-   `SUCCESS` as the value for a run that completed and produced a response; read 2026-12-26), and SHOULD
-   treat a permission notice on `stderr` as a reason to `block`. Every invocation MUST also carry a time
-   limit set by the adapter, never left to the vendor's default, which may be none (`--print-timeout`
-   defaults to `0s`, meaning no limit — same page, same date). A run that hits the limit is a `block`.
+   ended; it does not say the task was done. Two different cases sit behind that, and they need different
+   checks.
+   *Nothing came back.* A runner MUST post `done` only when the run exited `0` **and** returned a result.
+   Exit `0` with empty or whitespace-only output is a `block` whose `reason` says so, and a `block` never
+   carries an empty `reason`. Vendors do not promise this case cannot happen: Antigravity's documentation
+   says "A run that fails to produce a response exits non-zero" ([headless mode][agy-headless], read
+   2026-12-26), but the same tool's issue tracker carried a report of exit `0` with empty output when
+   piped, since closed (issue 408 in `google-antigravity/antigravity-cli`; state read from the GitHub API
+   2026-12-26). The check costs one line and does not depend on which is true this month.
+   *Something came back, but a step was refused.* This is the case exit status cannot show at all. In
+   Antigravity's headless mode a tool action that needs approval it cannot obtain is **soft-denied**: "the
+   run continues, exits `0`, and prints a notice to `stderr`" (same page, same date). Such a run can still
+   print a response (inferred from that sentence, not observed in a live run), so non-empty output is
+   necessary, not sufficient. The only signal the page documents for a soft-deny is the `stderr` notice,
+   so an adapter for a CLI with this behaviour SHOULD capture `stderr` and treat a permission notice as a
+   reason to `block`. The page also documents a `status` field in the `--output-format json` envelope, but
+   defines `SUCCESS` only as a run that "completed and produced a response"; it does not say a soft-denied
+   run reports anything else, so `status` is not a soft-deny check.
+   *Bound every run.* Every invocation MUST carry a time limit set by the adapter, never left to the
+   vendor's default, which may be none (`--print-timeout` defaults to `0s`, meaning no limit — same page,
+   same date). A run that hits the limit is a `block`; an invoker must turn its timeout into a failing
+   result and not let it escape as an exception, or the runner posts nothing.
 
 **Reference:** `reference/agent-coordination/cli_runner.py` (`CLIRunner`) + `cli_invokers.py`
 (`build_argv`) demonstrate this over the frozen store — reference material, not enforced runtime. Vendors
 (`bus.py` / `native_adapter.py` / `loop.py`) are reused verbatim; a non-native adapter is two small stdlib
-files, no contract change. For constraint 4 the reference implements the first half in `CLIRunner`
-(exit `0` with empty output → `block{reason: "exit 0 with empty output"}`). It does not read a
-structured `status` or inspect `stderr`. The runner starts no process itself, so the time limit sits in
+files, no contract change. For constraint 4 the reference implements only the first case in `CLIRunner`
+(exit `0` with empty output → `block{reason: "exit 0 with empty output"}`). It does not capture or
+inspect `stderr`, so it would post `done` for a soft-denied run that printed a response. The runner starts no process itself, so the time limit sits in
 the injected `invoke_fn`: `smoke_live.py`, the only place a real CLI is spawned, sets a 180-second limit
 and reports a timeout as a non-zero exit, which the runner posts as a `block`.
 

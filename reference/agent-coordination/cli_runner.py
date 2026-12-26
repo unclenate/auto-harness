@@ -47,7 +47,9 @@ class CLIRunner:
             # Success is judged on OUTPUT, not exit status alone (adapter-contract.md, non-native
             # constraint 4): a CLI can exit 0 without having done the task, so exit 0 with nothing
             # captured is a block, never a done. A block always carries a non-empty reason.
-            empty = not (output or "").strip()
+            # Only None and blank text count as "nothing captured". A structured result (for
+            # example a parsed JSON envelope) is passed through untouched, as before.
+            empty = output is None or (isinstance(output, (str, bytes)) and not output.strip())
             if code == 0 and not empty:
                 self._emit(dispatch, "done", {"result": output})
             elif empty:

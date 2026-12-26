@@ -152,12 +152,22 @@ went ahead and F4 did not.
   the error stream, and the contract says so.
 - **The verification table above is out of date and was not used.** Everything written came from the vendor's
   headless and reference pages, read on 2026-12-26, with the source and date beside each statement. Against
-  those pages, `--mode` and `--add-dir` are now documented, the exit-0 case is documented by the vendor as
-  soft-deny, and the `=` form for passing the prompt is still not shown. The three issues linked below were
-  not re-read; nothing written rests on them.
+  those pages: `--mode` is now mentioned on the headless page and `--add-dir` is listed on the reference page
+  (not the headless one); a refused action that leaves the run at exit 0 is documented as soft-deny; and the
+  `=` form for passing the prompt is still not shown. The table's question about `--mode plan` stalling in
+  headless runs is still unanswered.
+- **The three issues linked below.** Their states were read from the GitHub API on 2026-12-26: 318 closed
+  2026-09-03, 408 closed 2026-09-04, 548 open. Two were therefore already closed when this record was filed
+  on 2026-09-16. The threads themselves were not re-read. The contract cites 408 as a past report and 548 as
+  an open one, and rests no rule on either.
+- **An independent review of the change found three things, all corrected before merge.** The first version
+  of the runner fix crashed on a structured (non-text) result. The first version of the new constraint
+  argued from soft-deny to the empty-output rule, which does not follow: the vendor's page says a run with
+  no response exits non-zero, so the two are separate cases and are now written separately. And the
+  `agents/acp` route was stated more firmly than the evidence allows.
 - **F4 stays deferred**, with one more open question than before: the vendor's reference page lists
-  `agy acp`, an Agent Client Protocol server, so an adapter could go through the existing `agents/acp` binding
-  and not through a command line at all. Whether that binding can drive it is not established. The same page
+  `agy acp`, an Agent Client Protocol server, so an adapter might use that protocol and not a command line at all. The tool would be the agent side, and the
+  `agents/acp` binding here ships no client, so whether that route is usable is not established. The same page
   says a prompt beginning with `/` runs as a command unless a flag disables it, which an argv adapter passing
   an untrusted task would have to set. No live run has been made; the tool is not installed here.
 

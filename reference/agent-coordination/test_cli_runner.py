@@ -114,6 +114,23 @@ class TestCLIRunner(unittest.TestCase):
         self.assertNotIn("done", out)
         self.assertEqual(out["block"]["payload"]["reason"], "exit 124 with empty output")
 
+    def test_structured_output_is_passed_through_as_done(self):
+        # an invoker that parses a JSON envelope returns a dict, not text: it is a result, not
+        # "empty", and the runner must neither crash on it nor leave the dispatch in the inbox
+        envelope = {"status": "SUCCESS", "response": "4"}
+        self.bus.post(_dispatch())
+        self._runner(FakeCLI(exit_code=0, output=envelope)).tick()
+        out = self._terminal()
+        self.assertEqual(out["done"]["payload"]["result"], envelope)
+        self.assertEqual(self.bus.poll("codex"), [])
+
+    def test_none_output_blocks_with_a_reason(self):
+        self.bus.post(_dispatch())
+        self._runner(FakeCLI(exit_code=0, output=None)).tick()
+        out = self._terminal()
+        self.assertNotIn("done", out)
+        self.assertEqual(out["block"]["payload"]["reason"], "exit 0 with empty output")
+
     def test_empty_output_dispatch_still_consumed(self):
         self.bus.post(_dispatch())
         self._runner(FakeCLI(exit_code=0, output="")).tick()

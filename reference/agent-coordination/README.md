@@ -37,7 +37,7 @@ coordination contracts over the Claude `SendMessage` channel with a
 ```bash
 cd reference/agent-coordination
 python3 test_reference.py         # native store/adapter/loop (24)
-python3 test_cli_runner.py        # non-native runner (17)
+python3 test_cli_runner.py        # non-native runner (19)
 python3 test_cli_invokers.py      # non-native argv builder (19)
 ```
 
@@ -75,16 +75,20 @@ task like `--dangerously-bypass-approvals-and-sandbox` would re-open the sandbox
   run from this repository: the documented examples pass the prompt space-separated (`agy -p "…"`, same
   page, same date), and how to bind an untrusted task so it cannot be parsed as a flag is not something
   the documentation settles. Second, the vendor also offers another route: `agy acp` starts an Agent
-  Client Protocol stdio server ([CLI reference][agy-reference], read 2026-12-26), which the
-  [`agents/acp`](../../platform/agents/acp/README.md) binding could use instead of a per-dispatch
-  process. Its headless permission model is the third archetype in the adapter contract's constraint 1.
+  Client Protocol stdio server ([CLI reference][agy-reference], read 2026-12-26), which may be a
+  better route than a per-dispatch process. The tool would be the agent side of that protocol, and this
+  repository's [`agents/acp`](../../platform/agents/acp/README.md) binding ships no client, so whether
+  the route is usable from here is not established. Its headless permission model is the third archetype in the adapter contract's constraint 1.
 
 **Success is judged on output, and every run is bounded** (adapter contract, non-native constraint 4).
 `CLIRunner` posts `done` only for exit 0 with non-empty output; exit 0 with empty or whitespace-only
 output is a `block` with the reason `exit 0 with empty output`. The runner starts no process itself, so
 the time limit belongs to the injected `invoke_fn`: `smoke_live.py`, the only place a real CLI is
 spawned, passes `timeout=180` to `subprocess.run` and reports a timeout as exit 124, which the runner
-posts as a `block`. An adopter writing their own `invoke_fn` must set a limit too.
+posts as a `block`. An adopter writing their own `invoke_fn` must set a limit too, and must return a timeout as a failing
+result as `smoke_live.py` does: if the invoker raises, the runner posts nothing and the dispatch stays in
+the inbox. The runner would also post `done` for a run in which a step was quietly refused but a response
+was still printed; it does not read the error stream.
 
 [agy-headless]: https://antigravity.google/docs/cli/headless.md
 [agy-reference]: https://antigravity.google/docs/cli/reference.md

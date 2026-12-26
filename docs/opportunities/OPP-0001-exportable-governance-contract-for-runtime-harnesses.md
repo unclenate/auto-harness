@@ -9,7 +9,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 **Status:** exploring
 **Owner:** @unclenate
 **Created:** 2026-05-12
-**Last Updated:** 2026-08-31
+**Last Updated:** 2026-12-26 *(watch-only confirmed; outside facts re-read)*
 **Confidence:** medium
 
 ---
@@ -57,6 +57,31 @@ watch for governance-extension activity (the doc-watch entry for arXiv 2606.3149
 half-formed proposal to a standards body; the window is the paper's estimate, and the mapping clarifies
 the contribution either way. (Acronym note: the paper's "ACP" is IBM's Agent *Communication* Protocol,
 not the harness's `agents/acp` Agent *Client* Protocol.)
+
+**2026-12-26 — stays `exploring`, watch-only.** The maintainer decided not to file a proposal with the A2A
+project now. What a re-read of the outside sources found, each read from the publisher on 2026-12-25 or
+2026-12-26:
+
+- **There is no "register interest" step.** The A2A project's governance page describes opening an issue
+  with an abstract, motivation and a draft technical approach, after which "An A2A Maintainer must agree to
+  sponsor the proposal"; an experimental repository and a committee vote follow
+  (`docs/topics/extension-and-binding-governance.md` in `a2aproject/A2A`). The "Next" step above should be
+  read as "file a proposal issue", which needs a draft specification and an outside sponsor.
+- **No governance extension exists yet.** The project's extensions list says "No extensions have graduated
+  to Official status yet", and none of its experimental entries covers the primitives in the mapping
+  (`docs/topics/extensions-list.md`, same repository; the list was searched by keyword, not read in full).
+- **A related repository appeared.** `a2aproject/polis`, created 2026-11-26, describes itself as a "POlicy
+  Layer for the Internet of agentS. Governance for multi-agent systems" (GitHub API). Its README describes
+  identity and trust credentials, not the envelope, escalation and audit shapes this record would propose.
+  It is the first governance-labelled work in the organisation this record said to watch.
+- **The paper's estimate is softer than recorded above.** Its text says the gap "could narrow significantly
+  within 6–12 months"; "will be standardized" is this record's wording. Six months from its submission
+  (30 June 2026) is about now.
+- **The runtime harness named as a test partner has changed.** Its repository moved to a new organisation
+  and its README now says a human "stays in charge of the decisions that matter" (read through a summarising
+  fetch). The premise that it lacks human approval is out of date.
+
+**Waits on:** a decision to draft a specification, or a governance extension appearing upstream.
 
 ## Promotion
 

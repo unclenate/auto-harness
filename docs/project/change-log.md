@@ -11,7 +11,7 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
-## 2026-12-26 — Backlog re-read: OPP-0014 rejected, OPP-0011 and OPP-0015 deferred; four stale statements corrected
+## 2026-12-26 — Backlog re-read: OPP-0014 rejected; OPP-0011, 0015, 0022 and 0065 deferred; four stale statements corrected
 
 All sixteen open opportunity records were re-read against the repository and current outside sources before
 choosing what to build next. This change records the parts of the result that need no build.
@@ -31,6 +31,13 @@ choosing what to build next. This change records the parts of the result that ne
 - **OPP-0011 (PHP stack module) and OPP-0015 (regulated compliance and external test kits) are deferred.**
   The maintainer confirmed on 2026-12-26 that the OpenEMR onboarding both were filed for is paused. Each
   record now says what it waits on and which of its upstream facts had changed when re-read.
+
+- **OPP-0022 (patient-facing health-agent safety) is deferred.** The maintainer confirmed that the rule
+  requiring a non-US second-evidence project before any healthcare artifact is frozen still binds.
+- **OPP-0065 (govern the ruflo runtime) is deferred.** It has no adopter, and the runtime's README now
+  describes approval levels, which the record's central claim says it lacks.
+- **OPP-0001 stays exploring, watch-only**, by the maintainer's decision. Its record gains a dated note on
+  what the outside sources say now, including that its stated next step does not exist in the form written.
 
 No other status changes. The order proposed for the remaining records, and the decisions
 several of them wait on, were reported to the maintainer and are not recorded as decided here.

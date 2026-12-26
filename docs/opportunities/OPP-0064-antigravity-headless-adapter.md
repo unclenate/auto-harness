@@ -6,8 +6,8 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # OPP-0064 — AntiGravity headless (`agy`) CLI: correct the stale "no headless CLI" claim + a non-native adapter
 
-**Status:** proposed
-**Owner:** @unclenate · **Created/Updated:** 2026-09-16
+**Status:** accepted
+**Owner:** @unclenate · **Created:** 2026-09-16 · **Last Updated:** 2026-12-26 *(accepted; F1–F3 built from the vendor's current documentation; F4 still deferred)*
 **Confidence:** high (F1 — the doc staleness is confirmed against AntiGravity's own headless docs and the
 `google-antigravity/antigravity-cli` issue tracker); medium (F2/F3 framing is sound); low-to-medium (F4 — the
 exact adapter argv is a live-run detail, and the official docs already **contradict** several of the reported
@@ -135,6 +135,41 @@ Design-only, `proposed`. The F1 doc-correction may proceed on acceptance (confir
 enrichments to the adapter-contract; **F4 implementation is deferred pending a live-`agy` confirmation of the
 argv form and the undocumented flags.** Advancing to `accepted` requires a decision on the four open
 questions, above all the bundle-or-split call.
+
+**2026-12-26 — F1, F2 and F3 built; accepted by the maintainer the same day, with F4 still deferred.** The maintainer asked for the backlog to be
+re-read and worked through, and the split question was settled in practice: the three documentation findings
+went ahead and F4 did not.
+
+- **F1.** `reference/agent-coordination/README.md` and `docs/coordination/adapter-contract.md` no longer say
+  the tool has no headless mode. They say a headless mode exists, that no adapter for it is shipped here, and
+  why. The older statements in OPP-0060 and in the observation that recorded it are left as written; they are
+  dated records.
+- **F2.** The contract gains a table of three headless permission archetypes. The third is named
+  "mode-and-policy with soft-deny", not the "deny-all or allow-all" this record proposed, because the vendor's
+  documentation now gives a default mode that runs some actions and refuses the rest without failing the run.
+- **F3.** The contract gains a fourth constraint: judge success on output and bound every run. The reference
+  runner now posts `block` when a run exits 0 with empty output. It does not yet read a structured result or
+  the error stream, and the contract says so.
+- **The verification table above is out of date and was not used.** Everything written came from the vendor's
+  headless and reference pages, read on 2026-12-26, with the source and date beside each statement. Against
+  those pages: `--mode` is now mentioned on the headless page and `--add-dir` is listed on the reference page
+  (not the headless one); a refused action that leaves the run at exit 0 is documented as soft-deny; and the
+  `=` form for passing the prompt is still not shown. The table's question about `--mode plan` stalling in
+  headless runs is still unanswered.
+- **The three issues linked below.** Their states were read from the GitHub API on 2026-12-26: 318 closed
+  2026-09-03, 408 closed 2026-09-04, 548 open. Two were therefore already closed when this record was filed
+  on 2026-09-16. The threads themselves were not re-read. The contract cites 408 as a past report and 548 as
+  an open one, and rests no rule on either.
+- **An independent review of the change found three things, all corrected before merge.** The first version
+  of the runner fix crashed on a structured (non-text) result. The first version of the new constraint
+  argued from soft-deny to the empty-output rule, which does not follow: the vendor's page says a run with
+  no response exits non-zero, so the two are separate cases and are now written separately. And the
+  `agents/acp` route was stated more firmly than the evidence allows.
+- **F4 stays deferred**, with one more open question than before: the vendor's reference page lists
+  `agy acp`, an Agent Client Protocol server, so an adapter might use that protocol and not a command line at all. The tool would be the agent side, and the
+  `agents/acp` binding here ships no client, so whether that route is usable is not established. The same page
+  says a prompt beginning with `/` runs as a command unless a flag disables it, which an argv adapter passing
+  an untrusted task would have to set. No live run has been made; the tool is not installed here.
 
 <!-- Reference links (AntiGravity's own issue tracker, cited as primary-source corroboration) -->
 [#318]: https://github.com/google-antigravity/antigravity-cli/issues/318

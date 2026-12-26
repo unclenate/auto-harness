@@ -61,6 +61,81 @@ class TestCLIRunner(unittest.TestCase):
         self.assertIn("block", types)
         self.assertNotIn("done", types)
 
+    def _terminal(self):
+        out = {m["type"]: m for _, m in self.bus.drain_outbox("codex")}
+        self.assertIn("ack", out)
+        return out
+
+    def test_exit_zero_with_empty_output_blocks_not_done(self):
+        # exit 0 means the process ended, not that the task was done (adapter-contract.md,
+        # non-native constraint 4): nothing captured -> block with a reason, never done.
+        self.bus.post(_dispatch())
+        self._runner(FakeCLI(exit_code=0, output="")).tick()
+        out = self._terminal()
+        self.assertNotIn("done", out)
+        self.assertEqual(out["block"]["payload"]["reason"], "exit 0 with empty output")
+        self.assertEqual(out["block"]["id"], "c1")
+        self.assertEqual(out["block"]["to"], "supervisor")
+
+    def test_exit_zero_with_whitespace_only_output_blocks(self):
+        self.bus.post(_dispatch())
+        self._runner(FakeCLI(exit_code=0, output=" \n\t\r\n")).tick()
+        out = self._terminal()
+        self.assertNotIn("done", out)
+        self.assertEqual(out["block"]["payload"]["reason"], "exit 0 with empty output")
+
+    def test_exit_zero_with_none_output_blocks(self):
+        # an invoke_fn that captured nothing may hand back None rather than ""
+        self.bus.post(_dispatch())
+        self._runner(FakeCLI(exit_code=0, output=None)).tick()
+        out = self._terminal()
+        self.assertNotIn("done", out)
+        self.assertEqual(out["block"]["payload"]["reason"], "exit 0 with empty output")
+
+    def test_exit_zero_output_returned_unmodified_in_done(self):
+        # the emptiness check must not strip or rewrite a real result
+        self.bus.post(_dispatch())
+        self._runner(FakeCLI(exit_code=0, output="  4\n")).tick()
+        out = self._terminal()
+        self.assertNotIn("block", out)
+        self.assertEqual(out["done"]["payload"]["result"], "  4\n")
+
+    def test_failing_cli_reason_is_its_output(self):
+        self.bus.post(_dispatch())
+        self._runner(FakeCLI(exit_code=1, output="command failed")).tick()
+        out = self._terminal()
+        self.assertEqual(out["block"]["payload"]["reason"], "command failed")
+
+    def test_failing_cli_with_empty_output_still_gives_a_reason(self):
+        # control-loop-contract.md: block requires `reason`; an empty string is not a reason
+        self.bus.post(_dispatch())
+        self._runner(FakeCLI(exit_code=124, output="")).tick()
+        out = self._terminal()
+        self.assertNotIn("done", out)
+        self.assertEqual(out["block"]["payload"]["reason"], "exit 124 with empty output")
+
+    def test_structured_output_is_passed_through_as_done(self):
+        # an invoker that parses a JSON envelope returns a dict, not text: it is a result, not
+        # "empty", and the runner must neither crash on it nor leave the dispatch in the inbox
+        envelope = {"status": "SUCCESS", "response": "4"}
+        self.bus.post(_dispatch())
+        self._runner(FakeCLI(exit_code=0, output=envelope)).tick()
+        out = self._terminal()
+        self.assertEqual(out["done"]["payload"]["result"], envelope)
+        self.assertEqual(self.bus.poll("codex"), [])
+
+    def test_none_output_blocks_with_a_reason(self):
+        self.bus.post(_dispatch())
+        self._runner(FakeCLI(exit_code=0, output=None)).tick()
+        out = self._terminal()
+        self.assertNotIn("done", out)
+        self.assertEqual(out["block"]["payload"]["reason"], "exit 0 with empty output")
+
+    def test_empty_output_dispatch_still_consumed(self):
+        self.bus.post(_dispatch())
+        self._runner(FakeCLI(exit_code=0, output="")).tick()
+        self.assertEqual(self.bus.poll("codex"), [])
+
     def test_tier_ceiling_caps_effective_tier(self):
         cli = FakeCLI()
         self.bus.post(_dispatch(tier_ceiling=5))

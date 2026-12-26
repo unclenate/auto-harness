@@ -3,6 +3,11 @@
 # SPDX-License-Identifier: [[SPDX_LICENSE]]
 regime: [[REGIME]]
 exemption: [[EXEMPTION_REASON_OR_BLANK]]
+# Optional. Extra terms for the validator's advisory "PII-shaped logging"
+# check, e.g. [patient, mrn, npi, diagnosis]. Lower case, 2-32 characters
+# (letters, digits, underscore). It is a heuristic with false positives and
+# false negatives: it sees only a logging keyword and a term on the same line.
+logSensitiveTerms: []
 ---
 
 # Privacy Profile — [[PROJECT_NAME]]

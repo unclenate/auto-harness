@@ -63,6 +63,43 @@ the following must appear in the same PR:
 Reviewers confirm a regime or exemption change is intentional and not a
 drive-by edit.
 
+## Advisory Scan and Project-Declared Log Terms
+
+When the overlay is active, `validate-privacy-by-design.sh` also scans
+source files under `src/`, `lib/`, `app/`, `cmd/`, and `pkg/` for four
+privacy-risk patterns and prints each hit as a warning. The scan is
+advisory: it exits 0 unless the validator is run with `--block`.
+
+One of the four patterns, `pii-log`, flags a line where a logging keyword
+(`log`, `logger`, `logging`, `console`) is followed by one of a fixed list
+of terms: `email`, `password`, `phone`, `ssn`, `dob`, `birthdate`,
+`address`, `creditcard`. A project can extend that list for itself by
+declaring terms in the frontmatter of `docs/privacy/privacy-profile.md`:
+
+```yaml
+logSensitiveTerms: [patient, mrn, npi, diagnosis]
+```
+
+- Each term must match `^[a-z][a-z0-9_]{1,31}$` (lower case, 2–32
+  characters). Any other value fails the profile with exit 1. A term is
+  always matched as literal text, never as a regular expression.
+- A declared term matches case-insensitively as a whole word or as the
+  start of an identifier: `patient` matches `patient`, `patient_id`, and
+  `patientName`, but not `impatient`. Because it is a prefix match it
+  also matches `patients`.
+- A hit from a declared term names the term in the warning, for example
+  `PII-shaped logging (project-declared term 'patient')`.
+- With no terms declared, the scan behaves exactly as it does without
+  the key.
+
+This check is a heuristic with false positives and false negatives. It
+sees only a logging keyword and a term on the same line. It flags
+`logger.info(patient_count)` although a count is not sensitive, and it
+misses a value logged under a name that is not on the list, a log call
+that spans lines, and a logging function it does not recognise. Treat a
+hit as a prompt to look, and treat a clean scan as no evidence that logs
+are free of personal data.
+
 ## Review Gate
 
 Human review is required for any of the following:

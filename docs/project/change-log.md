@@ -11,6 +11,27 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-26 — OPP-0064 F1–F3: the coordination docs no longer say AntiGravity has no headless mode; the reference runner blocks on empty output
+
+The agent-coordination reference README and the adapter contract said one vendor's tool was IDE-only. The
+vendor documents a headless mode. Both now say so, and say why no adapter for it is shipped: the invocation
+has not been run here, and the vendor also offers an Agent Client Protocol server that the `agents/acp`
+binding might use instead. Each statement about the tool carries its source page and the date read.
+
+The adapter contract changes in two ways. Its first constraint gains a table of three headless permission
+models; the third, read from documentation only, is a mode plus allow rules in which a refused action does
+not fail the run. A fourth constraint is added: a runner posts `done` only for exit 0 with non-empty output,
+a `block` always carries a reason, and every run has a time limit set by the adapter. This adds requirements
+for non-native adapters and changes no message type, lifecycle edge, or tier rule, so it is recorded here and
+not in an ADR.
+
+`cli_runner.py` now posts `block` for exit 0 with empty output, and gives a reason when a failing run prints
+nothing. Seven tests are added. It does not read a structured result or the error stream. The only real
+process spawn, in `smoke_live.py`, already had a 180-second limit; an adopter's own invoker gets none from
+the runner, which the README now states.
+
+No adapter for the tool is built, and OPP-0064 stays `proposed` with its fourth finding deferred.
+
 ## 2026-12-25 — Operating principle § 13 added: name the source of every outside fact
 
 Adds § 13 to `docs/operating-principles.md`, the section OPP-0076 proposed. When a record states a version, a

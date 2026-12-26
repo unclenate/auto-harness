@@ -4,6 +4,8 @@
 bus. A native agent polls its own inbox and runs a session; a local CLI is instead a
 headless process invoked PER dispatch. Poll the agent's inbox, invoke the CLI one-shot
 with the task as data, and post ack + done/block back to the dispatcher via the outbox.
+done requires exit 0 AND non-empty output; the runner spawns nothing itself, so the time
+limit on a real CLI run belongs to the injected invoke_fn (see smoke_live.py).
 Reuses frozen bus.py + native_adapter.apply_tier_ceiling; mirrors loop.py tick()/next_wake_s.
 invoke_fn is injected so tests use a fake CLI."""
 import datetime
@@ -42,8 +44,14 @@ class CLIRunner:
             # task is UNTRUSTED DATA: handed to the CLI as a string argument, never executed
             # by the runner itself. The injected invoke_fn is the sole execution path.
             code, output = self.invoke_fn(dispatch["payload"]["task"], effective)
-            if code == 0:
+            # Success is judged on OUTPUT, not exit status alone (adapter-contract.md, non-native
+            # constraint 4): a CLI can exit 0 without having done the task, so exit 0 with nothing
+            # captured is a block, never a done. A block always carries a non-empty reason.
+            empty = not (output or "").strip()
+            if code == 0 and not empty:
                 self._emit(dispatch, "done", {"result": output})
+            elif empty:
+                self._emit(dispatch, "block", {"reason": "exit %s with empty output" % code})
             else:
                 self._emit(dispatch, "block", {"reason": output})
         self.bus.ack(self.agent_id, dispatch["id"])  # consume the dispatch from the inbox

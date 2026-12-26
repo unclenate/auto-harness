@@ -355,6 +355,97 @@ class TestValidatePlaceholders < Minitest::Test
     assert_equal 0, code, "Expected exit 0 for valid-prototype fixture. stderr: #{err}"
     assert_match(/✓/, out)
   end
+
+  # OPP-0063 F4: the pattern flags the literal date-format text wherever it
+  # appears, so --help must name .placeholder-ignore as the remedy for a
+  # document that legitimately contains it, and a failure must point there too.
+  def test_help_names_placeholder_ignore_as_remedy_for_legitimate_matches
+    out, err, code = run_validator("validate-placeholders.sh", "--help")
+    assert_equal 0, code, "--help must exit 0. stderr: #{err}"
+    assert_match(/legitimately contains them.*list it in <project-root>\/\.placeholder-ignore/m, out)
+    assert_match(/YYYY-MM-DD/, out)
+    assert_match(/\[\[TOKEN\]\]/, out)
+  end
+
+  def test_failure_output_hints_at_placeholder_ignore
+    Dir.mktmpdir do |tmpdir|
+      File.write(File.join(tmpdir, "notes.md"), "Dates are written as YYYY-MM-DD.\n")
+
+      out, _err, code = run_validator("validate-placeholders.sh", tmpdir)
+      assert_equal 1, code
+      assert_match(/list the file in \.placeholder-ignore/, out)
+    end
+  end
+
+  def test_help_example_ignore_entry_format_excludes_the_file
+    # Take the example entry from --help itself (the indented line after
+    # "for example:") and prove the parser accepts it, so the help text and
+    # the parser cannot drift apart.
+    Dir.mktmpdir do |tmpdir|
+      help, _err, _code = run_validator("validate-placeholders.sh", "--help")
+      entry = help[/for example:\n\s*\n\s+(\S+)\n/, 1]
+      refute_nil entry, "--help must show an example .placeholder-ignore entry"
+
+      FileUtils.mkdir_p(File.join(tmpdir, File.dirname(entry)))
+      File.write(File.join(tmpdir, entry), "Dates are written as YYYY-MM-DD.\n")
+      File.write(File.join(tmpdir, ".placeholder-ignore"), "#{entry}\n")
+
+      out, err, code = run_validator("validate-placeholders.sh", tmpdir)
+      assert_equal 0, code, "ignored file must not fail the scan. stdout: #{out} stderr: #{err}"
+    end
+  end
+end
+
+# ---------------------------------------------------------------------------
+# validate-catalog-counts.sh
+# Checks the harness's own documented catalog counts. OPP-0063 F3: a root with
+# no platform/ tree (a consumer project) must be reported as "does not apply"
+# (exit 2), not as count drift (exit 1).
+# ---------------------------------------------------------------------------
+class TestValidateCatalogCounts < Minitest::Test
+  REPO_ROOT = File.expand_path("..", PLATFORM_DIR)
+
+  def test_root_without_platform_dir_exits_two_with_clear_message
+    Dir.mktmpdir do |tmpdir|
+      File.write(File.join(tmpdir, "README.md"), "A consumer project.\n")
+
+      out, err, code = run_validator("validate-catalog-counts.sh", tmpdir)
+      assert_equal 2, code, "no platform/ must be a usage error, not drift. stdout: #{out} stderr: #{err}"
+      assert_match(/✗ No platform\/profiles directory under /, err)
+      assert_match(/checks the harness's own catalog counts and must be run from the harness repository root/, err)
+      refute_match(/Catalog count drift detected/, err, "must not be reported as count drift")
+      assert_equal 1, err.lines.count, "the wrong-root error must be a single line"
+    end
+  end
+
+  def test_root_missing_a_later_harness_directory_also_exits_two
+    # Every directory a recipe reads is checked, not only the first.
+    Dir.mktmpdir do |tmpdir|
+      FileUtils.mkdir_p(File.join(tmpdir, "platform/profiles"))
+
+      _out, err, code = run_validator("validate-catalog-counts.sh", tmpdir)
+      assert_equal 2, code, "stderr: #{err}"
+      assert_match(/✗ No platform\/validators directory under /, err)
+    end
+  end
+
+  def test_root_with_empty_platform_dir_also_exits_two
+    # A platform/ directory with no profiles/ under it is not a harness tree
+    # either. Before the guard covered it, this exited 1 with no output.
+    Dir.mktmpdir do |tmpdir|
+      FileUtils.mkdir_p(File.join(tmpdir, "platform"))
+
+      _out, err, code = run_validator("validate-catalog-counts.sh", tmpdir)
+      assert_equal 2, code, "stderr: #{err}"
+      assert_match(/✗ No platform\/profiles directory under /, err)
+    end
+  end
+
+  def test_harness_repository_root_passes
+    out, err, code = run_validator("validate-catalog-counts.sh", REPO_ROOT)
+    assert_equal 0, code, "the harness's own catalog counts must match. stderr: #{err}"
+    assert_match(/✓ All \d+ catalog-count assertions match/, out)
+  end
 end
 
 # ---------------------------------------------------------------------------
@@ -1702,6 +1793,64 @@ class TestValidateListCompleteness < Minitest::Test
       |--------|--------|---------|
       | Management | `test-mod` | test |
     MD
+  end
+
+  # OPP-0063 F1: a consumer that publishes its docs from docs/ keeps its table
+  # of contents at docs/SUMMARY.md, with links relative to docs/.
+  DOCS_ROOTED_NAV = "* [ADR-0001: Test](adr/ADR-0001-test.md)\n* [PRD-0001: Test](requirements/PRD-0001-test.md)\n* [OPP-0001: Test](opportunities/OPP-0001-test.md)\n".freeze
+
+  def write_docs_rooted_consumer(root, summary_body:, root_summary: nil)
+    FileUtils.mkdir_p(File.join(root, "docs/adr"))
+    File.write(File.join(root, "docs/adr/ADR-0001-test.md"), "# ADR-0001\n")
+    FileUtils.mkdir_p(File.join(root, "docs/requirements"))
+    File.write(File.join(root, "docs/requirements/PRD-0001-test.md"), "# PRD-0001\n")
+    FileUtils.mkdir_p(File.join(root, "docs/opportunities"))
+    File.write(File.join(root, "docs/opportunities/OPP-0001-test.md"), "# OPP-0001\n")
+    File.write(File.join(root, "docs/opportunities/candidates.md"), "- OPP-0001\n")
+    File.write(File.join(root, "docs/README.md"), "| ADR-0001 | Test |\n| PRD-0001 | Test |\n| OPP-0001 | Test |\n")
+    File.write(File.join(root, "docs/SUMMARY.md"), summary_body)
+    File.write(File.join(root, "SUMMARY.md"), root_summary) if root_summary
+  end
+
+  def test_docs_summary_is_read_when_root_summary_is_absent
+    Dir.mktmpdir do |tmp|
+      write_docs_rooted_consumer(tmp, summary_body: DOCS_ROOTED_NAV)
+      out, err, code = run_validator("validate-list-completeness.sh", tmp)
+      assert_equal 0, code, "docs/SUMMARY.md with docs-relative links must satisfy the nav check. stderr: #{err}\nstdout: #{out}"
+    end
+  end
+
+  def test_docs_summary_missing_the_row_fails_and_names_that_file
+    Dir.mktmpdir do |tmp|
+      write_docs_rooted_consumer(tmp, summary_body: "* [Something else](adr/other.md)\n")
+      _out, err, code = run_validator("validate-list-completeness.sh", tmp)
+      assert_equal 1, code
+      assert_match(%r{✗ docs/SUMMARY\.md: missing ADR nav row for ADR-0001}, err)
+      assert_match(%r{✗ docs/SUMMARY\.md: missing PRD nav row for PRD-0001}, err)
+      assert_match(%r{✗ docs/SUMMARY\.md: missing OPP nav row for OPP-0001}, err)
+    end
+  end
+
+  def test_root_summary_wins_when_both_exist
+    # The fallback applies only when the root file is absent: a complete
+    # docs/SUMMARY.md must not mask a root SUMMARY.md that lacks the row.
+    Dir.mktmpdir do |tmp|
+      write_docs_rooted_consumer(tmp, summary_body: DOCS_ROOTED_NAV,
+                                      root_summary: "* [Something else](docs/adr/other.md)\n")
+      _out, err, code = run_validator("validate-list-completeness.sh", tmp)
+      assert_equal 1, code
+      assert_match(/✗ SUMMARY\.md: missing ADR nav row for ADR-0001/, err)
+    end
+  end
+
+  def test_neither_summary_reports_the_root_file_missing
+    Dir.mktmpdir do |tmp|
+      write_docs_rooted_consumer(tmp, summary_body: "")
+      FileUtils.rm(File.join(tmp, "docs/SUMMARY.md"))
+      _out, err, code = run_validator("validate-list-completeness.sh", tmp)
+      assert_equal 1, code
+      assert_match(/✗ ADR nav: index file missing: SUMMARY\.md/, err)
+    end
   end
 
   def test_complete_fixture_passes

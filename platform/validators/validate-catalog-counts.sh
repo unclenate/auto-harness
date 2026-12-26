@@ -38,7 +38,8 @@
 # Exit codes:
 #   0  all documented claims match canonical counts
 #   1  one or more documented claims drift from canonical
-#   2  usage error (missing dependency, bad project-root, etc.)
+#   2  usage error (missing dependency, bad project-root, a harness
+#      directory such as platform/profiles missing under project-root, etc.)
 
 set -euo pipefail
 
@@ -71,7 +72,9 @@ Behavior:
 Exit codes:
   0  all documented claims match canonical counts
   1  one or more documented claims drift from canonical
-  2  usage error
+  2  usage error (project-root is not a directory, or lacks a harness
+     directory such as platform/profiles — i.e. it is not the harness
+     repository root)
 USAGE
     exit 0
     ;;
@@ -85,6 +88,20 @@ if [[ ! -d "$PROJECT_ROOT" ]]; then
 fi
 
 cd "$PROJECT_ROOT"
+
+# Wrong-root guard (OPP-0063 F3). Every recipe below runs `find platform/…`
+# with stderr suppressed. In a root without the harness's own tree (a
+# consumer project, where the harness is mounted elsewhere, e.g. .harness/)
+# the first `find` on a missing directory fails and, under `set -e` +
+# `pipefail`, the script used to exit 1 with no output at all —
+# indistinguishable from count drift. Check every directory a recipe reads
+# and say plainly that the validator does not apply.
+for required_dir in platform/profiles platform/validators platform/skills platform/templates platform/workflow; do
+  if [[ ! -d "$required_dir" ]]; then
+    echo "✗ No $required_dir directory under $PROJECT_ROOT: this validator checks the harness's own catalog counts and must be run from the harness repository root (in a consumer project, pass the harness submodule mount, e.g. .harness)." >&2
+    exit 2
+  fi
+done
 
 # ----------------------------------------------------------------------
 # Canonical recipes

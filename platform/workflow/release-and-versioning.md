@@ -230,6 +230,33 @@ template, etc.):
 
 Consumers get one MAJOR cycle of forewarning before any removal.
 
+### Renaming or removing a module id
+
+A module id (`<category>/<name>`, as written in a consumer's
+`harness.manifest.yaml`) is part of the public surface. Renaming one, or
+removing it, breaks every consumer that selects it: the validators that load
+active modules stop with `Missing module definition for <category>:<name>`.
+A rename is therefore a breaking change even when the module's content is
+unchanged. It follows the policy above, with the pre-1.0 allowance stated:
+
+1. **The old id keeps resolving, with a warning that names the new id,** for
+   at least one MINOR release while the harness is pre-1.0, and for one MAJOR
+   cycle once it is 1.0 or later. A rename never ships in a PATCH release. No alias mechanism exists yet in
+   `platform/validators/lib/harness_registry.rb`; the first rename made under
+   this rule builds it in the same change.
+2. **The rename is recorded in `CHANGELOG.md` under `### Breaking Changes`**
+   for that release, with the old id, the new id, and the one-line manifest
+   edit, as well as in `docs/project/change-log.md`.
+3. **A manifest that only mentions a module in a comment does not exercise
+   it.** Before merging a rename, run the validator chain against a manifest
+   that actively selects the old id.
+
+This rule was added on 2026-12-26 after the `data/relational-postgres` →
+`data/relational-sql` rename of 2026-07-09 shipped with no alias and no
+`CHANGELOG.md` entry and broke four consumer projects on upgrade (OPP-0063).
+No alias was added for that rename afterwards, because those projects had
+already moved to the new id.
+
 ---
 
 ## Yanked Releases

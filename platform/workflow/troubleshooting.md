@@ -585,6 +585,7 @@ bash $PLATFORM_ROOT/validators/validate-required-artifacts.sh harness.manifest.y
 bash $PLATFORM_ROOT/validators/validate-placeholders.sh .
 bash $PLATFORM_ROOT/validators/validate-agent-pack.sh harness.manifest.yaml .
 bash $PLATFORM_ROOT/validators/validate-doc-references.sh .
+# Harness repository only: checks the harness's own catalog and exits 2 elsewhere
 bash $PLATFORM_ROOT/validators/validate-catalog-counts.sh .
 # Companion validator requires a base branch — skip locally unless comparing branches
 ```

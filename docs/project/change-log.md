@@ -11,6 +11,39 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-26 — OPP-0063: upgrade-safety fixes for validators, the runbook, and module renames
+
+All five of OPP-0063's findings are addressed. Three needed no decision; the maintainer chose the options
+for the other two.
+
+- `validate-catalog-counts.sh` exits 2 with a one-line message when the root it is given lacks any of the
+  harness directories it counts. Before, it exited 1 and printed nothing.
+- `validate-placeholders.sh` says in `--help`, and in one hint line when it fails, that a document which
+  legitimately contains the date-format text or a double-bracket token example should be listed in `.placeholder-ignore`. What
+  it matches is unchanged.
+- `platform/workflow/consumer-upgrade-runbook.md` opens with a checklist of three things to check before an
+  upgrade: renamed or removed modules, validators that assume the harness's own layout, and checks that
+  became always-on.
+
+- `bootstrap-quickstart.md` and `troubleshooting.md` told consumer projects to run the count validator and
+  expect it to pass. Both now say it applies to the harness repository only.
+
+Eleven tests are added in all. No validator, module, skill or template is added, so no count changes. An independent
+review of the first version found two untrue statements in the checklist and the two documents above; they
+are corrected in this change.
+
+- `validate-list-completeness.sh` reads `docs/SUMMARY.md` for the ADR, PRD and OPP navigation rows when
+  there is no `SUMMARY.md` at the root, with link targets relative to `docs/`. A root file takes precedence.
+  Four tests cover it.
+- **A module rename is now stated to be a breaking change.** `platform/workflow/release-and-versioning.md`
+  says the old id keeps resolving for at least one MINOR release while pre-1.0 and that the rename is listed under "Breaking
+  Changes" in `CHANGELOG.md`. No alias mechanism exists yet; the first rename under the rule builds it.
+- **No alias is added for `data/relational-postgres`**, by the maintainer's decision: the projects it broke
+  have already moved. The July rename is now recorded in `CHANGELOG.md`.
+
+OPP-0063 is accepted, by the maintainer's decision the same day. No PRD: the record was the design and the
+build is in this change.
+
 ## 2026-12-25 — Operating principle § 13 added: name the source of every outside fact
 
 Adds § 13 to `docs/operating-principles.md`, the section OPP-0076 proposed. When a record states a version, a

@@ -116,6 +116,7 @@ originating opportunity records.
 | [0041](requirements/PRD-0041-out-of-band-memory-consolidation-dreaming.md) | Out-of-Band Memory Consolidation ("Dreaming") (`management/memory-consolidation`) | Accepted | [OPP-0058](opportunities/OPP-0058-out-of-band-memory-consolidation-dreaming.md) |
 | [0042](requirements/PRD-0042-aws-mcp-governance-binding.md) | AWS MCP Server Governance Binding (`agents/aws-mcp`) | Accepted | [OPP-0072](opportunities/OPP-0072-aws-governance-binding.md) |
 | [0043](requirements/PRD-0043-crypto-agility-overlay.md) | Crypto-Agility Overlay (`management/crypto-agility`) | Accepted | [OPP-0073](opportunities/OPP-0073-post-quantum-crypto-agility.md) |
+| [0044](requirements/PRD-0044-review-verdict-ledger.md) | Review Verdict Ledger (committed verdicts in `management/agent-coordination`) | Proposed | [OPP-0052](opportunities/OPP-0052-federated-review-lane-contract.md) |
 
 ---
 
@@ -178,7 +179,7 @@ clustered backlog with framing.
 | [0049](opportunities/OPP-0049-deep-governance-vertical-harvest.md) | Deep Governance Vertical: Authoring-Pattern Harvest | accepted |
 | [0050](opportunities/OPP-0050-module-stability-tiers-parity.md) | Module Stability Tiers & Parity Normalization | accepted |
 | [0051](opportunities/OPP-0051-frontier-agent-cluster-v2-enforcement.md) | Frontier-Agent Cluster v2 Enforcement: Artifact-Content Validators | accepted |
-| [0052](opportunities/OPP-0052-federated-review-lane-contract.md) | Federated Review-Lane Contract (verdict schema + coordination substrate) | proposed |
+| [0052](opportunities/OPP-0052-federated-review-lane-contract.md) | Federated Review-Lane Contract (verdict schema + coordination substrate) — accepted 2026-12-26; promotes to PRD-0044, which places the ledger in `management/agent-coordination` and adopts its verdict vocabulary | accepted |
 | [0053](opportunities/OPP-0053-observation-ledger-hygiene.md) | Observation-Ledger Hygiene Gate (structured-agent-ledger validator + ambient auto-capture) | accepted |
 | [0054](opportunities/OPP-0054-status-parity-validator.md) | Status-Parity Validator (OPP record status vs. derived index surfaces) | accepted |
 | [0055](opportunities/OPP-0055-summary-nav-list-completeness.md) | SUMMARY Nav-List Completeness (gate ADR/PRD/OPP record presence in the SUMMARY nav) | accepted |

@@ -667,8 +667,8 @@ cite-the-evidence rule), not the extraction; composes with the OPP-0046 lane
   `validate-module-stability`. Harvests the identical v2 deferral from PRD-0014
   / 0028 / 0029 / 0030.
 
-- [OPP-0052](OPP-0052-federated-review-lane-contract.md) *(proposed
-  2026-07-09)* — **Federated Review-Lane Contract (verdict schema + coordination
+- [OPP-0052](OPP-0052-federated-review-lane-contract.md) *(accepted 2026-12-26, promotes to PRD-0044;
+  proposed 2026-07-09)* — **Federated Review-Lane Contract (verdict schema + coordination
   substrate).** OPP-0046 / PRD-0025 mechanized the scope-lane (who writes what);
   the complementary **review-lane** (who reviews whom, in what artifact, how
   verdicts are tallied) has no machine-checkable substrate. Ship a

@@ -657,6 +657,7 @@ Specifications for substantive new capabilities, paired with their originating o
 * [PRD-0041: Out-of-Band Memory Consolidation ("Dreaming")](docs/requirements/PRD-0041-out-of-band-memory-consolidation-dreaming.md)
 * [PRD-0042: AWS MCP Server Governance Binding](docs/requirements/PRD-0042-aws-mcp-governance-binding.md)
 * [PRD-0043: Crypto-Agility Overlay](docs/requirements/PRD-0043-crypto-agility-overlay.md)
+* [PRD-0044: Review Verdict Ledger](docs/requirements/PRD-0044-review-verdict-ledger.md)
 
 ### Opportunity Records (this project)
 
@@ -714,7 +715,7 @@ Forward-looking pre-PRD candidates managed by the `opportunity-capture` module.
 * [OPP-0049: Deep Governance Vertical: Authoring-Pattern Harvest](docs/opportunities/OPP-0049-deep-governance-vertical-harvest.md) — Harvests the six-times-proven deep-domain authoring skeleton into operating-principle § 12 + a playbook (accepted)
 * [OPP-0050: Module Stability Tiers & Parity Normalization](docs/opportunities/OPP-0050-module-stability-tiers-parity.md) — Per-module `stability` readiness signal; promoted via PRD-0027 (accepted)
 * [OPP-0051: Frontier-Agent Cluster v2 Enforcement: Artifact-Content Validators](docs/opportunities/OPP-0051-frontier-agent-cluster-v2-enforcement.md) — The four content validators enforcing the cluster's declarative artifacts; promoted via PRD-0031 + PRD-0032 (accepted)
-* [OPP-0052: Federated Review-Lane Contract (verdict schema + coordination substrate)](docs/opportunities/OPP-0052-federated-review-lane-contract.md) — Provider-neutral verdict schema + `validate-coordination-verdicts.sh` so cross-provider reviewers emit tally-able verdicts (proposed)
+* [OPP-0052: Federated Review-Lane Contract (verdict schema + coordination substrate)](docs/opportunities/OPP-0052-federated-review-lane-contract.md) — Provider-neutral verdict schema + `validate-coordination-verdicts.sh` so cross-provider reviewers emit tally-able verdicts; promotes to PRD-0044 (accepted)
 * [OPP-0053: Observation-Ledger Hygiene Gate (structured-agent-ledger validator + ambient auto-capture)](docs/opportunities/OPP-0053-observation-ledger-hygiene.md) — Shape-linter for the observation ledger + ambient auto-capture stub; delivered end-to-end via PRD-0034 + PRD-0035 (accepted)
 * [OPP-0054: Status-Parity Validator (OPP record status vs. derived index surfaces)](docs/opportunities/OPP-0054-status-parity-validator.md) — Always-on BLOCK `validate-status-parity.sh` reconciling each record's `Status` against its `candidates.md` and `docs/README.md` mirrors; shipped via PRD-0036 (accepted)
 * [OPP-0055: SUMMARY Nav-List Completeness](docs/opportunities/OPP-0055-summary-nav-list-completeness.md) — Extends `validate-list-completeness.sh` to gate ADR/PRD/OPP record presence in the SUMMARY nav (the § 3 "mechanize" arm; path-anchored, BLOCK); OPP-direct (accepted)

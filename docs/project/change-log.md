@@ -11,6 +11,22 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-26 — OPP-0052 accepted; PRD-0044 filed: a review verdict ledger, in three stages
+
+The maintainer accepted OPP-0052 and asked for the PRD. PRD-0044 specifies a committed record of
+cross-assistant reviews: one JSON file per verdict, tied to a review request that names the task and the
+author's provider, with a validator that checks the shape, the tie, and that a closed request has a verdict
+from a different provider.
+
+It differs from OPP-0052's sketch in four ways. The ledger lives in `management/agent-coordination`, not a
+new module. It uses that module's existing verdict words (`approve`, `reject`, `revise`), so there is one
+vocabulary. Severity is per finding. And the review request declares the author's provider, because nothing
+in the repository records one today.
+
+This change adds the PRD and the acceptance only. No contract, template, module version or validator is
+changed. Stage 1 ships the contract with no validator; Stage 2 the validator; Stage 3 an instruction to
+assistants and a tie-in to the bus. No adopter is named, so Stage 1 can ship and then wait.
+
 ## 2026-12-25 — Operating principle § 13 added: name the source of every outside fact
 
 Adds § 13 to `docs/operating-principles.md`, the section OPP-0076 proposed. When a record states a version, a

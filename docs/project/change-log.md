@@ -11,6 +11,37 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-26 — Backlog re-read: OPP-0014 rejected; OPP-0011, 0015, 0022 and 0065 deferred; four stale statements corrected
+
+All sixteen open opportunity records were re-read against the repository and current outside sources before
+choosing what to build next. This change records the parts of the result that need no build.
+
+- **OPP-0014 (polyglot companion services) is rejected** under the rule it set for itself. Its only evidence,
+  OpenEMR's Node companion service, was retired upstream in October 2026, and no second instance was recorded.
+  Nothing had been built under it.
+- **Three shipped files said `validate-coordination-verdicts.sh` runs.** It was proposed in OPP-0052 and never
+  built. `docs/architecture/stigmergy.md`, the `harness-governance` skill, and a comment in
+  `validate-observation-hygiene.sh` now say it is proposed. The architecture note also named a module home,
+  `management/coordination`, that does not exist.
+- **OPP-0062's rows in the two indexes** repeated two claims its own hold review of 2026-11-19 withdrew. They
+  now give the reasons for the deferral and what it waits on.
+- **The roadmap's "v0.8.0 — OpenEMR Brownfield Catalog Phase 1" section** now opens with a dated note saying
+  what was and was not built, and that its estimate should not be relied on.
+
+- **OPP-0011 (PHP stack module) and OPP-0015 (regulated compliance and external test kits) are deferred.**
+  The maintainer confirmed on 2026-12-26 that the OpenEMR onboarding both were filed for is paused. Each
+  record now says what it waits on and which of its upstream facts had changed when re-read.
+
+- **OPP-0022 (patient-facing health-agent safety) is deferred.** The maintainer confirmed that the rule
+  requiring a non-US second-evidence project before any healthcare artifact is frozen still binds.
+- **OPP-0065 (govern the ruflo runtime) is deferred.** It has no adopter, and the runtime's README now
+  describes approval levels, which the record's central claim says it lacks.
+- **OPP-0001 stays exploring, watch-only**, by the maintainer's decision. Its record gains a dated note on
+  what the outside sources say now, including that its stated next step does not exist in the form written.
+
+No other status changes. The order proposed for the remaining records, and the decisions
+several of them wait on, were reported to the maintainer and are not recorded as decided here.
+
 ## 2026-12-25 — Operating principle § 13 added: name the source of every outside fact
 
 Adds § 13 to `docs/operating-principles.md`, the section OPP-0076 proposed. When a record states a version, a

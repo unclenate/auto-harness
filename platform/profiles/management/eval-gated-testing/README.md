@@ -53,6 +53,58 @@ this module governs what those evals must establish.
 - **Companion rule:** changes to the eval strategy or grader thresholds
   require a change-log entry, an ADR, or a PRD.
 
+## What the validator checks
+
+`validate-eval-strategy.sh` runs as part of the harness validator chain. When
+this module is **not** active in the manifest, it exits 0 with a "skipped"
+message. When this module **is** active, it reads
+`docs/testing/eval-strategy.md` and checks the declaration — the YAML
+frontmatter between `---` fences at the top of the file:
+
+| Field | Rule |
+|-------|------|
+| `runner` | A non-empty string, not an unfilled `[[TOKEN]]` placeholder. Any runner name is accepted |
+| `runnerVersion` | A pinned version. Rejected: empty, `latest`, `*`, other floating names (`stable`, `main`, `master`, `head`, `nightly`, `next`, `edge`, `current`), any value containing `*`, and ranges starting with `^` `~` `>` `<` |
+| `ciWorkflow` | A repository-relative path to the CI workflow file that runs the evals. Absolute paths, URLs, and any `..` segment are rejected. The file must exist under the project root |
+| `gatesOn` | A non-empty list drawn from `pull-request`, `merge`, `scheduled` |
+| `thresholdsFile` | Optional. A repository-relative path under the same rules; if present, the file must exist |
+
+Each failure names the field. Exit codes: 0 pass, 1 violation, 2 usage error.
+
+**A declaration that is present but wrong fails. A declaration that is absent
+only warns.** Projects that activated this module before the declaration
+existed have an `eval-strategy.md` without one; for them the validator prints
+a warning on stderr and exits 0, so upgrading the harness does not turn their
+CI red. "Absent" means no frontmatter, empty frontmatter, or frontmatter with
+none of the five fields. Pass `--block` to make an absent declaration fail:
+
+```bash
+bash platform/validators/validate-eval-strategy.sh --block harness.manifest.yaml .
+```
+
+Run the validator in your own CI. Until a project passes `--block`, the
+declaration is optional in practice.
+
+### What is checked, and at what level
+
+| Claim | Level |
+|-------|-------|
+| The eval strategy exists | Enforced when the module is active (required artifact) |
+| A declaration, when present, is complete, well-shaped, and names a pinned runner version | Half-enforced: the validator checks it, when the consumer's CI runs the validator |
+| A declaration is present | Advisory by default; half-enforced with `--block` |
+| The declared workflow and thresholds files exist | Half-enforced (existence only; the files are never opened) |
+| The declared workflow invokes the declared runner at the declared version | Asserted-only |
+| The eval gate runs on the declared events, and blocks merge when it fails | Asserted-only |
+| The evals pass | Asserted-only |
+| The graders are meaningful and the fixtures synthetic | Asserted-only (review gates) |
+
+The validator **executes nothing**. It never runs the eval runner, never reads
+the contents of the workflow or thresholds file, and makes no network calls.
+It confirms that an eval gate is *declared* and pinned — not that it runs,
+passes, or is meaningful. A project can declare a workflow that never calls
+the runner and still pass; `runnerVersion` is checked for its form, not
+against what CI installs.
+
 ## The task taxonomy this module expects
 
 The strategy should classify eval tasks so reviewers can see what is and is
@@ -73,9 +125,12 @@ an eval gate from a demo: they assert the system knows when *not* to act.
 - It does not replace `management/testing-standard`. Where deterministic code
   exists, coverage discipline still applies; this module governs the *eval*
   surface alongside it.
-- It does not run the evals. The strategy names the runner; invoking that
-  runner from the harness toolchain (Waza / GAIA / Inspect adapters) is a
-  separate, harness-side concern, not part of this consumer-facing posture.
+- It does not run the evals. The strategy names the runner and the project's
+  own CI runs it. No harness validator executes a project's eval runner;
+  `validate-eval-strategy.sh` only reads the declaration.
+- It does not read CI workflow content. Whether the declared workflow calls
+  the declared runner is for reviewers; parsing each CI vendor's format is
+  out of scope.
 - It does not mandate a specific eval framework. The strategy declares which
   runner is in use; the module is tool-neutral.
 
@@ -84,6 +139,7 @@ an eval gate from a demo: they assert the system knows when *not* to act.
 ## See Also
 
 - Module definition: [`module.yaml`](module.yaml)
+- Validator: [`validate-eval-strategy.sh`](../../../validators/validate-eval-strategy.sh)
 - Active modules table: [`HARNESS.md`](../../../../HARNESS.md)
 - Related module: [`management/testing-standard`](../testing-standard/README.md)
 - Spec: [`docs/requirements/PRD-0009-eval-gated-testing-module.md`](../../../../docs/requirements/PRD-0009-eval-gated-testing-module.md)

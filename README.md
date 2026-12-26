@@ -53,7 +53,7 @@ harness provides:
 - **Artifact requirements** — the files that must exist for a module to be considered active
   and governed (problem statement, ADRs, risk register, release checklist, etc.)
 - **Sensitive path governance** — patterns that must be bound to a companion rule, so a change can't merge without its paired review artifact (the elevated human review itself is review-gated, not machine-forced)
-- **Validator chain** — twenty-eight shell scripts you run locally or in CI that enforce the structural and declaration-coherence rules above at the PR boundary (the trust-tier model is authoring/review discipline, not runtime-enforced — see the validator table for each check's boundary)
+- **Validator chain** — twenty-nine shell scripts you run locally or in CI that enforce the structural and declaration-coherence rules above at the PR boundary (the trust-tier model is authoring/review discipline, not runtime-enforced — see the validator table for each check's boundary)
 - **Agent adapters** — `CLAUDE.md`, `AGENTS.md`, and `.claude/settings.json` shims that load
   the governance rules into agent context at session start
 
@@ -143,7 +143,7 @@ flowchart TD
     end
 
     subgraph ENFORCE["Enforcement (CI)"]
-        Validators["<b>Validators</b><br/>28 scripts"]
+        Validators["<b>Validators</b><br/>29 scripts"]
         Validators -.reads.-> Manifest
         Validators -.reads.-> Companions
         Validators --> CIGate["<b>CI gates merge</b>"]
@@ -416,7 +416,7 @@ bash .harness/platform/bootstrap/link-skills.sh \
 
 ## Validators
 
-Twenty-eight validators, each targeting a specific governance layer:
+Twenty-nine validators, each targeting a specific governance layer:
 
 | Validator | What It Checks |
 | --------- | -------------- |
@@ -439,6 +439,7 @@ Twenty-eight validators, each targeting a specific governance layer:
 | `validate-trace-contract.sh` | Opt-in: when any active module requires `docs/observability/trace-contract.md` (`architectures/agent-observability` or `architectures/ai-foundry-target`), validates the trace contract pins a semconv version, declares a conventional GenAI span, and states a content-capture posture — the artifact-content half of the frontier-agent cluster's v2 enforcement (PRD-0031) |
 | `validate-foundry-target.sh` | Opt-in: when `architectures/ai-foundry-target` is active, validates `docs/architecture/foundry-targets.md` declares ≥1 foundry from the enum, each with a `live`/`roadmap` status — cluster v2 enforcement phase 2 (PRD-0032) |
 | `validate-crypto-inventory.sh` | Opt-in: when `management/crypto-agility` is active, checks the cryptographic inventory's shape, listed values, dates against the project's own posture, and review log. Never checks that an entry is true |
+| `validate-eval-strategy.sh` | Opt-in: when `management/eval-gated-testing` is active, checks that `docs/testing/eval-strategy.md` declares an eval runner, a pinned runner version, the CI workflow file that runs it, and the events it gates on. A malformed declaration fails; a missing one only warns unless `--block` is passed. Executes nothing — never checks that the gate runs, passes, or is meaningful |
 | `validate-model-routing.sh` | Opt-in: when `architectures/intelligent-model-routing` is active, validates `docs/architecture/model-routing.md` declares ≥1 task→model route (providers free-form) — cluster v2 enforcement phase 3 (PRD-0032) |
 | `validate-agent-defense-in-depth.sh` | Opt-in: when `architectures/agent-defense-in-depth` is active, validates `docs/security/agent-defense-in-depth.md` names all four defense-in-depth patterns — cluster v2 enforcement phase 4 (PRD-0032) |
 | `validate-privacy-by-design.sh` | Privacy-by-design overlay — gated; validates privacy-profile presence/consistency, WARN-surfaces privacy-risk patterns |

@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 id: eval-gated-testing
 type: management
-version: 1.0.0
+version: 1.1.0
 stability: beta
-summary: "Testing overlay for projects whose primary quality gate is binary-graded evaluation of model/agent outputs rather than line/branch coverage. Sibling to management/testing-standard (which is percentage-coverage shaped): a project may activate either or both. Governs the eval strategy, grader-threshold definitions, the eval task taxonomy (basic / edge / should-not-trigger / domain-override), the synthetic-fixture discipline, and the spec-gate-in-CI contract. Tool-neutral — the strategy names the runner (e.g. Microsoft Waza, GAIA, UK-AISI Inspect); see the (separate) harness eval-tooling toolchain work for invoking those runners from the harness."
+summary: "Testing overlay for projects whose primary quality gate is binary-graded evaluation of model/agent outputs rather than line/branch coverage. Sibling to management/testing-standard (which is percentage-coverage shaped): a project may activate either or both. Governs the eval strategy, grader-threshold definitions, the eval task taxonomy (basic / edge / should-not-trigger / domain-override), the synthetic-fixture discipline, and the spec-gate-in-CI contract. Tool-neutral — the strategy names the runner (e.g. Microsoft Waza, GAIA, UK-AISI Inspect). validate-eval-strategy.sh checks that the strategy declares a pinned runner, the CI workflow file that runs it, and the events it gates on; the harness does not invoke the runner — running evals stays in consumer CI, and nothing here checks that the gate runs, passes, or is meaningful."
 dependsOn:
   - kernel/base
 conflictsWith: []
@@ -39,7 +39,9 @@ companionRules:
 validators:
   - validate-required-artifacts
   - validate-companions
+  - validate-eval-strategy
 reviewGates:
+  - The eval strategy's declaration block (runner, runnerVersion, ciWorkflow, gatesOn) is checked by validate-eval-strategy.sh for presence, shape, and a pinned version only. Reviewers verify what the validator cannot — that the declared workflow actually invokes the declared runner at the declared version, and that it gates the declared events. This posture is half-enforced; a missing declaration is a warning unless the consumer's CI passes --block.
   - The eval strategy must name the grader set, the pass thresholds, and the task taxonomy in use (basic-usage, edge-case, should-not-trigger, and any domain-override classes), and state which are enforced in CI versus advisory.
   - Eval fixtures must be synthetic. Reviewers verify no real user data, PHI, credentials, or production records appear in fixtures — a binary-eval gate that leaks real data into version control is a worse failure than a missing test.
   - Graders must be meaningful, not merely present. A threshold met only by trivial output (non-empty, under-budget) is not a quality gate; reviewers verify graders assert task adherence, not liveness.

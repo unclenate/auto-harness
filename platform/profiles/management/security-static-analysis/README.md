@@ -140,7 +140,7 @@ malformed field and points at the artifact line. Exit semantics:
 
 - [PRD-0016](../../../../docs/requirements/PRD-0016-security-static-analysis-module.md) — design contract.
 - [OPP-0035](../../../../docs/opportunities/OPP-0035-security-static-analysis.md) — origin and evidence.
-- [OPP-0020](../../../../docs/opportunities/OPP-0020-evaluation-tooling-in-harness-toolchain.md) — parent OPP (harness-side eval/safety tool invocation).
+- [OPP-0020](../../../../docs/opportunities/OPP-0020-evaluation-tooling-in-harness-toolchain.md) — parent OPP. It proposed invoking eval and safety tools from the harness; the maintainer decided on 2026-12-26 that a harness validator checks a declaration and does not run a project's tool.
 - [ADR-0017](../../../../docs/adr/ADR-0017-safety-hardening-roadmap.md) — Safety Hardening Roadmap (Wave 5.4).
 - `safety-security-sweep.md` §11 — *the largest mission-relative gap in the entire safety sweep*; this module is the named closure path.
 

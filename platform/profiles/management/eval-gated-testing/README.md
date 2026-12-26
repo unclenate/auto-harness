@@ -64,7 +64,7 @@ frontmatter between `---` fences at the top of the file:
 | Field | Rule |
 |-------|------|
 | `runner` | A non-empty string, not an unfilled `[[TOKEN]]` placeholder. Any runner name is accepted |
-| `runnerVersion` | A pinned version. Rejected: empty, `latest`, `*`, other floating names (`stable`, `main`, `master`, `head`, `nightly`, `next`, `edge`, `current`), any value containing `*`, and ranges starting with `^` `~` `>` `<` |
+| `runnerVersion` | A pinned version, written in quotes (`"1.4.2"`, `"v1.4.2"`, a commit SHA, a `sha256:` digest). Rejected: an unquoted value, since YAML rewrites `1.10` to `1.1` before it can be checked; a value with no digit; a floating name anywhere in the value (`latest`, `stable`, `main`, `nightly`, `snapshot` and similar), so `runner:latest` fails; wildcard segments (`x`, `+`, `*`); ranges and anything with spaces or `^ ~ < > ! \| ,`. A check of form only. |
 | `ciWorkflow` | A repository-relative path to the CI workflow file that runs the evals. Absolute paths, URLs, and any `..` segment are rejected. The file must exist under the project root |
 | `gatesOn` | A non-empty list drawn from `pull-request`, `merge`, `scheduled` |
 | `thresholdsFile` | Optional. A repository-relative path under the same rules; if present, the file must exist |
@@ -75,8 +75,11 @@ Each failure names the field. Exit codes: 0 pass, 1 violation, 2 usage error.
 only warns.** Projects that activated this module before the declaration
 existed have an `eval-strategy.md` without one; for them the validator prints
 a warning on stderr and exits 0, so upgrading the harness does not turn their
-CI red. "Absent" means no frontmatter, empty frontmatter, or frontmatter with
-none of the five fields. Pass `--block` to make an absent declaration fail:
+CI red. "Absent" means no `---` fenced block in the file has any of the five
+fields: no frontmatter, empty or unrelated frontmatter, or a file that merely
+opens with a Markdown rule. A declaration block that exists but is not at the
+top of the file (below a comment, for example) is reported as misplaced and
+fails. Pass `--block` to make an absent declaration fail:
 
 ```bash
 bash platform/validators/validate-eval-strategy.sh --block harness.manifest.yaml .

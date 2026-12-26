@@ -129,6 +129,14 @@ validator must not run a project's eval tool. It may check that the project has 
 - **A project that already uses the module is not broken.** An eval strategy written from the earlier
   template has no declaration. For that case the check warns and exits 0; `--block` makes it fail. A
   declaration that is present but wrong always fails.
+- **An independent review of the first version found six weaknesses, corrected before merge.** A wrong
+  declaration was treated as absent, and so only warned, when anything preceded the first fence (a byte-order
+  mark, a blank line, a comment) or when a field was written twice. A file that merely opened with a
+  Markdown rule failed outright, contradicting the point above. Three inputs produced a Ruby stack trace. On
+  the Ruby version CI uses, deeply nested YAML took minutes; the front matter is now capped at 16 KB. And the
+  pin rule was a short list of rejected words that let through `1.x`, `runner:latest`, `main-2024` and
+  unquoted numbers that YAML rewrites; it now requires a quoted value with a digit and rejects floating
+  names anywhere in it. Each has a test.
 - **No project in this repository activates the module**, including the samples, so the check has only been
   run on fixtures and on temporary projects built by its tests. The one known outside user of the module is
   a fork that was not looked at.

@@ -15,7 +15,7 @@ projects built in `test_validators_integration.rb`.
 |---------|---------------|-----|
 | `valid.md` | 0 | All four required fields, pinned version |
 | `valid-with-thresholds.md` | 0 | Adds a well-shaped `thresholdsFile:` |
-| `valid-unquoted-version.md` | 0 | `runnerVersion: 1.4` read by YAML as a number is still a pin |
+| `valid-unquoted-version.md` | 1 | `runnerVersion: 1.4` unquoted is read by YAML as a number before it can be checked (`1.10` would become `1.1`), so the value must be quoted. The file keeps its name from when this passed |
 | `no-declaration.md` | 0 (1 with `--block`) | No frontmatter — the pre-declaration template shape |
 | `unrelated-frontmatter.md` | 0 (1 with `--block`) | Frontmatter with none of the five fields |
 | `empty-frontmatter.md` | 0 (1 with `--block`) | Empty frontmatter |

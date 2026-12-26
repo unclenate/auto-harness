@@ -15,7 +15,7 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 Adds the twenty-ninth validator. When `management/eval-gated-testing` is active it reads a declaration in the
 front matter of `docs/testing/eval-strategy.md` and checks four things: a runner is named, its version is
-pinned (not `latest`, a branch name, or a range), a CI workflow file is named and exists inside the
+pinned by form (quoted, containing a digit, and not a floating name, a wildcard, or a range), a CI workflow file is named and exists inside the
 repository, and the gate events are from a fixed list. It runs nothing, reads no workflow, and makes no
 network call. It does not show that the eval runs, passes, or means anything; the module's README says so.
 
@@ -29,7 +29,7 @@ exit 0, and `--block` turns that into a failure. A declaration that is present b
 
 `management/eval-gated-testing` moves to 1.1.0, lists the validator, and its template gains the declaration.
 The validator runs in this repository's CI and in the sample-project loop, where it reports "skipped": no
-project in this repository activates the module. The two consumer CI templates gain the step. Twenty-six
+project in this repository activates the module. The two consumer CI templates gain the step. Thirty-nine
 tests and twenty-seven fixtures are added, and every validator count and list moves to twenty-nine.
 
 Left as found: `validate-crypto-inventory.sh` is missing from the run-chain lists in `AGENTS.md` and the

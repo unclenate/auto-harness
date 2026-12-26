@@ -3889,7 +3889,7 @@ class TestValidateEvalStrategy < Minitest::Test
   FIXTURE_EXPECTATIONS = {
     "valid.md"                       => [0, nil],
     "valid-with-thresholds.md"       => [0, nil],
-    "valid-unquoted-version.md"      => [0, nil],
+    "valid-unquoted-version.md"      => [1, /'runnerVersion:' must be a quoted string \(got Float: 1\.4\)/],
     "missing-runner.md"              => [1, /missing required field 'runner:'/],
     "placeholder-runner.md"          => [1, /'runner:' is an unfilled placeholder/],
     "unquoted-placeholder-runner.md" => [1, /'runner:' is an unfilled placeholder/],
@@ -4046,7 +4046,10 @@ class TestValidateEvalStrategy < Minitest::Test
   end
 
   def test_each_floating_version_is_rejected
-    %w[latest stable main master HEAD nightly next edge current 1.* ~1.2 >=1.0 <2].each do |v|
+    ["latest", "stable", "main", "master", "HEAD", "nightly", "next", "edge", "current", "1.*", "~1.2",
+     ">=1.0", "<2", "1.x", "1.4.x", "1.+", "1.2 - 1.4", "1.2 || 1.3", "1.2,<2", "latest-stable",
+     "main-2024", "develop", "trunk", "lts", "origin/main", "refs/heads/main", "HEAD~1", "runner:latest",
+     "ghcr.io/org/runner:latest", "1.0-SNAPSHOT", "TBD", "unpinned", "none", "x", "!=1.0"].each do |v|
       Dir.mktmpdir do |tmp|
         path = File.join(tmp, "eval-strategy.md")
         File.write(path, strategy(DECLARATION.sub('"0.3.57"', "\"#{v}\"")))
@@ -4058,7 +4061,9 @@ class TestValidateEvalStrategy < Minitest::Test
   end
 
   def test_exact_versions_are_accepted
-    %w[1.4.2 v2.0.0 0.9.0-rc.1 2026.12.1 3f2a9c1].each do |v|
+    ["1.4.2", "v2.0.0", "0.9.0-rc.1", "1.0.0-beta.2", "1.2.3-canary.5", "1.4.2+build5", "2026.12.1", "3f2a9c1",
+     "==1.4.2", "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+     "ghcr.io/org/runner:1.4.2"].each do |v|
       Dir.mktmpdir do |tmp|
         path = File.join(tmp, "eval-strategy.md")
         File.write(path, strategy(DECLARATION.sub('"0.3.57"', "\"#{v}\"")))
@@ -4217,6 +4222,166 @@ class TestValidateEvalStrategy < Minitest::Test
       ensure
         File.chmod(0o644, workflow)
       end
+    end
+  end
+
+  def test_declared_workflow_is_never_executed
+    skip "needs a POSIX shell" unless File.exist?("/bin/sh")
+    in_project(strategy: strategy) do |tmp|
+      marker = File.join(tmp, "ran")
+      workflow = File.join(tmp, ".github", "workflows", "evals.yml")
+      File.write(workflow, "#!/bin/sh\ntouch #{marker}\n")
+      File.chmod(0o755, workflow)
+      _out, err, code = main(tmp)
+      assert_equal 0, code, "stderr: #{err}"
+      refute File.exist?(marker), "the declared workflow file must never be executed"
+    end
+  end
+
+  # --- absent versus present --------------------------------------------------
+  # A declaration is present when a fenced block holds one of the five fields.
+  # Present-but-wrong is always exit 1, however the file is arranged.
+
+  BAD_DECLARATION = DECLARATION.sub('"0.3.57"', '"latest"')
+
+  def scan(content, *flags)
+    Dir.mktmpdir do |tmp|
+      path = File.join(tmp, "eval-strategy.md")
+      File.binwrite(path, content)
+      return run_validator(SCRIPT, *flags, "--scan-file", path)
+    end
+  end
+
+  def test_bad_declaration_is_not_hidden_by_what_precedes_the_fence
+    {
+      "byte-order mark" => "\uFEFF" + strategy(BAD_DECLARATION),
+      "leading blank line" => "\n\n" + strategy(BAD_DECLARATION),
+      "trailing space on the fence" => strategy(BAD_DECLARATION).sub("---\n", "--- \n"),
+      "CR-only line endings" => strategy(BAD_DECLARATION).gsub("\n", "\r"),
+      "CRLF line endings" => strategy(BAD_DECLARATION).gsub("\n", "\r\n")
+    }.each do |name, content|
+      _out, err, code = scan(content)
+      assert_equal 1, code, "#{name}: a bad declaration must fail, not warn. stderr: #{err}"
+      assert_match(/is not a pinned version/, err, name)
+    end
+  end
+
+  def test_valid_declaration_behind_a_bom_or_blank_line_passes
+    ["\uFEFF" + strategy, "\n" + strategy].each do |content|
+      _out, err, code = scan(content)
+      assert_equal 0, code, "stderr: #{err}"
+    end
+  end
+
+  def test_declaration_below_a_comment_fails_and_says_where_it_belongs
+    _out, err, code = scan("<!-- copyright -->\n\n" + strategy(BAD_DECLARATION))
+    assert_equal 1, code
+    assert_match(/found, but not at the top of the file/, err)
+  end
+
+  def test_declaration_hidden_after_a_block_scalar_fence_fails
+    content = "---\nnotes: |\n  a\n---\n  b\n#{BAD_DECLARATION}---\n\n# Eval Strategy\n"
+    _out, err, code = scan(content)
+    assert_equal 1, code, "stderr: #{err}"
+    assert_match(/not in the frontmatter at the top of the file/, err)
+  end
+
+  def test_duplicate_field_fails
+    decl = DECLARATION.sub("runnerVersion: \"0.3.57\"\n", "runnerVersion: \"latest\"\nrunnerVersion: \"1.0\"\n")
+    _out, err, code = scan(strategy(decl))
+    assert_equal 1, code
+    assert_match(/'runnerVersion:' is declared more than once/, err)
+  end
+
+  def test_markdown_that_opens_with_a_rule_is_absent_not_broken
+    {
+      "rule then prose then rule" => "---\n\n# Eval Strategy\n\nSome prose here.\n\n---\n\n## Section\n",
+      "prose YAML cannot parse" => "---\n\n# Eval Strategy\n\n**Owner:** me\n\n---\n",
+      "rule with no second rule" => "---\n\n# Eval Strategy\n\nProse only.\n",
+      "unrelated frontmatter with a symbol" => "---\ntitle: :draft\n---\n\n# Eval Strategy\n",
+      "prose that mentions a field inline" => "---\n\nSet the runner: field later.\n\n---\n"
+    }.each do |name, content|
+      _out, err, code = scan(content)
+      assert_equal 0, code, "#{name}: a file with no declaration must only warn. stderr: #{err}"
+      assert_match(/no eval-gate declaration/, err, name)
+      _out, _err, blocked = scan(content, "--block")
+      assert_equal 1, blocked, "#{name}: --block must escalate"
+    end
+  end
+
+  def test_hostile_input_never_produces_a_stack_trace
+    deep = "---\nrunner: " + ("[" * 6000) + ("]" * 6000) + "\n---\n"
+    {
+      "non-UTF-8 byte in the prose" => strategy.b + "caf\xE9\n".b,
+      "non-UTF-8 byte in the declaration" => strategy(DECLARATION.sub("inspect-ai", "caf\xE9")).b,
+      "NUL in ciWorkflow" => strategy(DECLARATION.sub(".github/workflows/evals.yml", "\"a\\0b.yml\"")),
+      "deeply nested value" => deep,
+      "alias bomb" => "---\na: &a [x, x]\nb: &b [*a, *a]\nrunner: *b\n---\n",
+      "ruby object tag" => "---\nrunner: !ruby/object:Object {}\n---\n",
+      "oversized frontmatter" => "---\nrunner: x\npad: \"#{'a' * 20_000}\"\n---\n"
+    }.each do |name, content|
+      out, err, code = scan(content)
+      refute_match(/\(ArgumentError\)|\(SystemStackError\)|\(Errno::|\.rb:\d+:in |-:\d+:in /, err + out, "#{name}: stack trace")
+      assert_includes [0, 1], code, name
+    end
+    _out, _err, code = scan(deep)
+    assert_equal 1, code, "a declaration that cannot be parsed is exit 1"
+  end
+
+  def test_unreadable_strategy_file_is_a_clean_failure
+    skip "root can read any file" if Process.uid.zero?
+    in_project(strategy: strategy) do |tmp|
+      path = File.join(tmp, "docs", "testing", "eval-strategy.md")
+      File.chmod(0o000, path)
+      begin
+        _out, err, code = main(tmp)
+        assert_equal 1, code
+        assert_match(/cannot read the file/, err)
+        refute_match(/Errno::EACCES\)/, err)
+      ensure
+        File.chmod(0o644, path)
+      end
+    end
+  end
+
+  def test_values_cannot_inject_log_lines
+    decl = DECLARATION.sub("inspect-ai", "\"x\\n::error::injected\"")
+    out, err, code = scan(strategy(decl))
+    assert_equal 1, code
+    assert_match(/'runner:' contains a control character/, err)
+    refute_match(/^::error::/, out + "\n" + err)
+  end
+
+  def test_filler_runner_names_are_rejected
+    %w[TBD none unknown].each do |r|
+      _out, err, code = scan(strategy(DECLARATION.sub("inspect-ai", r)))
+      assert_equal 1, code, r
+      assert_match(/is not a runner name/, err)
+    end
+  end
+
+  def test_non_relative_path_forms_are_rejected
+    ["https://example.com/evals.yml", "file:///etc/passwd", "~/evals.yml", "C:/evals.yml"].each do |p|
+      _out, err, code = scan(strategy(DECLARATION.sub(".github/workflows/evals.yml", "\"#{p}\"")))
+      assert_equal 1, code, "#{p} must be rejected. stderr: #{err}"
+      assert_match(/must be a repository-relative path/, err)
+    end
+  end
+
+  def test_symlink_into_a_sibling_directory_sharing_the_root_prefix_is_rejected
+    Dir.mktmpdir do |parent|
+      root = File.join(parent, "project")
+      sibling = File.join(parent, "project2")
+      FileUtils.mkdir_p(File.join(root, "docs", "testing"))
+      FileUtils.mkdir_p(File.join(root, ".github", "workflows"))
+      FileUtils.mkdir_p(sibling)
+      File.write(File.join(sibling, "evals.yml"), "")
+      File.write(File.join(root, "harness.manifest.yaml"), MANIFEST)
+      File.write(File.join(root, "docs", "testing", "eval-strategy.md"), strategy)
+      File.symlink(File.join(sibling, "evals.yml"), File.join(root, ".github", "workflows", "evals.yml"))
+      _out, err, code = main(root)
+      assert_equal 1, code, "stderr: #{err}"
+      assert_match(/resolves outside the project root/, err)
     end
   end
 

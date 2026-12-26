@@ -31,7 +31,7 @@ the file and keep the values quoted.
 | Field | What to write |
 |-------|---------------|
 | `runner` | The eval runner in use — the same name as [[EVAL_RUNNER]] above |
-| `runnerVersion` | The exact version CI installs. `latest`, `*`, and ranges such as `^1.2` are rejected: an unpinned runner can change the gate without a change to this repository |
+| `runnerVersion` | The exact version CI installs, in quotes. Floating names (`latest`, `main`, `runner:latest`), wildcards (`1.x`, `*`) and ranges (`^1.2`, `>=1.0`) are rejected: an unpinned runner can change the gate without a change to this repository |
 | `ciWorkflow` | Repository-relative path to the CI workflow file that runs the evals (for example `.github/workflows/evals.yml`). The file must exist |
 | `gatesOn` | One or more of `pull-request`, `merge`, `scheduled` |
 | `thresholdsFile` | Optional. Repository-relative path to the thresholds file, if thresholds are kept outside this document. Remove the leading `#` to use it; the file must exist |

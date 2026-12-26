@@ -6,10 +6,10 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # OPP-0052 — Federated Review-Lane Contract (verdict schema + coordination substrate)
 
-**Status:** proposed
+**Status:** accepted
 **Owner:** @unclenate
 **Created:** 2026-07-09
-**Last Updated:** 2026-07-09
+**Last Updated:** 2026-12-26 *(accepted; promotes to PRD-0044)*
 **Confidence:** high (field-proven before authored — see Origin / Evidence)
 
 ---
@@ -122,11 +122,35 @@ skill. The scaffold, schema, and validator are the thin, field-harvested wedge; 
 routing assert is the deferred behavioral depth — mirroring OPP-0046's lane-first,
 economics-later staging.
 
+**Accepted 2026-12-26** by the maintainer, with the instruction to write the PRD.
+
+**What acceptance covers.** The direction: a committed, countable record of cross-assistant reviews, tied to
+one task id, with an after-the-fact check for an independent-provider verdict. It does not cover the sketch
+above as written. Nothing under this record has been built.
+
+**What a re-read on 2026-12-25 found.** The ground changed after this record was filed. The
+`management/agent-coordination` module shipped, owns `docs/coordination/`, and defines a `verdict` message
+with a different vocabulary (`approve`, `reject`, `revise`) from the one sketched here. Three shipped files
+described this record's validator as running; pull request 281 corrects them, and the PRD's first stage
+lists them again in case that has not merged. The `management/coordination`
+module named as a possible home does not exist.
+
+**What the PRD changes.** It places the ledger in `management/agent-coordination`, adopts the shipped
+vocabulary, moves severity onto each finding, and has the review request declare the author's provider,
+which this record required and never located. It also makes verdicts append-only, one file per round in a
+directory per task, where this record's sketch had one replaceable file. The PRD was revised the same day
+after an independent review; its last section lists what that changed. Open question 1 here is answered with a per-stage claim table;
+2 by a contract document and inline checks, with no schema file read at run time; 3 by gating on the module
+and on the directories existing; 4 by resolving a task id against a review request in the same tree; 5 by
+choosing neither option listed, since a third module now exists.
+
+**No adopter is named.** The evidence above is from a consumer repository. Until the maintainer names a
+project that will record a real cross-provider review, the PRD's first stage can ship and then wait.
+
 ## Promotion
 
-None yet — status `proposed`. On acceptance, a spawned `PRD-NNNN` is linked here
-(shipping the schema + `validate-coordination-verdicts.sh` wedge with a § 10 claim
-classification).
+Promotes to [PRD-0044](../requirements/PRD-0044-review-verdict-ledger.md) (proposed 2026-12-26), in three
+stages: the contract, the validator, and the routing instruction with the bus tie-in.
 
 ## Related
 

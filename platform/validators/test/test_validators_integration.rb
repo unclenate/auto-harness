@@ -3328,6 +3328,198 @@ class TestValidatePrivacyByDesign < Minitest::Test
     assert_equal 2, code, "missing manifest must exit 2 (usage error)"
     assert_match(/not found|No such file/i, err)
   end
+
+  # -------------------------------------------------------------------------
+  # logSensitiveTerms — project-declared terms for the pii-log WARN pattern.
+  #
+  # The WARN scan only runs in main mode with the module active, so these
+  # build a throwaway project: a manifest that activates the overlay, a
+  # privacy profile, and one source file under src/.
+  # -------------------------------------------------------------------------
+
+  ACTIVE_MANIFEST = <<~YAML
+    schemaVersion: 1
+    project:
+      id: privacy-log-terms
+      name: Privacy Log Terms
+      maturity: prototype
+      criticality: low
+    modules:
+      core:
+        - kernel/base
+      delivery:
+        - prototype
+      management:
+        - privacy-by-design
+      agents:
+        - base
+    overrides:
+      requiredArtifacts: []
+      disabledValidations: []
+  YAML
+
+  PATIENT_LOG_LINE = 'logger.info("patient_id=%s", pid)'
+
+  # frontmatter_extra: raw YAML lines appended to the frontmatter (or nil).
+  # source: the content of src/app.py. Returns [stdout, stderr, exit].
+  def run_active_project(frontmatter_extra, source, *flags)
+    Dir.mktmpdir do |tmp|
+      File.write(File.join(tmp, "harness.manifest.yaml"), ACTIVE_MANIFEST)
+      FileUtils.mkdir_p(File.join(tmp, "docs", "privacy"))
+      File.write(File.join(tmp, "docs", "privacy", "privacy-profile.md"),
+                 profile_text(frontmatter_extra))
+      FileUtils.mkdir_p(File.join(tmp, "src"))
+      File.write(File.join(tmp, "src", "app.py"), source)
+      return run_validator("validate-privacy-by-design.sh", *flags,
+                           File.join(tmp, "harness.manifest.yaml"), tmp)
+    end
+  end
+
+  def profile_text(frontmatter_extra)
+    fm = +"regime: HIPAA\n"
+    fm << frontmatter_extra << "\n" if frontmatter_extra
+    "---\n#{fm}---\n\n# Profile\n"
+  end
+
+  def scan_profile(frontmatter_extra)
+    Dir.mktmpdir do |tmp|
+      path = File.join(tmp, "privacy-profile.md")
+      File.write(path, profile_text(frontmatter_extra))
+      return run_validator("validate-privacy-by-design.sh", "--scan-file", path)
+    end
+  end
+
+  def test_declared_term_produces_warn_hit
+    out, err, code = run_active_project(
+      "logSensitiveTerms: [patient, mrn]", PATIENT_LOG_LINE + "\n"
+    )
+    assert_equal 0, code, "declared-term hit is advisory by default. stderr: #{err}"
+    assert_match(%r{⚠ src/app\.py:1: PII-shaped logging \(project-declared term 'patient'\): logger\.info}, err)
+    assert_match(/1 advisory hit\(s\) surfaced/, err)
+    assert_match(/2 project-declared log-sensitive term\(s\): patient, mrn/, out)
+  end
+
+  def test_declared_term_block_list_form_produces_warn_hit
+    _out, err, code = run_active_project(
+      "logSensitiveTerms:\n  - patient\n  - mrn", PATIENT_LOG_LINE + "\n"
+    )
+    assert_equal 0, code, "stderr: #{err}"
+    assert_match(/project-declared term 'patient'/, err)
+  end
+
+  def test_same_tree_without_declared_terms_has_no_hit
+    # Same source line, three ways of declaring nothing: key absent, empty
+    # list, null value. None may produce a hit or change the output.
+    [nil, "logSensitiveTerms: []", "logSensitiveTerms:"].each do |extra|
+      out, err, code = run_active_project(extra, PATIENT_LOG_LINE + "\n")
+      assert_equal 0, code, "#{extra.inspect}: stderr: #{err}"
+      assert_equal "", err, "#{extra.inspect}: no terms declared must produce no WARN output"
+      assert_equal "✓ Privacy-profile validation passed (docs/privacy/privacy-profile.md: regime=HIPAA)", out,
+                   "#{extra.inspect}: stdout must be the pre-existing single line"
+    end
+  end
+
+  def test_declared_term_matches_word_and_identifier_start_only
+    source = [
+      'logger.info("the impatient user left")',     # 1: no — mid-word
+      'logger.info("outpatient=%s", flag)',          # 2: no — mid-word
+      'logger.info("seen", patient)',                # 3: yes — whole word
+      'logger.debug(patientName)',                   # 4: yes — identifier start
+      'console.log(PATIENT_ID)',                     # 5: yes — case-insensitive
+      'patient = load(); logger.info("loaded")',     # 6: no — term precedes the keyword
+      'x = patient_id',                              # 7: no — no logging keyword
+    ].join("\n") + "\n"
+    _out, err, code = run_active_project("logSensitiveTerms: [patient]", source)
+    assert_equal 0, code, "stderr: #{err}"
+    hit_lines = err.scan(%r{src/app\.py:(\d+): PII-shaped logging \(project-declared term 'patient'\)}).flatten
+    assert_equal %w[3 4 5], hit_lines, "stderr: #{err}"
+    refute_match(/impatient|outpatient/, err)
+  end
+
+  def test_builtin_hit_is_unchanged_when_terms_are_declared
+    # A line the built-in list already catches keeps its original message,
+    # with or without declared terms.
+    source = "logger.info(\"email=%s\", patient_email)\n"
+    expected = "⚠ src/app.py:1: PII-shaped logging: logger.info(\"email=%s\", patient_email)"
+    [nil, "logSensitiveTerms: [patient]"].each do |extra|
+      _out, err, code = run_active_project(extra, source)
+      assert_equal 0, code
+      assert_equal expected, err.lines.first.chomp, "#{extra.inspect}"
+    end
+  end
+
+  def test_block_escalates_declared_term_hit
+    args = ["logSensitiveTerms: [patient]", PATIENT_LOG_LINE + "\n"]
+    _out, err, code = run_active_project(*args, "--block")
+    assert_equal 1, code, "--block must turn a declared-term hit into exit 1. stderr: #{err}"
+    assert_match(/project-declared term 'patient'/, err)
+    assert_match(/--block enabled/, err)
+
+    # No declared terms, same tree, --block: nothing to escalate.
+    _out, err, code = run_active_project(nil, PATIENT_LOG_LINE + "\n", "--block")
+    assert_equal 0, code, "stderr: #{err}"
+  end
+
+  # Each value is one invalid entry and how the error must name it.
+  INVALID_LOG_TERMS = {
+    "Patient"   => '"Patient"',   # upper case
+    "a"         => '"a"',         # too short
+    "'foo.*'"   => '"foo.*"',     # regular-expression metacharacters
+    "'x y'"     => '"x y"',       # whitespace
+    "9lives"    => '"9lives"',    # must start with a letter
+    "'a(b|c)'"  => '"a(b|c)"',    # alternation
+    "\"ok\\nno\"" => '"ok\\nno"',  # newline: \A..\z, not ^..$
+    "#{'a' * 33}" => "\"#{'a' * 33}\"", # 33 characters
+    "42"        => "42",          # not a string
+  }.freeze
+
+  def test_invalid_term_fails_in_main_mode_naming_it
+    INVALID_LOG_TERMS.each do |yaml_value, named_as|
+      _out, err, code = run_active_project(
+        "logSensitiveTerms: [mrn, #{yaml_value}]", PATIENT_LOG_LINE + "\n"
+      )
+      assert_equal 1, code, "#{yaml_value}: invalid term must exit 1. stderr: #{err}"
+      assert_includes err, "invalid logSensitiveTerms entry: #{named_as}", "#{yaml_value}: stderr: #{err}"
+      refute_match(/⚠/, err, "#{yaml_value}: the tree scan must not run on a bad profile")
+    end
+  end
+
+  def test_invalid_term_fails_in_scan_file_mode_naming_it
+    INVALID_LOG_TERMS.each do |yaml_value, named_as|
+      _out, err, code = scan_profile("logSensitiveTerms: [mrn, #{yaml_value}]")
+      assert_equal 1, code, "#{yaml_value}: invalid term must exit 1. stderr: #{err}"
+      assert_includes err, "invalid logSensitiveTerms entry: #{named_as}", "#{yaml_value}: stderr: #{err}"
+    end
+  end
+
+  def test_non_list_value_fails_in_both_modes
+    _out, err, code = scan_profile("logSensitiveTerms: patient")
+    assert_equal 1, code
+    assert_match(/'logSensitiveTerms:' must be a list of terms \(got String\)/, err)
+
+    _out, err, code = run_active_project("logSensitiveTerms: patient", PATIENT_LOG_LINE + "\n")
+    assert_equal 1, code
+    assert_match(/'logSensitiveTerms:' must be a list of terms \(got String\)/, err)
+  end
+
+  def test_valid_terms_pass_in_scan_file_mode
+    ["logSensitiveTerms: [patient, mrn, npi, icd10_code, #{'a' * 32}]",
+     "logSensitiveTerms:\n  - patient\n  - mrn"].each do |extra|
+      out, err, code = scan_profile(extra)
+      assert_equal 0, code, "#{extra.inspect}: stderr: #{err}"
+      assert_match(/regime=HIPAA/, out)
+      assert_match(/project-declared log-sensitive term\(s\): patient, mrn/, out)
+    end
+  end
+
+  def test_term_with_digits_and_underscore_matches_literally
+    # The shape check keeps every regular-expression metacharacter out, so
+    # Regexp.escape is a second layer that no valid term can exercise. What
+    # is observable is the literal match: `icd10xcode` is not `icd10_code`.
+    source = "logger.info(icd10xcode)\nlogger.info(icd10_code)\n"
+    _out, err, _code = run_active_project("logSensitiveTerms: [icd10_code]", source)
+    assert_equal %w[2], err.scan(/app\.py:(\d+): PII-shaped logging/).flatten, "stderr: #{err}"
+  end
 end
 
 # ---------------------------------------------------------------------------

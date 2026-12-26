@@ -11,6 +11,24 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-26 — The privacy validator accepts project-declared terms for its log check (OPP-0017)
+
+`validate-privacy-by-design.sh` has an advisory check for personal data written to logs, with a fixed word
+list. A project can now add its own terms with a `logSensitiveTerms` list in the front matter of
+`docs/privacy/privacy-profile.md`. A term must be a lower-case identifier of 2 to 32 characters; anything
+else is an error in the profile. With no terms declared the validator's output is identical to before. The
+check stays advisory unless `--block` is given. Twelve tests are added.
+
+This is the maintainer's chosen route for OPP-0017's log tripwire, in place of a new validator. No health
+terms ship as a preset, and there is no allowlist. The check keeps the limits it had: five directory names,
+four logging words, one line at a time. OPP-0017 records what that misses. Its six templates remain
+deferred and it stays `proposed`.
+
+No module file changes and no version bump: the module's validator, artifacts and rules are the same.
+
+One inconsistency was found and not fixed: PRD-0018 lists detection of personal data in source files as out
+of scope, while this validator has always scanned source lines.
+
 ## 2026-12-25 — Operating principle § 13 added: name the source of every outside fact
 
 Adds § 13 to `docs/operating-principles.md`, the section OPP-0076 proposed. When a record states a version, a

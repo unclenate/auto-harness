@@ -47,6 +47,7 @@
 #     Bypass active-module gating. Treat the given file as a privacy-profile.md.
 #     Run ONLY the profile-parse + consistency checks (no tree WARN scan). Used
 #     for fixture-firing tests. Exit 1 on parse/consistency failure, 0 on clean.
+#     A malformed `logSensitiveTerms` value is a parse failure here too.
 #
 # Behavior detail — privacy-profile.md shape:
 #   The validator reads a YAML frontmatter block between --- fences, looking for:
@@ -54,6 +55,32 @@
 #       regime. "none" requires a non-empty `exemption:` field.
 #   A profile file that has no frontmatter, an empty regime, or `regime: none`
 #   without a non-empty exemption is considered unfilled and fails.
+#
+# Behavior detail — project-declared log-sensitive terms (optional):
+#   The frontmatter may carry `logSensitiveTerms:`, a YAML list (inline
+#   `[patient, mrn]` or block `- patient` form) of extra terms for the
+#   `pii-log` WARN pattern. The built-in pattern is a logging keyword
+#   (log, logger, logging, console) followed on the same line by one of a
+#   fixed list (email, password, phone, ssn, dob, birthdate, address,
+#   creditcard). A declared term extends that list for this project only.
+#     - Each term must match ^[a-z][a-z0-9_]{1,31}$ (lower case, 2-32 chars).
+#       Anything else — a non-list value, a non-string entry, a term outside
+#       that shape — is a profile error: exit 1 naming the term, in main mode
+#       and in --scan-file mode. The shape is what stops a term from being
+#       read as a regular expression; the pattern is built with Regexp.escape
+#       regardless.
+#     - A declared term matches case-insensitively as a whole word or as the
+#       start of an identifier: `patient` matches `patient`, `patient_id`
+#       and `patientName`, not `impatient`. It is a prefix match, so it also
+#       matches `patients`.
+#     - The built-in list is tried first and is unchanged. With no terms
+#       declared (key absent, null, or an empty list) the scan behaves exactly
+#       as it did before this key existed.
+#     - Posture is unchanged: advisory by default, exit 1 with --block.
+#   This is a heuristic with false positives and false negatives. It sees only
+#   a logging keyword and a term on the same line; it does not know whether
+#   the value logged is sensitive (`patient_count` is flagged) and it misses a
+#   log call it does not recognise or a value passed under another name.
 #
 #   Consistency check (--scan-file mode):
 #     If the profile contains `regime: none` AND the profile body (below the
@@ -65,7 +92,8 @@
 # Exit codes:
 #   0  validation passed (or module inactive)
 #   1  validation failed (missing artifact, malformed profile, missing required
-#      field, regime:none contradiction, or --block with WARN hits)
+#      field, invalid logSensitiveTerms, regime:none contradiction, or --block
+#      with WARN hits)
 #   2  usage error
 
 set -euo pipefail
@@ -106,11 +134,25 @@ Behavior (main mode):
   4. Advisory WARN scan (exit 0): scan the project for privacy-risk
      indicators and surface hits on stderr. --block escalates to exit 1.
 
+Project-declared log-sensitive terms (optional frontmatter key):
+  logSensitiveTerms: [patient, mrn, npi, diagnosis]
+  Extends the pii-log WARN pattern, which flags a logging keyword (log,
+  logger, logging, console) followed on the same line by one of email,
+  password, phone, ssn, dob, birthdate, address, creditcard. Inline and
+  block YAML lists both work. Each term must match ^[a-z][a-z0-9_]{1,31}$;
+  any other value fails the profile with exit 1, in main mode and in
+  --scan-file mode. A declared term matches case-insensitively as a whole
+  word or the start of an identifier (patient matches patient_id and
+  patientName, not impatient). With no terms declared nothing changes.
+  Heuristic only: it sees a logging keyword and a term on the same line, so
+  expect false positives and false negatives.
+
 Behavior (--scan-file mode):
   Validates the profile-parse + consistency shape against an arbitrary file,
   bypassing active-module gating. The consistency check inspects the profile
   body itself for personal-data indicator lines (since no data-inventory.md
-  is available in isolation). Useful for adversarial-fixture firing tests.
+  is available in isolation). Also validates logSensitiveTerms. Runs no
+  tree scan. Useful for adversarial-fixture firing tests.
 
 Exit codes:
   0  validation passed (or module inactive)
@@ -146,6 +188,34 @@ require "yaml"
 
 target = ARGV[0]
 raw    = File.read(target)
+
+# ----------------------------------------------------------------
+# logSensitiveTerms — optional project-declared terms for the pii-log
+# WARN pattern. Shape-checked here so a term can never be read as a
+# regular expression. Kept identical in the main-mode block below.
+# ----------------------------------------------------------------
+LOG_TERM_SHAPE = /\A[a-z][a-z0-9_]{1,31}\z/.freeze
+
+def parse_log_sensitive_terms(fm, label)
+  return [] unless fm.key?("logSensitiveTerms")
+  value = fm["logSensitiveTerms"]
+  return [] if value.nil?
+
+  unless value.is_a?(Array)
+    warn "✗ #{label}: 'logSensitiveTerms:' must be a list of terms (got #{value.class.name})"
+    warn "  → e.g. logSensitiveTerms: [patient, mrn, npi]"
+    exit 1
+  end
+
+  bad = value.reject { |t| t.is_a?(String) && t.match?(LOG_TERM_SHAPE) }
+  unless bad.empty?
+    bad.each { |t| warn "✗ #{label}: invalid logSensitiveTerms entry: #{t.inspect}" }
+    warn "  → each term must match ^[a-z][a-z0-9_]{1,31}$ (lower case, 2-32 characters: letters, digits, underscore)"
+    exit 1
+  end
+
+  value.uniq
+end
 
 # ----------------------------------------------------------------
 # Frontmatter extraction
@@ -193,6 +263,11 @@ unless regime.is_a?(String)
 end
 
 regime = regime.strip
+
+log_terms = parse_log_sensitive_terms(fm, target)
+unless log_terms.empty?
+  puts "ℹ #{target}: #{log_terms.length} project-declared log-sensitive term(s): #{log_terms.join(', ')}"
+end
 
 if regime == "none"
   exemption = fm["exemption"]
@@ -293,6 +368,34 @@ WARN_PATTERNS = [
     label: "data-collection without nearby consent indicator" },
 ].freeze
 
+# ----------------------------------------------------------------
+# logSensitiveTerms — optional project-declared terms for the pii-log
+# WARN pattern. Shape-checked here so a term can never be read as a
+# regular expression. Kept identical to the --scan-file block above.
+# ----------------------------------------------------------------
+LOG_TERM_SHAPE = /\A[a-z][a-z0-9_]{1,31}\z/.freeze
+
+def parse_log_sensitive_terms(fm, label)
+  return [] unless fm.key?("logSensitiveTerms")
+  value = fm["logSensitiveTerms"]
+  return [] if value.nil?
+
+  unless value.is_a?(Array)
+    warn "✗ #{label}: 'logSensitiveTerms:' must be a list of terms (got #{value.class.name})"
+    warn "  → e.g. logSensitiveTerms: [patient, mrn, npi]"
+    exit 1
+  end
+
+  bad = value.reject { |t| t.is_a?(String) && t.match?(LOG_TERM_SHAPE) }
+  unless bad.empty?
+    bad.each { |t| warn "✗ #{label}: invalid logSensitiveTerms entry: #{t.inspect}" }
+    warn "  → each term must match ^[a-z][a-z0-9_]{1,31}$ (lower case, 2-32 characters: letters, digits, underscore)"
+    exit 1
+  end
+
+  value.uniq
+end
+
 begin
   manifest = HarnessRegistry.load_manifest(manifest_path)
 rescue HarnessRegistry::ManifestShapeError => e
@@ -365,6 +468,8 @@ end
 
 regime = regime.strip
 
+log_terms = parse_log_sensitive_terms(fm, PROFILE_REL)
+
 if regime == "none"
   exemption = fm["exemption"]
   if exemption.nil? || !exemption.is_a?(String) || exemption.strip.empty?
@@ -403,12 +508,29 @@ if regime == "none"
 end
 
 puts "✓ Privacy-profile validation passed (#{PROFILE_REL}: regime=#{regime})"
+unless log_terms.empty?
+  puts "ℹ #{PROFILE_REL}: #{log_terms.length} project-declared log-sensitive term(s): #{log_terms.join(', ')}"
+end
 
 # -----------------------------------------------------------------
 # WARN layer — advisory privacy-risk indicator scan
 # -----------------------------------------------------------------
 
 warn_hits = 0
+
+# Project-declared extension of the pii-log pattern. nil when no terms are
+# declared, in which case the scan below is exactly the built-in scan.
+# Left edge is a word boundary (so `impatient` does not match `patient`);
+# there is no right edge, so a term also matches as the start of an
+# identifier (`patient_id`, `patientName`). Longest term first so the hit
+# names the most specific declared term.
+declared_log_regex =
+  if log_terms.empty?
+    nil
+  else
+    alternation = log_terms.sort_by { |t| [-t.length, t] }.map { |t| Regexp.escape(t) }.join("|")
+    /\b(?:log|logger|logging|console)\b.*\b(#{alternation})/i
+  end
 
 # Scan non-vendor source files for privacy-risk indicators.
 scan_extensions = %w[.rb .py .js .ts .go .java .php .ex .exs .cs .swift .kt .rs .lua]
@@ -431,6 +553,10 @@ unless scan_dirs.empty?
       WARN_PATTERNS.each do |pat|
         if line.match?(pat[:regex])
           warn "⚠ #{path.sub(project_root + '/', '')}:#{lineno}: #{pat[:label]}: #{line.strip.slice(0, 120)}"
+          warn_hits += 1
+          break
+        elsif pat[:id] == "pii-log" && declared_log_regex && (m = declared_log_regex.match(line))
+          warn "⚠ #{path.sub(project_root + '/', '')}:#{lineno}: #{pat[:label]} (project-declared term '#{m[1].downcase}'): #{line.strip.slice(0, 120)}"
           warn_hits += 1
           break
         end

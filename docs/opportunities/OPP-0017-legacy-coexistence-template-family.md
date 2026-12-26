@@ -212,8 +212,14 @@ to extend the existing privacy validator and not to add `validate-no-phi-in-logs
   `pkg`. Its logging keywords are `log`, `logger`, `logging` and `console` as whole words, so PHP's
   `error_log(...)` is missed, as are `print` and `printf`. A term matches at the start of an identifier, so
   `current_patient` is missed and `mrn` also matches `mrna`. The project this record was drawn from is
-  written in PHP, where `error_log` is the usual call, so the check would probably have found little there.
-  It was not run on that project. Widening the keywords and directories is a separate change to a shipped heuristic.
+  written in PHP, where `error_log` is a built-in logging function (php.net manual, not re-read for this
+  note), so the check may have found little there. It was not run on that project. It also reads only
+  fourteen file extensions, listed in the module README.
+- **An independent review found and this change fixed:** YAML the parser refuses (an alias, a tagged value,
+  an unquoted date) produced a stack trace and now produces a one-line error; the key written twice hid the
+  first value; there was no limit on the number of terms, and the scan slows in proportion to them, so the
+  limit is 64; and a source file with a non-UTF-8 byte crashed the scan, which it did before this change
+  too. Widening the keywords and directories is a separate change to a shipped heuristic.
 - **The six templates are not built.** They wait on a project with a real coexistence layer, as before.
 
 ## Promotion

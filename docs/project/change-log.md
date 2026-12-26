@@ -17,17 +17,26 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 list. A project can now add its own terms with a `logSensitiveTerms` list in the front matter of
 `docs/privacy/privacy-profile.md`. A term must be a lower-case identifier of 2 to 32 characters; anything
 else is an error in the profile. With no terms declared the validator's output is identical to before. The
-check stays advisory unless `--block` is given. Twelve tests are added.
+check stays advisory unless `--block` is given. At most 64 terms may be declared. Nineteen tests are added.
 
 This is the maintainer's chosen route for OPP-0017's log tripwire, in place of a new validator. No health
 terms ship as a preset, and there is no allowlist. The check keeps the limits it had: five directory names,
 four logging words, one line at a time. OPP-0017 records what that misses. Its six templates remain
 deferred and it stays `proposed`.
 
-No module file changes and no version bump: the module's validator, artifacts and rules are the same.
+`module.yaml` is unchanged and there is no version bump. The module's README, which is one of its compiled
+fragments, gains a section describing the scan, and the profile template gains the key. Whether a new
+optional key in an artifact counts as a "new field" under the release guide's minor-bump rule is a
+judgement left to the maintainer.
 
 One inconsistency was found and not fixed: PRD-0018 lists detection of personal data in source files as out
-of scope, while this validator has always scanned source lines.
+of scope and calls the warning layer advisory only, yet also requires a warning layer for privacy-risk
+patterns; the validator has scanned source lines since its first commit and has a `--block` flag the PRD
+never mentions.
+
+Also fixed here, because the review of this change found them: profile YAML that the parser refuses now
+gives a one-line error and not a stack trace, and a source file with a non-UTF-8 byte no longer crashes the
+scan. Both were present before this change.
 
 ## 2026-12-25 — Operating principle § 13 added: name the source of every outside fact
 

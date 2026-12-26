@@ -67,7 +67,9 @@ drive-by edit.
 
 When the overlay is active, `validate-privacy-by-design.sh` also scans
 source files under `src/`, `lib/`, `app/`, `cmd/`, and `pkg/` for four
-privacy-risk patterns and prints each hit as a warning. The scan is
+privacy-risk patterns and prints each hit as a warning. Only files with
+these extensions are read: `.rb .py .js .ts .go .java .php .ex .exs .cs
+.swift .kt .rs .lua` (so not `.tsx`, `.jsx` or `.mjs`), one line at a time. The scan is
 advisory: it exits 0 unless the validator is run with `--block`.
 
 One of the four patterns, `pii-log`, flags a line where a logging keyword
@@ -86,7 +88,20 @@ logSensitiveTerms: [patient, mrn, npi, diagnosis]
 - A declared term matches case-insensitively as a whole word or as the
   start of an identifier: `patient` matches `patient`, `patient_id`, and
   `patientName`, but not `impatient`. Because it is a prefix match it
-  also matches `patients`.
+  also matches `patients`, and a short term matches more than you may
+  want: `mrn` matches `mrna_sequence`, and `id` would match `idle_time`.
+  Declaring a built-in term such as `email` widens it the same way.
+- At most 64 terms. A term written twice in the list is counted once; the
+  key written twice in the frontmatter is an error.
+- What the check misses: a term that is not at the start of an identifier
+  (`current_patient`, `getPatient()`); a call split across lines; and any
+  logging call that is not one of the four keywords as a whole word, such
+  as `error_log(...)`, `print(...)`, `syslog(...)` or `slog.Info(...)`.
+  What it flags that is not logging: `Math.log(patient_count)`, or a
+  comment that says "log the patient in".
+- Changing `docs/privacy/privacy-profile.md` triggers this module's
+  companion rule, so adding terms needs a change-log entry or an ADR in the
+  same change.
 - A hit from a declared term names the term in the warning, for example
   `PII-shaped logging (project-declared term 'patient')`.
 - With no terms declared, the scan behaves exactly as it does without

@@ -195,6 +195,7 @@ raw    = File.read(target)
 # regular expression. Kept identical in the main-mode block below.
 # ----------------------------------------------------------------
 LOG_TERM_SHAPE = /\A[a-z][a-z0-9_]{1,31}\z/.freeze
+MAX_LOG_TERMS  = 64
 
 def parse_log_sensitive_terms(fm, label)
   return [] unless fm.key?("logSensitiveTerms")
@@ -209,12 +210,19 @@ def parse_log_sensitive_terms(fm, label)
 
   bad = value.reject { |t| t.is_a?(String) && t.match?(LOG_TERM_SHAPE) }
   unless bad.empty?
-    bad.each { |t| warn "✗ #{label}: invalid logSensitiveTerms entry: #{t.inspect}" }
+    bad.first(10).each { |t| warn "✗ #{label}: invalid logSensitiveTerms entry: #{t.inspect[0, 80]}" }
+    warn "  (#{bad.length - 10} more not shown)" if bad.length > 10
     warn "  → each term must match ^[a-z][a-z0-9_]{1,31}$ (lower case, 2-32 characters: letters, digits, underscore)"
     exit 1
   end
 
-  value.uniq
+  terms = value.uniq
+  if terms.length > MAX_LOG_TERMS
+    warn "✗ #{label}: 'logSensitiveTerms:' has #{terms.length} terms; the limit is #{MAX_LOG_TERMS}"
+    warn "  → the scan's cost grows with the number of terms; keep the list to the identifiers that matter"
+    exit 1
+  end
+  terms
 end
 
 # ----------------------------------------------------------------
@@ -233,9 +241,14 @@ end
 fm_text = parts[1]
 body    = parts[2]
 
+if fm_text.scan(/^logSensitiveTerms[ \t]*:/).length > 1
+  warn "✗ #{target}: 'logSensitiveTerms:' is declared more than once in the frontmatter"
+  exit 1
+end
+
 begin
   fm = YAML.safe_load(fm_text)
-rescue Psych::SyntaxError => e
+rescue Psych::Exception => e
   warn "✗ #{target}: YAML frontmatter parse error: #{e.message}"
   exit 1
 end
@@ -374,6 +387,7 @@ WARN_PATTERNS = [
 # regular expression. Kept identical to the --scan-file block above.
 # ----------------------------------------------------------------
 LOG_TERM_SHAPE = /\A[a-z][a-z0-9_]{1,31}\z/.freeze
+MAX_LOG_TERMS  = 64
 
 def parse_log_sensitive_terms(fm, label)
   return [] unless fm.key?("logSensitiveTerms")
@@ -388,12 +402,19 @@ def parse_log_sensitive_terms(fm, label)
 
   bad = value.reject { |t| t.is_a?(String) && t.match?(LOG_TERM_SHAPE) }
   unless bad.empty?
-    bad.each { |t| warn "✗ #{label}: invalid logSensitiveTerms entry: #{t.inspect}" }
+    bad.first(10).each { |t| warn "✗ #{label}: invalid logSensitiveTerms entry: #{t.inspect[0, 80]}" }
+    warn "  (#{bad.length - 10} more not shown)" if bad.length > 10
     warn "  → each term must match ^[a-z][a-z0-9_]{1,31}$ (lower case, 2-32 characters: letters, digits, underscore)"
     exit 1
   end
 
-  value.uniq
+  terms = value.uniq
+  if terms.length > MAX_LOG_TERMS
+    warn "✗ #{label}: 'logSensitiveTerms:' has #{terms.length} terms; the limit is #{MAX_LOG_TERMS}"
+    warn "  → the scan's cost grows with the number of terms; keep the list to the identifiers that matter"
+    exit 1
+  end
+  terms
 end
 
 begin
@@ -441,9 +462,14 @@ if parts.length < 3
 end
 fm_text = parts[1]
 
+if fm_text.scan(/^logSensitiveTerms[ \t]*:/).length > 1
+  warn "✗ #{PROFILE_REL}: 'logSensitiveTerms:' is declared more than once in the frontmatter"
+  exit 1
+end
+
 begin
   fm = YAML.safe_load(fm_text)
-rescue Psych::SyntaxError => e
+rescue Psych::Exception => e
   warn "✗ #{PROFILE_REL}: YAML frontmatter parse error: #{e.message}"
   exit 1
 end
@@ -548,6 +574,8 @@ unless scan_dirs.empty?
     rescue Encoding::InvalidByteSequenceError, Encoding::UndefinedConversionError
       next
     end
+    # File.read does not validate; a stray non-UTF-8 byte would raise in match?.
+    content = content.scrub("?") unless content.valid_encoding?
 
     content.each_line.with_index(1) do |line, lineno|
       WARN_PATTERNS.each do |pat|

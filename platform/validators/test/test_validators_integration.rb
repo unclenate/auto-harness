@@ -3502,6 +3502,83 @@ class TestValidatePrivacyByDesign < Minitest::Test
     assert_match(/'logSensitiveTerms:' must be a list of terms \(got String\)/, err)
   end
 
+  def test_a_line_matching_two_patterns_is_counted_once
+    # With a term declared, a line that also matches a later pattern (egress)
+    # is reported under the declared pii-log label, and only once.
+    source = "logger.info(patient); send to user\n"
+    _out, err, _code = run_active_project("logSensitiveTerms: [patient]", source)
+    assert_equal 1, err.scan(/^⚠ /).length, "one line must produce one hit. stderr: #{err}"
+    assert_match(/project-declared term 'patient'/, err)
+  end
+
+  def test_logging_keyword_must_be_a_whole_word
+    # catalog, login and dialog contain "log" but are not logging calls.
+    source = "catalog(patient)\nlogin(patient)\ndialog.show(patient)\nblog_post(patient)\n"
+    _out, err, code = run_active_project("logSensitiveTerms: [patient]", source)
+    assert_equal 0, code
+    refute_match(/project-declared term/, err, "no logging keyword on these lines. stderr: #{err}")
+  end
+
+  def test_yaml_values_that_are_not_plain_data_fail_cleanly
+    ["base: &a [patient]\nlogSensitiveTerms: *a",
+     "logSensitiveTerms: [!ruby/regexp '/.*/']",
+     "logSensitiveTerms: [!ruby/object:Object {}]",
+     "logSensitiveTerms: [2026-01-01]"].each do |extra|
+      [scan_profile(extra), run_active_project(extra, "x = 1\n")].each do |out, err, code|
+        assert_equal 1, code, "#{extra.inspect} must fail. stdout: #{out}"
+        refute_match(/\(Psych::|\.rb:\d+:in |-:\d+:in /, err, "#{extra.inspect}: stack trace")
+      end
+    end
+  end
+
+  def test_duplicate_key_fails
+    extra = "logSensitiveTerms: ['.*']\nlogSensitiveTerms: [mrn]"
+    [scan_profile(extra), run_active_project(extra, "x = 1\n")].each do |_out, err, code|
+      assert_equal 1, code
+      assert_match(/'logSensitiveTerms:' is declared more than once/, err)
+    end
+  end
+
+  def test_term_count_is_capped
+    many = (1..65).map { |i| "term_#{i}" }.join(", ")
+    _out, err, code = scan_profile("logSensitiveTerms: [#{many}]")
+    assert_equal 1, code
+    assert_match(/has 65 terms; the limit is 64/, err)
+    ok = (1..64).map { |i| "term_#{i}" }.join(", ")
+    _out, err, code = scan_profile("logSensitiveTerms: [#{ok}]")
+    assert_equal 0, code, "64 terms must pass. stderr: #{err}"
+  end
+
+  def test_a_huge_invalid_entry_is_not_echoed_whole
+    _out, err, code = scan_profile("logSensitiveTerms: ['#{'A' * 100_000}']")
+    assert_equal 1, code
+    assert_operator err.bytesize, :<, 1000
+  end
+
+  def test_other_invalid_shapes_are_rejected
+    ["logSensitiveTerms: [date-of-birth]", "logSensitiveTerms: [true]", "logSensitiveTerms: [yes]",
+     "logSensitiveTerms: [\"patient\\n\"]"].each do |extra|
+      _out, err, code = scan_profile(extra)
+      assert_equal 1, code, "#{extra.inspect} must fail. stderr: #{err}"
+      assert_match(/invalid logSensitiveTerms entry/, err)
+    end
+  end
+
+  def test_source_file_with_a_non_utf8_byte_does_not_crash_the_scan
+    source = "logger.info(patient_id)\n".b + "caf\xE9 = 1\n".b
+    Dir.mktmpdir do |tmp|
+      File.write(File.join(tmp, "harness.manifest.yaml"), ACTIVE_MANIFEST)
+      FileUtils.mkdir_p(File.join(tmp, "docs", "privacy"))
+      File.write(File.join(tmp, "docs", "privacy", "privacy-profile.md"), profile_text("logSensitiveTerms: [patient]"))
+      FileUtils.mkdir_p(File.join(tmp, "src"))
+      File.binwrite(File.join(tmp, "src", "app.py"), source)
+      _out, err, code = run_validator("validate-privacy-by-design.sh", File.join(tmp, "harness.manifest.yaml"), tmp)
+      assert_equal 0, code, "stderr: #{err}"
+      assert_match(/project-declared term 'patient'/, err)
+      refute_match(/ArgumentError/, err)
+    end
+  end
+
   def test_valid_terms_pass_in_scan_file_mode
     ["logSensitiveTerms: [patient, mrn, npi, icd10_code, #{'a' * 32}]",
      "logSensitiveTerms:\n  - patient\n  - mrn"].each do |extra|

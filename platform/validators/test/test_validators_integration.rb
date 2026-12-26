@@ -355,6 +355,82 @@ class TestValidatePlaceholders < Minitest::Test
     assert_equal 0, code, "Expected exit 0 for valid-prototype fixture. stderr: #{err}"
     assert_match(/✓/, out)
   end
+
+  # OPP-0063 F4: the pattern flags the literal date-format text wherever it
+  # appears, so --help must name .placeholder-ignore as the remedy for a
+  # document that legitimately contains it, and a failure must point there too.
+  def test_help_names_placeholder_ignore_as_remedy_for_legitimate_matches
+    out, err, code = run_validator("validate-placeholders.sh", "--help")
+    assert_equal 0, code, "--help must exit 0. stderr: #{err}"
+    assert_match(/legitimately contains them.*list it in <project-root>\/\.placeholder-ignore/m, out)
+    assert_match(/YYYY-MM-DD/, out)
+    assert_match(/\[\[TOKEN\]\]/, out)
+  end
+
+  def test_failure_output_hints_at_placeholder_ignore
+    Dir.mktmpdir do |tmpdir|
+      File.write(File.join(tmpdir, "notes.md"), "Dates are written as YYYY-MM-DD.\n")
+
+      out, _err, code = run_validator("validate-placeholders.sh", tmpdir)
+      assert_equal 1, code
+      assert_match(/list the file in \.placeholder-ignore/, out)
+    end
+  end
+
+  def test_help_example_ignore_entry_format_excludes_the_file
+    # The --help example entry is a glob relative to the project root; prove
+    # that format is what the parser accepts.
+    Dir.mktmpdir do |tmpdir|
+      FileUtils.mkdir_p(File.join(tmpdir, "docs/reference"))
+      File.write(File.join(tmpdir, "docs/reference/date-format.md"), "Dates are written as YYYY-MM-DD.\n")
+      File.write(File.join(tmpdir, ".placeholder-ignore"), "docs/reference/date-format.md\n")
+
+      out, err, code = run_validator("validate-placeholders.sh", tmpdir)
+      assert_equal 0, code, "ignored file must not fail the scan. stdout: #{out} stderr: #{err}"
+    end
+  end
+end
+
+# ---------------------------------------------------------------------------
+# validate-catalog-counts.sh
+# Checks the harness's own documented catalog counts. OPP-0063 F3: a root with
+# no platform/ tree (a consumer project) must be reported as "does not apply"
+# (exit 2), not as count drift (exit 1).
+# ---------------------------------------------------------------------------
+class TestValidateCatalogCounts < Minitest::Test
+  REPO_ROOT = File.expand_path("..", PLATFORM_DIR)
+
+  def test_root_without_platform_dir_exits_two_with_clear_message
+    Dir.mktmpdir do |tmpdir|
+      File.write(File.join(tmpdir, "README.md"), "A consumer project.\n")
+
+      out, err, code = run_validator("validate-catalog-counts.sh", tmpdir)
+      assert_equal 2, code, "no platform/ must be a usage error, not drift. stdout: #{out} stderr: #{err}"
+      assert_match(/✗ No platform\/ directory under /, err)
+      assert_match(/checks the harness's own catalog counts and must be run from the harness repository root/, err)
+      refute_match(/Catalog count drift detected/, err, "must not be reported as count drift")
+      assert_equal 1, err.lines.count, "the wrong-root error must be a single line"
+    end
+  end
+
+  def test_root_with_platform_dir_is_not_rejected_by_the_guard
+    # The guard keys on platform/ alone: a root that has one gets past it and
+    # is handled exactly as before (here an empty platform/ still fails, exit
+    # 1) — the guard changes nothing when platform/ exists.
+    Dir.mktmpdir do |tmpdir|
+      FileUtils.mkdir_p(File.join(tmpdir, "platform"))
+
+      _out, err, code = run_validator("validate-catalog-counts.sh", tmpdir)
+      assert_equal 1, code, "stderr: #{err}"
+      refute_match(/No platform\/ directory under/, err)
+    end
+  end
+
+  def test_harness_repository_root_passes
+    out, err, code = run_validator("validate-catalog-counts.sh", REPO_ROOT)
+    assert_equal 0, code, "the harness's own catalog counts must match. stderr: #{err}"
+    assert_match(/✓ All \d+ catalog-count assertions match/, out)
+  end
 end
 
 # ---------------------------------------------------------------------------

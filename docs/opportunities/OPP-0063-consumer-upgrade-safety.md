@@ -7,7 +7,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 # OPP-0063 — Consumer-upgrade safety: compat affordances for breaking changes and layout-agnostic validators
 
 **Status:** proposed
-**Owner:** @unclenate · **Created/Updated:** 2026-09-16
+**Owner:** @unclenate · **Created:** 2026-09-16 · **Last Updated:** 2026-12-26 *(F3, the F4 help text, and F5 built; F1 and F2 wait on a decision)*
 **Confidence:** high (F1–F4 re-derived against the real validators on disk; F2 is an unambiguous
 breaking-change defect); medium (the exact fix shape for each finding is a review choice)
 **Parent:** OPP-0025 (consumer integration smoke-test) · relates PRD-0033 (relational-sql rename),
@@ -96,6 +96,26 @@ short **F2-first** implementation pass (alias + BREAKING note) followed by an F1
 PR and the F5 runbook edit — or a single bundled hardening PR if scoped together. Advancing to `accepted`
 requires a decision on the four open questions below. No transport, trust-tier, or control-schema change is
 implied.
+
+**2026-12-26 — F3, F4 (help and hint) and F5 built; status stays `proposed`.** These three need no decision.
+F1 and F2 wait on open questions 1 and 2.
+
+- **F3.** `validate-catalog-counts.sh` now exits 2 with a one-line message when the root it is given has no
+  `platform/` directory. The symptom was not what this record says. Run against such a root, the old script
+  printed nothing and exited 1: its first `find` failed and the shell options ended the script. It did not
+  print count mismatches. A root that has `platform/` but no `platform/profiles` still exits 1 silently; that
+  is left as it was and pinned by a test.
+- **F4.** The pattern is unchanged. `--help` now says that a document which legitimately contains
+  `YYYY-MM-DD` or a `[[TOKEN]]` example belongs in `.placeholder-ignore`, with an example entry, and a failing
+  run prints one hint line saying the same.
+- **F5.** The upgrade runbook opens with a three-item checklist: modules renamed or removed since the pin,
+  validators that assume the harness's own layout, and checks that became always-on. It says only what was
+  confirmed on disk. This record's "9 of 14 validators crash" was not reproduced and is not in the runbook;
+  what was reproduced is that `validate-module-graph.sh` exits 2 on a manifest that names the old module.
+- **Found and not fixed.** The runbook's step 1 says breaking changes are listed under a "Breaking Changes"
+  heading in `CHANGELOG.md`. The module rename behind F2 is not there; it is only in
+  `docs/project/change-log.md`. The checklist points readers to that file. Whether renames should also be
+  written into `CHANGELOG.md` is part of the F2 decision.
 
 ## Open questions
 

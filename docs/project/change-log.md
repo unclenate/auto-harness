@@ -11,6 +11,25 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-26 — OPP-0063 first fixes: a wrong-root guard, a placeholder hint, and a pre-upgrade checklist
+
+Three of OPP-0063's five findings needed no decision and are built.
+
+- `validate-catalog-counts.sh` exits 2 with a one-line message when the root it is given has no `platform/`
+  directory. Before, it exited 1 and printed nothing.
+- `validate-placeholders.sh` says in `--help`, and in one hint line when it fails, that a document which
+  legitimately contains `YYYY-MM-DD` or a `[[TOKEN]]` example should be listed in `.placeholder-ignore`. What
+  it matches is unchanged.
+- `platform/workflow/consumer-upgrade-runbook.md` opens with a checklist of three things to check before an
+  upgrade: renamed or removed modules, validators that assume the harness's own layout, and checks that
+  became always-on.
+
+Six tests are added. No validator, module, skill or template is added, so no count changes.
+
+Not done: an alias for the renamed `data/relational-postgres` module (F2) and a fix for validators that read
+`SUMMARY.md` only at the repository root (F1). Both wait on the maintainer's choice between the options the
+record lists. OPP-0063 stays `proposed`.
+
 ## 2026-12-25 — Operating principle § 13 added: name the source of every outside fact
 
 Adds § 13 to `docs/operating-principles.md`, the section OPP-0076 proposed. When a record states a version, a

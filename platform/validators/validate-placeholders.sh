@@ -19,6 +19,15 @@ Behavior:
   Scans every tracked file under <project-root> using ripgrep, honoring path patterns
   in <project-root>/.placeholder-ignore (one glob per line; # for comments).
 
+Legitimate matches:
+  The pattern matches the literal text YYYY-MM-DD and any [[TOKEN]] wherever
+  they appear, including in code spans and examples. A document that
+  legitimately contains them (it describes a date format, or shows a [[TOKEN]]
+  example) is not a failure to fix: list it in <project-root>/.placeholder-ignore.
+  Each line is a glob relative to <project-root>, for example:
+
+    docs/reference/date-format.md
+
 Example:
   bash platform/validators/validate-placeholders.sh .
 
@@ -79,4 +88,5 @@ fi
 
 echo "✗ Unresolved placeholders found:"
 echo "${FINDINGS}"
+echo "  If a match is legitimate documentation (a date-format description or a [[TOKEN]] example), list the file in .placeholder-ignore (one glob per line; see --help)."
 exit 1

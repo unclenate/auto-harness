@@ -38,7 +38,8 @@
 # Exit codes:
 #   0  all documented claims match canonical counts
 #   1  one or more documented claims drift from canonical
-#   2  usage error (missing dependency, bad project-root, etc.)
+#   2  usage error (missing dependency, bad project-root, no platform/
+#      directory under project-root, etc.)
 
 set -euo pipefail
 
@@ -71,7 +72,8 @@ Behavior:
 Exit codes:
   0  all documented claims match canonical counts
   1  one or more documented claims drift from canonical
-  2  usage error
+  2  usage error (project-root is not a directory, or has no platform/
+     directory — i.e. it is not the harness repository root)
 USAGE
     exit 0
     ;;
@@ -85,6 +87,17 @@ if [[ ! -d "$PROJECT_ROOT" ]]; then
 fi
 
 cd "$PROJECT_ROOT"
+
+# Wrong-root guard (OPP-0063 F3). Every recipe below runs `find platform/…`
+# with stderr suppressed. In a root with no platform/ tree (a consumer
+# project, where the harness is mounted elsewhere, e.g. .harness/) the
+# first `find` fails and, under `set -e` + `pipefail`, the script used to
+# exit 1 with no output at all — indistinguishable from count drift. Say
+# plainly that the validator does not apply instead.
+if [[ ! -d platform ]]; then
+  echo "✗ No platform/ directory under $PROJECT_ROOT: this validator checks the harness's own catalog counts and must be run from the harness repository root (in a consumer project, pass the harness submodule mount, e.g. .harness)." >&2
+  exit 2
+fi
 
 # ----------------------------------------------------------------------
 # Canonical recipes

@@ -18,6 +18,45 @@ underlying policy and detail live in
 
 ---
 
+## Before you upgrade — three break classes to check
+
+A green validator chain in the harness repository, or in another consumer, does
+not predict yours: active modules and doc layouts differ per project. Check
+these three things against your own project before you commit a bump, and run
+the full chain your CI invokes, from the paths your CI uses.
+
+- [ ] **Modules renamed or removed since your pin.** There is no alias for an
+  old module id. A `harness.manifest.yaml` reference that no longer resolves
+  stops the validators that load your active modules with
+  `✗ Missing module definition for <category>:<name> at <path>`.
+  After moving the submodule, run
+  `bash <mount>/platform/validators/validate-module-graph.sh harness.manifest.yaml`
+  (it exits `2` on this error), and search
+  `<mount>/docs/project/change-log.md` for renames
+  (for example, `data/relational-postgres` became `data/relational-sql`).
+- [ ] **Validators that assume the harness's own layout.** Two validators read
+  fixed paths under the root you pass them:
+  `validate-list-completeness.sh` reads `SUMMARY.md` at that root for its
+  ADR / PRD / OPP navigation checks (each runs when `docs/adr/`,
+  `docs/requirements/`, or `docs/opportunities/` exists) and does not read a
+  table of contents kept at `docs/SUMMARY.md`;
+  `validate-catalog-counts.sh` checks the harness's own catalog, is left out of
+  the consumer CI templates, and exits `2` when the root has no `platform/`
+  directory.
+- [ ] **Checks that became always-on since your pin.** A validator that is not
+  gated on a module checks every project it is run against, whatever your
+  manifest selects, so a release can add a check your project has never been
+  held to.
+  [`validators/README.md`](../validators/README.md) marks these "Always-on".
+  List what changed between your pin and the target, then compare it with the
+  validators your CI runs:
+
+  ```bash
+  git -C <mount> diff --stat <current-tag> v0.X.Y -- platform/validators/ platform/templates/ci/
+  ```
+
+---
+
 ## TL;DR — use the helper script
 
 ```bash

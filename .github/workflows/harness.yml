@@ -141,6 +141,14 @@ jobs:
         # project's own posture, and review log. Never checks that an entry is true.
         run: bash platform/validators/validate-crypto-inventory.sh harness.manifest.yaml .
 
+      - name: Validate eval strategy declaration
+        # Opt-in: when management/eval-gated-testing is not active, exits 0.
+        # When it is, checks that docs/testing/eval-strategy.md declares a pinned
+        # eval runner, the CI workflow file that runs it, and the events it gates
+        # on. A missing declaration only warns. Executes nothing: never runs the
+        # runner, never checks that the gate runs, passes, or is meaningful.
+        run: bash platform/validators/validate-eval-strategy.sh harness.manifest.yaml .
+
       - name: Validate model routing
         # Opt-in (OPP-0051 phase 3): when no active module requires
         # docs/architecture/model-routing.md (architectures/intelligent-model-routing),
@@ -353,6 +361,7 @@ jobs:
             bash platform/validators/validate-agent-pack.sh "$sample/harness.manifest.yaml" "$sample"
             bash platform/validators/validate-trust-tier.sh "$sample/harness.manifest.yaml" "$sample"
             bash platform/validators/validate-crypto-inventory.sh "$sample/harness.manifest.yaml" "$sample"
+            bash platform/validators/validate-eval-strategy.sh "$sample/harness.manifest.yaml" "$sample"
             echo "::endgroup::"
           done
 

@@ -115,6 +115,7 @@ bash $PLATFORM/validators/validate-observation-hygiene.sh harness.manifest.yaml 
 bash $PLATFORM/validators/validate-sast-coverage.sh      harness.manifest.yaml .
 bash $PLATFORM/validators/validate-trace-contract.sh     harness.manifest.yaml .
 bash $PLATFORM/validators/validate-foundry-target.sh     harness.manifest.yaml .
+bash $PLATFORM/validators/validate-eval-strategy.sh      harness.manifest.yaml .
 bash $PLATFORM/validators/validate-model-routing.sh      harness.manifest.yaml .
 bash $PLATFORM/validators/validate-agent-defense-in-depth.sh harness.manifest.yaml .
 bash $PLATFORM/validators/validate-privacy-by-design.sh  harness.manifest.yaml .
@@ -311,6 +312,25 @@ A few signature notes worth highlighting:
   Half-enforces safety-security-sweep §11 (the largest mission-
   relative gap in the sweep) — the harness validates the contract;
   consumer CI honors it for end-to-end enforcement.
+- **`validate-eval-strategy.sh`** takes `[--block] [<manifest>]
+  [<project-root>]` (or `--scan-file <path> [--block]`). Opt-in — when
+  `management/eval-gated-testing` is not active, exits 0 with a
+  "skipped" message. When active, reads `docs/testing/eval-strategy.md`
+  and checks the declaration in its YAML frontmatter: `runner:` is a
+  non-empty string, `runnerVersion:` is pinned (not empty, `latest`,
+  `*`, another floating name, or a range), `ciWorkflow:` is a
+  repository-relative path with no `..` segment that exists under the
+  project root, `gatesOn:` is a non-empty list drawn from
+  `pull-request` / `merge` / `scheduled`, and the optional
+  `thresholdsFile:` follows the same path rules. A declaration that is
+  present but malformed exits 1. A declaration that is absent is an
+  advisory WARN on stderr with exit 0, so a project that adopted the
+  module before the declaration existed does not fail on upgrade;
+  `--block` escalates it to exit 1. Same declaration-only shape as
+  `validate-sast-coverage.sh`: it executes nothing, never runs the eval
+  runner, never reads the workflow file's contents, and makes no
+  network calls. It confirms an eval gate is declared and pinned, not
+  that it runs, passes, or is meaningful.
 - **`validate-trace-contract.sh`** takes `[<manifest>] [<project-root>]`
   (or `--scan-file <path>`). Opt-in / module-gated, but on a different
   predicate than the others: it activates when **any active module

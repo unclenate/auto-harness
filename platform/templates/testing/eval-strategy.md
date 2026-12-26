@@ -1,3 +1,12 @@
+---
+runner: "[[EVAL_RUNNER]]"
+runnerVersion: "[[EVAL_RUNNER_VERSION]]"
+ciWorkflow: "[[EVAL_CI_WORKFLOW]]"
+gatesOn:
+  - "[[EVAL_GATE_EVENT]]"
+# thresholdsFile: docs/testing/grader-thresholds.md
+---
+
 <!--
 Copyright [[YEAR]] [[OWNER_NAME]] <[[OWNER_EMAIL]]>
 SPDX-License-Identifier: [[SPDX_LICENSE]]
@@ -12,6 +21,25 @@ SPDX-License-Identifier: [[SPDX_LICENSE]]
 **Owner:** [[OWNER]] | **Last Updated:** [[DATE]] | **Runner:** [[EVAL_RUNNER]]
 
 ---
+
+## Eval-Gate Declaration
+
+The block at the very top of this file, between the `---` lines, is the
+declaration `validate-eval-strategy.sh` reads. Keep it as the first thing in
+the file and keep the values quoted.
+
+| Field | What to write |
+|-------|---------------|
+| `runner` | The eval runner in use — the same name as [[EVAL_RUNNER]] above |
+| `runnerVersion` | The exact version CI installs. `latest`, `*`, and ranges such as `^1.2` are rejected: an unpinned runner can change the gate without a change to this repository |
+| `ciWorkflow` | Repository-relative path to the CI workflow file that runs the evals (for example `.github/workflows/evals.yml`). The file must exist |
+| `gatesOn` | One or more of `pull-request`, `merge`, `scheduled` |
+| `thresholdsFile` | Optional. Repository-relative path to the thresholds file, if thresholds are kept outside this document. Remove the leading `#` to use it; the file must exist |
+
+The validator executes nothing. It checks that this declaration is present,
+complete, and pinned, and that the named files exist. It does not check that
+the workflow runs the runner, that the evals pass, or that the graders below
+are meaningful — those stay with this document's reviewers.
 
 ## What We Evaluate
 

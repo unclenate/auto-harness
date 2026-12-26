@@ -9,7 +9,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 **Status:** proposed
 **Owner:** @unclenate
 **Created:** 2026-05-24
-**Last Updated:** 2026-05-24
+**Last Updated:** 2026-12-26 *(decided: declaration check only; `validate-eval-strategy.sh` built; the tool registry not built)*
 **Confidence:** medium-high
 
 ---
@@ -112,7 +112,28 @@ declares the eval-gated testing posture (OPP-0019).
 
 ## Disposition
 
-<!-- Empty: status is proposed -->
+**2026-12-26 — decided and partly built; status stays `proposed`.** The maintainer decided that a harness
+validator must not run a project's eval tool. It may check that the project has declared one.
+
+- **What was built.** `validate-eval-strategy.sh`, the twenty-ninth validator. When
+  `management/eval-gated-testing` is active it reads a declaration in the front matter of
+  `docs/testing/eval-strategy.md`: the runner's name, a pinned version, a workflow file that exists in the
+  repository, and when the gate applies (pull request, merge, scheduled). It runs nothing and does not read
+  the workflow. The module moves to 1.1.0.
+- **What this record proposed and is not built.** `validate-evals.sh`, which would have invoked the runner
+  and gated on its exit code: decided against. The registry mapping eval kinds to tools and wiring patterns:
+  not built, and no project has asked for it.
+- **Which of this record's four gate questions the check answers.** "Is an eval declared" and "is it pinned":
+  yes, by form. "Is it invoked in CI" and "does its result gate merge": no. The check sees that a workflow
+  file is named and exists, not what it does.
+- **A project that already uses the module is not broken.** An eval strategy written from the earlier
+  template has no declaration. For that case the check warns and exits 0; `--block` makes it fail. A
+  declaration that is present but wrong always fails.
+- **No project in this repository activates the module**, including the samples, so the check has only been
+  run on fixtures and on temporary projects built by its tests. The one known outside user of the module is
+  a fork that was not looked at.
+- **This record's name for the publisher of Inspect** is out of date: the publisher of the
+  Inspect framework now calls itself the UK AI Security Institute (its repository README, read 2026-12-25).
 
 ## Promotion
 

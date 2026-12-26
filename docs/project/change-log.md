@@ -11,6 +11,31 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-26 — `validate-eval-strategy.sh`: a declaration check for eval-gated projects (OPP-0020)
+
+Adds the twenty-ninth validator. When `management/eval-gated-testing` is active it reads a declaration in the
+front matter of `docs/testing/eval-strategy.md` and checks four things: a runner is named, its version is
+pinned (not `latest`, a branch name, or a range), a CI workflow file is named and exists inside the
+repository, and the gate events are from a fixed list. It runs nothing, reads no workflow, and makes no
+network call. It does not show that the eval runs, passes, or means anything; the module's README says so.
+
+The maintainer decided on 2026-12-26 that a harness validator must not execute a project's eval tool, which
+is what OPP-0020 first proposed. This is the check that decision allows. OPP-0020's tool registry is not
+built and the record stays `proposed`.
+
+A project that already uses the module is not broken: a strategy file with no declaration gets a warning and
+exit 0, and `--block` turns that into a failure. A declaration that is present but wrong always fails.
+`overrides.disabledValidations: [eval-strategy]` switches the check off.
+
+`management/eval-gated-testing` moves to 1.1.0, lists the validator, and its template gains the declaration.
+The validator runs in this repository's CI and in the sample-project loop, where it reports "skipped": no
+project in this repository activates the module. The two consumer CI templates gain the step. Twenty-six
+tests and twenty-seven fixtures are added, and every validator count and list moves to twenty-nine.
+
+Left as found: `validate-crypto-inventory.sh` is missing from the run-chain lists in `AGENTS.md` and the
+`harness-governance` skill and from both consumer CI templates. The new validator was added to the skill and
+the templates and not to `AGENTS.md`, to keep this change out of the governance entry points.
+
 ## 2026-12-25 — Operating principle § 13 added: name the source of every outside fact
 
 Adds § 13 to `docs/operating-principles.md`, the section OPP-0076 proposed. When a record states a version, a

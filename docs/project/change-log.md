@@ -11,7 +11,7 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
-## 2026-12-26 — Backlog re-read: OPP-0014 rejected; four stale statements corrected
+## 2026-12-26 — Backlog re-read: OPP-0014 rejected, OPP-0011 and OPP-0015 deferred; four stale statements corrected
 
 All sixteen open opportunity records were re-read against the repository and current outside sources before
 choosing what to build next. This change records the parts of the result that need no build.
@@ -28,7 +28,11 @@ choosing what to build next. This change records the parts of the result that ne
 - **The roadmap's "v0.8.0 — OpenEMR Brownfield Catalog Phase 1" section** now opens with a dated note saying
   what was and was not built, and that its estimate should not be relied on.
 
-No status other than OPP-0014's changes. The order proposed for the remaining records, and the decisions
+- **OPP-0011 (PHP stack module) and OPP-0015 (regulated compliance and external test kits) are deferred.**
+  The maintainer confirmed on 2026-12-26 that the OpenEMR onboarding both were filed for is paused. Each
+  record now says what it waits on and which of its upstream facts had changed when re-read.
+
+No other status changes. The order proposed for the remaining records, and the decisions
 several of them wait on, were reported to the maintainer and are not recorded as decided here.
 
 ## 2026-12-25 — Operating principle § 13 added: name the source of every outside fact

@@ -138,11 +138,11 @@ clustered backlog with framing.
 | [0008](opportunities/OPP-0008-stack-module-node-javascript-and-coffeescript.md) | Stack Module — Node-JavaScript + CoffeeScript | accepted |
 | [0009](opportunities/OPP-0009-data-module-embedded-key-value.md) | Data Module — Embedded Key-Value | accepted |
 | [0010](opportunities/OPP-0010-domain-module-cryptographic-identity.md) | Domain Module — Cryptographic Identity | accepted |
-| [0011](opportunities/OPP-0011-stack-module-php.md) | Stack Module — PHP | proposed |
+| [0011](opportunities/OPP-0011-stack-module-php.md) | Stack Module — PHP — deferred 2026-12-26: the onboarding that motivated it is paused; waits on a real PHP project | deferred |
 | [0012](opportunities/OPP-0012-data-module-relational-sql-engine-generalization.md) | Data Module — Relational SQL Engine Generalization | accepted |
 | [0013](opportunities/OPP-0013-domain-family-healthcare-decomposed.md) | Domain Family — Healthcare Decomposed | accepted (partial promotion) |
 | [0014](opportunities/OPP-0014-polyglot-companion-services.md) | Polyglot Companion Services — disposed 2026-12-26: its only evidence, OpenEMR's Node companion service, was retired upstream in October 2026 and no second instance appeared | rejected |
-| [0015](opportunities/OPP-0015-regulated-compliance-test-kits.md) | Regulated Compliance + External Test Kits | proposed |
+| [0015](opportunities/OPP-0015-regulated-compliance-test-kits.md) | Regulated Compliance + External Test Kits — deferred 2026-12-26: waits on a regulated project onboarding and a non-healthcare second instance | deferred |
 | [0016](opportunities/OPP-0016-specialist-healthcare-review-skills.md) | Specialist Healthcare Review Skills | proposed |
 | [0017](opportunities/OPP-0017-legacy-coexistence-template-family.md) | Legacy Coexistence Template Family | proposed |
 | [0018](opportunities/OPP-0018-architecture-eval-gated-skill-pack.md) | Authored Eval-Gated Agent Skill-Pack (Tula) | accepted |

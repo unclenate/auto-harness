@@ -305,7 +305,7 @@ app or a service). Both signals are captured in shared-observations.md.
 collision with the YouBase batch, which was filed earlier the same day. Cross-
 references back to OPP-0008/0009/0010 record the convergence.*
 
-- [OPP-0011](OPP-0011-stack-module-php.md) *(proposed 2026-05-24)* — PHP stack
+- [OPP-0011](OPP-0011-stack-module-php.md) *(deferred 2026-12-26, the motivating onboarding is paused; proposed 2026-05-24)* — PHP stack
   support: `stacks/php` module + `harness-php` skill +
   `validate-php-strict-types.sh` + `validate-conventional-commits.sh`.
   Closes the gap that forced OpenEMR's manifest to omit stacks entirely;
@@ -336,7 +336,7 @@ references back to OPP-0008/0009/0010 record the convergence.*
   Node.js companion in OpenEMR. Disposed under its own rule: OpenEMR
   retired that service upstream in October 2026 and no second
   instance was recorded.
-- [OPP-0015](OPP-0015-regulated-compliance-test-kits.md) *(proposed 2026-05-24)*
+- [OPP-0015](OPP-0015-regulated-compliance-test-kits.md) *(deferred 2026-12-26, the motivating onboarding is paused; proposed 2026-05-24)*
   — `domains/regulated-compliance` module + compliance templates +
   `regulated-saas.yaml` composition. External compliance test-kit
   pattern (Inferno ONC G10, PCI scanners, SOC2 evidence harnesses);

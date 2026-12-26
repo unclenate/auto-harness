@@ -221,11 +221,20 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   exit 2
 fi
 
-# Verify base ref exists (it might not in a shallow CI checkout).
-if ! git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
-  # In CI on the base ref itself, there's no diff to scan — exit clean.
-  echo "ℹ Base branch $BASE_BRANCH not present locally; skipping diff-based scan."
-  exit 0
+# Resolve the base ref. A pull-request checkout in CI has no local branch
+# named after the base; it has only the remote-tracking ref, so try
+# origin/<base> when <base> itself does not resolve. Until 2026-12-26 this
+# script tried only the local name, so in CI it skipped on every pull request.
+if ! git rev-parse --verify --quiet "$BASE_BRANCH" >/dev/null 2>&1; then
+  if git rev-parse --verify --quiet "origin/$BASE_BRANCH" >/dev/null 2>&1; then
+    BASE_BRANCH="origin/$BASE_BRANCH"
+  elif [[ "${HARNESS_REQUIRE_BASE:-}" == "1" ]]; then
+    echo "✗ Base ref $BASE_BRANCH not found (tried $BASE_BRANCH and origin/$BASE_BRANCH) and HARNESS_REQUIRE_BASE=1: refusing to skip the diff-based scan." >&2
+    exit 2
+  else
+    echo "ℹ Base branch $BASE_BRANCH not present locally (tried origin/$BASE_BRANCH too); skipping diff-based scan."
+    exit 0
+  fi
 fi
 
 # ----------------------------------------------------------------------

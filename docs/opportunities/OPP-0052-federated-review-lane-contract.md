@@ -131,12 +131,15 @@ above as written. Nothing under this record has been built.
 **What a re-read on 2026-12-25 found.** The ground changed after this record was filed. The
 `management/agent-coordination` module shipped, owns `docs/coordination/`, and defines a `verdict` message
 with a different vocabulary (`approve`, `reject`, `revise`) from the one sketched here. Three shipped files
-described this record's validator as running; that is corrected separately. The `management/coordination`
+described this record's validator as running; pull request 281 corrects them, and the PRD's first stage
+lists them again in case that has not merged. The `management/coordination`
 module named as a possible home does not exist.
 
 **What the PRD changes.** It places the ledger in `management/agent-coordination`, adopts the shipped
 vocabulary, moves severity onto each finding, and has the review request declare the author's provider,
-which this record required and never located. Open question 1 here is answered with a per-stage claim table;
+which this record required and never located. It also makes verdicts append-only, one file per round in a
+directory per task, where this record's sketch had one replaceable file. The PRD was revised the same day
+after an independent review; its last section lists what that changed. Open question 1 here is answered with a per-stage claim table;
 2 by a contract document and inline checks, with no schema file read at run time; 3 by gating on the module
 and on the directories existing; 4 by resolving a task id against a review request in the same tree; 5 by
 choosing neither option listed, since a third module now exists.

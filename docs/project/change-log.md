@@ -31,6 +31,13 @@ that a bad record is caught and that the required-base setting refuses to skip.
 
 Until this merges, the "passed" result for those two steps on any pull request means only that the step ran.
 
+Also in this change: the integration suite no longer signs the commits it makes in its throwaway
+repositories. Three of its helpers already turned signing off; the others inherited the developer's global
+setting, so on a machine that signs through a password manager the suite stalled waiting for approval, and
+on 2026-12-26, after several runs of the suite by review agents, the signing agent stopped answering until
+the maintainer attended to it. The runs are the probable cause; that was not confirmed. The
+suite now sets signing off through git's environment configuration for every git process it starts.
+
 ## 2026-12-25 — Operating principle § 13 added: name the source of every outside fact
 
 Adds § 13 to `docs/operating-principles.md`, the section OPP-0076 proposed. When a record states a version, a

@@ -19,9 +19,20 @@ require "fileutils"
 # Run: ruby -I platform/validators/lib \
 #           platform/validators/test/test_validators_integration.rb
 #
-# These tests do NOT call git or external services — companion validation is
-# tested via the unit test inline loop in test_harness_registry.rb.
+# Several tests build throwaway git repositories and commit in them. They call
+# no external service.
 # ---------------------------------------------------------------------------
+
+# Never sign commits made by these tests. A developer who signs commits
+# globally (for example through a password manager's SSH agent) would
+# otherwise get one signing request per throwaway commit: the suite stalls
+# waiting for approval, and a burst of requests can stop the agent answering
+# at all. Git reads these variables as configuration for every git process the
+# tests start, whichever helper builds the repository.
+count = ENV.fetch("GIT_CONFIG_COUNT", "0").to_i
+ENV["GIT_CONFIG_KEY_#{count}"]   = "commit.gpgsign"
+ENV["GIT_CONFIG_VALUE_#{count}"] = "false"
+ENV["GIT_CONFIG_COUNT"]          = (count + 1).to_s
 
 SCRIPT_DIR   = File.expand_path("../../", __FILE__)       # platform/validators/
 PLATFORM_DIR = File.expand_path("../", SCRIPT_DIR)        # platform/
@@ -1424,6 +1435,15 @@ class TestValidateObservationHygiene < Minitest::Test
       assert_equal 2, status.exitstatus, "CI sets HARNESS_REQUIRE_BASE=1: an unresolvable base must not pass. stderr: #{err}"
       assert_match(/refusing to skip/, err)
     end
+  end
+end
+
+# The suite must not ask anyone to sign a commit (see the note at the top).
+class TestSuiteDoesNotSignCommits < Minitest::Test
+  def test_git_started_by_the_suite_has_signing_off
+    skip "git not installed" unless GIT_AVAILABLE
+    out, _status = Open3.capture2("git", "config", "--get", "commit.gpgsign")
+    assert_equal "false", out.strip
   end
 end
 

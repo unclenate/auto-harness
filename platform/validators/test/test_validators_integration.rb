@@ -406,23 +406,22 @@ class TestValidateCatalogCounts < Minitest::Test
 
       out, err, code = run_validator("validate-catalog-counts.sh", tmpdir)
       assert_equal 2, code, "no platform/ must be a usage error, not drift. stdout: #{out} stderr: #{err}"
-      assert_match(/✗ No platform\/ directory under /, err)
+      assert_match(/✗ No platform\/profiles directory under /, err)
       assert_match(/checks the harness's own catalog counts and must be run from the harness repository root/, err)
       refute_match(/Catalog count drift detected/, err, "must not be reported as count drift")
       assert_equal 1, err.lines.count, "the wrong-root error must be a single line"
     end
   end
 
-  def test_root_with_platform_dir_is_not_rejected_by_the_guard
-    # The guard keys on platform/ alone: a root that has one gets past it and
-    # is handled exactly as before (here an empty platform/ still fails, exit
-    # 1) — the guard changes nothing when platform/ exists.
+  def test_root_with_empty_platform_dir_also_exits_two
+    # A platform/ directory with no profiles/ under it is not a harness tree
+    # either. Before the guard covered it, this exited 1 with no output.
     Dir.mktmpdir do |tmpdir|
       FileUtils.mkdir_p(File.join(tmpdir, "platform"))
 
       _out, err, code = run_validator("validate-catalog-counts.sh", tmpdir)
-      assert_equal 1, code, "stderr: #{err}"
-      refute_match(/No platform\/ directory under/, err)
+      assert_equal 2, code, "stderr: #{err}"
+      assert_match(/✗ No platform\/profiles directory under /, err)
     end
   end
 

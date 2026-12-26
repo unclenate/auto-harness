@@ -103,8 +103,8 @@ F1 and F2 wait on open questions 1 and 2.
 - **F3.** `validate-catalog-counts.sh` now exits 2 with a one-line message when the root it is given has no
   `platform/` directory. The symptom was not what this record says. Run against such a root, the old script
   printed nothing and exited 1: its first `find` failed and the shell options ended the script. It did not
-  print count mismatches. A root that has `platform/` but no `platform/profiles` still exits 1 silently; that
-  is left as it was and pinned by a test.
+  print count mismatches. The guard checks for `platform/profiles`, so a root with an empty
+  `platform/` directory, which failed the same silent way, gets the same message.
 - **F4.** The pattern is unchanged. `--help` now says that a document which legitimately contains
   `YYYY-MM-DD` or a `[[TOKEN]]` example belongs in `.placeholder-ignore`, with an example entry, and a failing
   run prints one hint line saying the same.

@@ -15,8 +15,8 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 Three of OPP-0063's five findings needed no decision and are built.
 
-- `validate-catalog-counts.sh` exits 2 with a one-line message when the root it is given has no `platform/`
-  directory. Before, it exited 1 and printed nothing.
+- `validate-catalog-counts.sh` exits 2 with a one-line message when the root it is given has no
+  `platform/profiles` directory. Before, it exited 1 and printed nothing.
 - `validate-placeholders.sh` says in `--help`, and in one hint line when it fails, that a document which
   legitimately contains the date-format text or a double-bracket token example should be listed in `.placeholder-ignore`. What
   it matches is unchanged.

@@ -38,8 +38,8 @@
 # Exit codes:
 #   0  all documented claims match canonical counts
 #   1  one or more documented claims drift from canonical
-#   2  usage error (missing dependency, bad project-root, no platform/
-#      directory under project-root, etc.)
+#   2  usage error (missing dependency, bad project-root, no
+#      platform/profiles directory under project-root, etc.)
 
 set -euo pipefail
 
@@ -72,8 +72,8 @@ Behavior:
 Exit codes:
   0  all documented claims match canonical counts
   1  one or more documented claims drift from canonical
-  2  usage error (project-root is not a directory, or has no platform/
-     directory — i.e. it is not the harness repository root)
+  2  usage error (project-root is not a directory, or has no
+     platform/profiles directory — i.e. it is not the harness repository root)
 USAGE
     exit 0
     ;;
@@ -94,8 +94,8 @@ cd "$PROJECT_ROOT"
 # first `find` fails and, under `set -e` + `pipefail`, the script used to
 # exit 1 with no output at all — indistinguishable from count drift. Say
 # plainly that the validator does not apply instead.
-if [[ ! -d platform ]]; then
-  echo "✗ No platform/ directory under $PROJECT_ROOT: this validator checks the harness's own catalog counts and must be run from the harness repository root (in a consumer project, pass the harness submodule mount, e.g. .harness)." >&2
+if [[ ! -d platform/profiles ]]; then
+  echo "✗ No platform/profiles directory under $PROJECT_ROOT: this validator checks the harness's own catalog counts and must be run from the harness repository root (in a consumer project, pass the harness submodule mount, e.g. .harness)." >&2
   exit 2
 fi
 

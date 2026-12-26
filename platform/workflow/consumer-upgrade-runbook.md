@@ -41,7 +41,7 @@ the full chain your CI invokes, from the paths your CI uses.
   `docs/requirements/`, or `docs/opportunities/` exists) and does not read a
   table of contents kept at `docs/SUMMARY.md`;
   `validate-catalog-counts.sh` checks the harness's own catalog, is left out of
-  the consumer CI templates, and exits `2` when the root has no `platform/`
+  the consumer CI templates, and exits `2` when the root has no `platform/profiles`
   directory.
 - [ ] **Checks that became always-on since your pin.** A validator that is not
   gated on a module checks every project it is run against, whatever your

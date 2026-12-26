@@ -11,9 +11,10 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
-## 2026-12-26 — OPP-0063 first fixes: a wrong-root guard, a placeholder hint, and a pre-upgrade checklist
+## 2026-12-26 — OPP-0063: upgrade-safety fixes for validators, the runbook, and module renames
 
-Three of OPP-0063's five findings needed no decision and are built.
+All five of OPP-0063's findings are addressed. Three needed no decision; the maintainer chose the options
+for the other two.
 
 - `validate-catalog-counts.sh` exits 2 with a one-line message when the root it is given lacks any of the
   harness directories it counts. Before, it exited 1 and printed nothing.
@@ -27,13 +28,20 @@ Three of OPP-0063's five findings needed no decision and are built.
 - `bootstrap-quickstart.md` and `troubleshooting.md` told consumer projects to run the count validator and
   expect it to pass. Both now say it applies to the harness repository only.
 
-Seven tests are added. No validator, module, skill or template is added, so no count changes. An independent
+Eleven tests are added in all. No validator, module, skill or template is added, so no count changes. An independent
 review of the first version found two untrue statements in the checklist and the two documents above; they
 are corrected in this change.
 
-Not done: an alias for the renamed `data/relational-postgres` module (F2) and a fix for validators that read
-`SUMMARY.md` only at the repository root (F1). Both wait on the maintainer's choice between the options the
-record lists. OPP-0063 stays `proposed`.
+- `validate-list-completeness.sh` reads `docs/SUMMARY.md` for the ADR, PRD and OPP navigation rows when
+  there is no `SUMMARY.md` at the root, with link targets relative to `docs/`. A root file takes precedence.
+  Four tests cover it.
+- **A module rename is now stated to be a breaking change.** `platform/workflow/release-and-versioning.md`
+  says the old id keeps resolving for at least one release and that the rename is listed under "Breaking
+  Changes" in `CHANGELOG.md`. No alias mechanism exists yet; the first rename under the rule builds it.
+- **No alias is added for `data/relational-postgres`**, by the maintainer's decision: the projects it broke
+  have already moved. The July rename is now recorded in `CHANGELOG.md`.
+
+OPP-0063 stays `proposed`; whether to mark it accepted now that it is built is the maintainer's call.
 
 ## 2026-12-25 — Operating principle § 13 added: name the source of every outside fact
 

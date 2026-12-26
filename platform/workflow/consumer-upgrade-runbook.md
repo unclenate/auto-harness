@@ -31,16 +31,17 @@ the full chain your CI invokes, from the paths your CI uses.
   `✗ Missing module definition for <category>:<name> at <path>`.
   After moving the submodule, run
   `bash <mount>/platform/validators/validate-module-graph.sh harness.manifest.yaml`
-  (it exits `2` on this error), and search
-  `<mount>/docs/project/change-log.md` for renames
+  (it exits `2` on this error), and read
+  `### Breaking Changes` in `<mount>/CHANGELOG.md`, where renames are listed
   (for example, `data/relational-postgres` became `data/relational-sql`).
 - [ ] **Validators that assume the harness's own layout.** Several validators
   read fixed paths under the root you pass them. The ones confirmed on disk:
   `validate-list-completeness.sh` reads `SUMMARY.md`, `docs/README.md` and
   `docs/opportunities/candidates.md` at that root for its ADR / PRD / OPP index
   checks (each runs when `docs/adr/`, `docs/requirements/`, or
-  `docs/opportunities/` exists) and does not read a table of contents kept at
-  `docs/SUMMARY.md`;
+  `docs/opportunities/` exists). It reads `docs/SUMMARY.md` instead only when
+  there is no `SUMMARY.md` at the root, and then expects links relative to
+  `docs/`;
   `validate-status-parity.sh` reads `docs/README.md` and
   `docs/opportunities/candidates.md`;
   `validate-module-stability.sh` and `validate-catalog-counts.sh` need the

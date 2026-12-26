@@ -140,6 +140,11 @@ Behavior:
     README table    → README.md Module System table (leaf, table-scoped)
     Active modules  → HARNESS.md ⇄ manifest (bidirectional set-equality)
 
+  For the ADR/PRD/OPP nav rows only: when there is no SUMMARY.md at the
+  project root and docs/SUMMARY.md exists, that file is read instead, and the
+  link targets are expected relative to docs/ (adr/<filename>, not
+  docs/adr/<filename>). A root SUMMARY.md always takes precedence.
+
   The ADR/PRD/OPP → SUMMARY.md nav assertion is anchored on the record's
   link-target path (docs/<dir>/<filename>), which appears only in the nav
   row — never on the bare record id, which SUMMARY descriptions also cite in
@@ -169,6 +174,20 @@ cd "$PROJECT_ROOT"
 
 violations=0
 checks_run=0
+
+# Where the record navigation lives (OPP-0063 F1). A project that publishes its
+# docs from docs/ keeps its table of contents at docs/SUMMARY.md, with links
+# written relative to docs/. Read the root SUMMARY.md when it exists; fall back
+# to docs/SUMMARY.md only when the root one is absent. In the fallback the
+# link-target anchor drops its leading "docs/". Only checks 1-3 (ADR/PRD/OPP
+# navigation) use this; the module, skill and validator checks describe the
+# harness's own root SUMMARY.md and are unchanged.
+NAV_FILE="SUMMARY.md"
+NAV_STRIP=""
+if [[ ! -f SUMMARY.md && -f docs/SUMMARY.md ]]; then
+  NAV_FILE="docs/SUMMARY.md"
+  NAV_STRIP="docs/"
+fi
 bt='`'   # a literal backtick, for grep -E patterns (avoids backtick-in-"" command substitution)
 
 # assert_contains FILE TOKEN HUMAN_ID LABEL
@@ -228,7 +247,7 @@ if [[ -d docs/adr ]]; then
     assert_contains "docs/README.md" "$id" "$id" "ADR"
     # SUMMARY nav row — anchored on the link-target path (unique to the nav row).
     checks_run=$((checks_run + 1))
-    assert_contains "SUMMARY.md" "$adr" "$id" "ADR nav"
+    assert_contains "$NAV_FILE" "${adr#"$NAV_STRIP"}" "$id" "ADR nav"
   done
 fi
 
@@ -245,7 +264,7 @@ if [[ -d docs/requirements ]]; then
     assert_contains "docs/README.md" "$id" "$id" "PRD"
     # SUMMARY nav row — anchored on the link-target path (unique to the nav row).
     checks_run=$((checks_run + 1))
-    assert_contains "SUMMARY.md" "$prd" "$id" "PRD nav"
+    assert_contains "$NAV_FILE" "${prd#"$NAV_STRIP"}" "$id" "PRD nav"
   done
 fi
 
@@ -267,7 +286,7 @@ if [[ -d docs/opportunities ]]; then
     assert_contains "docs/opportunities/candidates.md" "$id" "$id" "OPP candidates"
     # SUMMARY nav row — anchored on the link-target path (unique to the nav row).
     checks_run=$((checks_run + 1))
-    assert_contains "SUMMARY.md" "$opp" "$id" "OPP nav"
+    assert_contains "$NAV_FILE" "${opp#"$NAV_STRIP"}" "$id" "OPP nav"
   done
 fi
 

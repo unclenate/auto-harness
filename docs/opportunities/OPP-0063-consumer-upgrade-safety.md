@@ -7,7 +7,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 # OPP-0063 — Consumer-upgrade safety: compat affordances for breaking changes and layout-agnostic validators
 
 **Status:** proposed
-**Owner:** @unclenate · **Created:** 2026-09-16 · **Last Updated:** 2026-12-26 *(F3, the F4 help text, and F5 built; F1 and F2 wait on a decision)*
+**Owner:** @unclenate · **Created:** 2026-09-16 · **Last Updated:** 2026-12-26 *(all five findings addressed; F2 as a going-forward rule, with no retroactive alias)*
 **Confidence:** high (F1–F4 re-derived against the real validators on disk; F2 is an unambiguous
 breaking-change defect); medium (the exact fix shape for each finding is a review choice)
 **Parent:** OPP-0025 (consumer integration smoke-test) · relates PRD-0033 (relational-sql rename),
@@ -97,8 +97,8 @@ PR and the F5 runbook edit — or a single bundled hardening PR if scoped togeth
 requires a decision on the four open questions below. No transport, trust-tier, or control-schema change is
 implied.
 
-**2026-12-26 — F3, F4 (help and hint) and F5 built; status stays `proposed`.** These three need no decision.
-F1 and F2 wait on open questions 1 and 2.
+**2026-12-26 — all five findings addressed; status stays `proposed`.** F3, F4 and F5 needed no decision.
+The maintainer then chose the options for F1 and F2 (open questions 1 and 2) the same day.
 
 - **F3.** `validate-catalog-counts.sh` now exits 2 with a one-line message when the root it is given has no
   `platform/` directory. The symptom was not what this record says. Run against such a root, the old script
@@ -121,10 +121,21 @@ F1 and F2 wait on open questions 1 and 2.
   claimed to check.
 - **This record's header and F3 text are left as filed.** The header says F1 to F4 were re-derived against
   the validators on disk; for F3 the symptom recorded was not the one observed, as noted above.
-- **Found and not fixed.** The runbook's step 1 says breaking changes are listed under a "Breaking Changes"
-  heading in `CHANGELOG.md`. The module rename behind F2 is not there; it is only in
-  `docs/project/change-log.md`. The checklist points readers to that file. Whether renames should also be
-  written into `CHANGELOG.md` is part of the F2 decision.
+- **F1, by the maintainer's choice: accept either location.** `validate-list-completeness.sh` reads
+  `docs/SUMMARY.md` for the ADR, PRD and OPP navigation rows when there is no `SUMMARY.md` at the root, and
+  then expects link targets relative to `docs/`. A root file always wins. It does not read `.gitbook.yaml`
+  and there is no manifest flag. The module, skill and validator checks still read the root file only; they
+  describe the harness's own layout.
+- **F2, by the maintainer's choice: a going-forward rule only.** No alias is added for
+  `data/relational-postgres`: the four projects that broke have moved to the new id. The release and
+  versioning guide now says a module rename is a breaking change, that the old id keeps resolving for at
+  least one release, and that the alias mechanism is built with the first rename made under the rule. The
+  July rename is now listed under "Breaking Changes" in `CHANGELOG.md`, which is where the runbook's first
+  step already told readers to look.
+- **Open question 3** is answered by what was built: a loud exit 2, no walking up to find the harness.
+  **Open question 4** likewise: the pattern is unchanged and the ignore file is documented.
+- **Seen and left.** `CHANGELOG.md` has no section for v0.6.0; the rename is recorded under "Unreleased"
+  with its real date.
 
 ## Open questions
 

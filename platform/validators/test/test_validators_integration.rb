@@ -1795,6 +1795,55 @@ class TestValidateListCompleteness < Minitest::Test
     MD
   end
 
+  # OPP-0063 F1: a consumer that publishes its docs from docs/ keeps its table
+  # of contents at docs/SUMMARY.md, with links relative to docs/.
+  def write_docs_rooted_consumer(root, summary_body:, root_summary: nil)
+    FileUtils.mkdir_p(File.join(root, "docs/adr"))
+    File.write(File.join(root, "docs/adr/ADR-0001-test.md"), "# ADR-0001\n")
+    File.write(File.join(root, "docs/README.md"), "| ADR-0001 | Test |\n")
+    File.write(File.join(root, "docs/SUMMARY.md"), summary_body)
+    File.write(File.join(root, "SUMMARY.md"), root_summary) if root_summary
+  end
+
+  def test_docs_summary_is_read_when_root_summary_is_absent
+    Dir.mktmpdir do |tmp|
+      write_docs_rooted_consumer(tmp, summary_body: "* [ADR-0001: Test](adr/ADR-0001-test.md)\n")
+      out, err, code = run_validator("validate-list-completeness.sh", tmp)
+      assert_equal 0, code, "docs/SUMMARY.md with docs-relative links must satisfy the nav check. stderr: #{err}\nstdout: #{out}"
+    end
+  end
+
+  def test_docs_summary_missing_the_row_fails_and_names_that_file
+    Dir.mktmpdir do |tmp|
+      write_docs_rooted_consumer(tmp, summary_body: "* [Something else](adr/other.md)\n")
+      _out, err, code = run_validator("validate-list-completeness.sh", tmp)
+      assert_equal 1, code
+      assert_match(%r{✗ docs/SUMMARY\.md: missing ADR nav row for ADR-0001}, err)
+    end
+  end
+
+  def test_root_summary_wins_when_both_exist
+    # The fallback applies only when the root file is absent: a complete
+    # docs/SUMMARY.md must not mask a root SUMMARY.md that lacks the row.
+    Dir.mktmpdir do |tmp|
+      write_docs_rooted_consumer(tmp, summary_body: "* [ADR-0001: Test](adr/ADR-0001-test.md)\n",
+                                      root_summary: "* [Something else](docs/adr/other.md)\n")
+      _out, err, code = run_validator("validate-list-completeness.sh", tmp)
+      assert_equal 1, code
+      assert_match(/✗ SUMMARY\.md: missing ADR nav row for ADR-0001/, err)
+    end
+  end
+
+  def test_neither_summary_reports_the_root_file_missing
+    Dir.mktmpdir do |tmp|
+      write_docs_rooted_consumer(tmp, summary_body: "")
+      FileUtils.rm(File.join(tmp, "docs/SUMMARY.md"))
+      _out, err, code = run_validator("validate-list-completeness.sh", tmp)
+      assert_equal 1, code
+      assert_match(/✗ ADR nav: index file missing: SUMMARY\.md/, err)
+    end
+  end
+
   def test_complete_fixture_passes
     Dir.mktmpdir do |tmp|
       write_complete_fixture(tmp)

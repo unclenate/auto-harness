@@ -18,6 +18,18 @@ they update their submodule pin. For the *internal* per-decision audit trail
 
 ## [Unreleased]
 
+### Breaking Changes
+
+- **Module `data/relational-postgres` was renamed to `data/relational-sql`**
+  (PRD-0033, shipped 2026-07-09; recorded here late, on 2026-12-26). There is
+  no alias: a `harness.manifest.yaml` that still selects
+  `relational-postgres` stops the validators that load active modules with
+  `Missing module definition for data:relational-postgres`. **To upgrade:**
+  change the entry under `modules.data` to `relational-sql`, and declare the
+  database engine in `docs/database/migration-readiness.md`. Future renames
+  keep the old id resolving for at least one release; see
+  [Renaming or removing a module id](platform/workflow/release-and-versioning.md#renaming-or-removing-a-module-id).
+
 ### Added
 
 - **`validate-knowledge-redaction.sh`** (Wave 5.5 / OPP-0036 /

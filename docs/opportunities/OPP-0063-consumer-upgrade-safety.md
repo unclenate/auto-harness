@@ -111,7 +111,10 @@ The maintainer then chose the options for F1 and F2 (open questions 1 and 2) the
 - **F5.** The upgrade runbook opens with a three-item checklist: modules renamed or removed since the pin,
   validators that assume the harness's own layout, and checks that became always-on. It says only what was
   confirmed on disk. This record's "9 of 14 validators crash" was not reproduced and is not in the runbook;
-  what was reproduced is that `validate-module-graph.sh` exits 2 on a manifest that names the old module.
+  what was reproduced is that `validate-module-graph.sh` exits 2 on a manifest that names the old module. A
+  reviewer later ran every validator against a sample manifest edited to name the old module and counted 18
+  of 28 printing the "Missing module definition" error, so the effect is wider than this record's figure and
+  wider than one.
 - **An independent review of the change found five things, corrected before merge.** The checklist said
   the validators README marks always-on checks; it labels three, none of which a consumer's CI runs, so the
   checklist now tells readers to compare the diff directly. It said two validators read fixed paths; at
@@ -129,7 +132,7 @@ The maintainer then chose the options for F1 and F2 (open questions 1 and 2) the
 - **F2, by the maintainer's choice: a going-forward rule only.** No alias is added for
   `data/relational-postgres`: the four projects that broke have moved to the new id. The release and
   versioning guide now says a module rename is a breaking change, that the old id keeps resolving for at
-  least one release, and that the alias mechanism is built with the first rename made under the rule. The
+  least one MINOR release while the harness is pre-1.0, and that the alias mechanism is built with the first rename made under the rule. The
   July rename is now listed under "Breaking Changes" in `CHANGELOG.md`, which is where the runbook's first
   step already told readers to look.
 - **Open question 3** is answered by what was built: a loud exit 2, no walking up to find the harness.

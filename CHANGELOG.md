@@ -21,13 +21,18 @@ they update their submodule pin. For the *internal* per-decision audit trail
 ### Breaking Changes
 
 - **Module `data/relational-postgres` was renamed to `data/relational-sql`**
-  (PRD-0033, shipped 2026-07-09; recorded here late, on 2026-12-26). There is
-  no alias: a `harness.manifest.yaml` that still selects
+  (PRD-0033; first shipped in tag v0.6.0 on 2026-07-09, so it affects every
+  upgrade from v0.5.x or earlier; recorded here late, on 2026-12-26, and under
+  "Unreleased" only because this file has no v0.6.0 section). There is no
+  alias: a `harness.manifest.yaml` that still selects
   `relational-postgres` stops the validators that load active modules with
   `Missing module definition for data:relational-postgres`. **To upgrade:**
-  change the entry under `modules.data` to `relational-sql`, and declare the
-  database engine in `docs/database/migration-readiness.md`. Future renames
-  keep the old id resolving for at least one release; see
+  change the entry under `modules.data` to `relational-sql`; that alone gets
+  the validators running again. The module also asks you to declare the
+  engine in the front matter of `docs/database/migration-readiness.md`
+  (`engine:` set to `postgres`, `mysql`, `mariadb` or `sqlite`), which no
+  validator checks. Future renames keep the old id resolving for at least one
+  MINOR release; see
   [Renaming or removing a module id](platform/workflow/release-and-versioning.md#renaming-or-removing-a-module-id).
 
 ### Added

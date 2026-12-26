@@ -142,8 +142,10 @@ Behavior:
 
   For the ADR/PRD/OPP nav rows only: when there is no SUMMARY.md at the
   project root and docs/SUMMARY.md exists, that file is read instead, and the
-  link targets are expected relative to docs/ (adr/<filename>, not
-  docs/adr/<filename>). A root SUMMARY.md always takes precedence.
+  link targets are expected relative to docs/ (adr/<filename>). The match is
+  a fixed-string search for that relative path, so ./adr/<filename> and
+  docs/adr/<filename> also satisfy it. A root SUMMARY.md always takes
+  precedence.
 
   The ADR/PRD/OPP → SUMMARY.md nav assertion is anchored on the record's
   link-target path (docs/<dir>/<filename>), which appears only in the nav

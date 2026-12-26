@@ -237,10 +237,11 @@ A module id (`<category>/<name>`, as written in a consumer's
 removing it, breaks every consumer that selects it: the validators that load
 active modules stop with `Missing module definition for <category>:<name>`.
 A rename is therefore a breaking change even when the module's content is
-unchanged, and it follows the policy above:
+unchanged. It follows the policy above, with the pre-1.0 allowance stated:
 
-1. **The old id keeps resolving for at least one release**, with a warning
-   that names the new id. No alias mechanism exists yet in
+1. **The old id keeps resolving, with a warning that names the new id,** for
+   at least one MINOR release while the harness is pre-1.0, and for one MAJOR
+   cycle once it is 1.0 or later. A rename never ships in a PATCH release. No alias mechanism exists yet in
    `platform/validators/lib/harness_registry.rb`; the first rename made under
    this rule builds it in the same change.
 2. **The rename is recorded in `CHANGELOG.md` under `### Breaking Changes`**

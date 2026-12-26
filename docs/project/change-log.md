@@ -36,7 +36,7 @@ are corrected in this change.
   there is no `SUMMARY.md` at the root, with link targets relative to `docs/`. A root file takes precedence.
   Four tests cover it.
 - **A module rename is now stated to be a breaking change.** `platform/workflow/release-and-versioning.md`
-  says the old id keeps resolving for at least one release and that the rename is listed under "Breaking
+  says the old id keeps resolving for at least one MINOR release while pre-1.0 and that the rename is listed under "Breaking
   Changes" in `CHANGELOG.md`. No alias mechanism exists yet; the first rename under the rule builds it.
 - **No alias is added for `data/relational-postgres`**, by the maintainer's decision: the projects it broke
   have already moved. The July rename is now recorded in `CHANGELOG.md`.

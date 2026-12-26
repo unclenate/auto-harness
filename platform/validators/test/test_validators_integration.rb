@@ -1797,17 +1797,24 @@ class TestValidateListCompleteness < Minitest::Test
 
   # OPP-0063 F1: a consumer that publishes its docs from docs/ keeps its table
   # of contents at docs/SUMMARY.md, with links relative to docs/.
+  DOCS_ROOTED_NAV = "* [ADR-0001: Test](adr/ADR-0001-test.md)\n* [PRD-0001: Test](requirements/PRD-0001-test.md)\n* [OPP-0001: Test](opportunities/OPP-0001-test.md)\n".freeze
+
   def write_docs_rooted_consumer(root, summary_body:, root_summary: nil)
     FileUtils.mkdir_p(File.join(root, "docs/adr"))
     File.write(File.join(root, "docs/adr/ADR-0001-test.md"), "# ADR-0001\n")
-    File.write(File.join(root, "docs/README.md"), "| ADR-0001 | Test |\n")
+    FileUtils.mkdir_p(File.join(root, "docs/requirements"))
+    File.write(File.join(root, "docs/requirements/PRD-0001-test.md"), "# PRD-0001\n")
+    FileUtils.mkdir_p(File.join(root, "docs/opportunities"))
+    File.write(File.join(root, "docs/opportunities/OPP-0001-test.md"), "# OPP-0001\n")
+    File.write(File.join(root, "docs/opportunities/candidates.md"), "- OPP-0001\n")
+    File.write(File.join(root, "docs/README.md"), "| ADR-0001 | Test |\n| PRD-0001 | Test |\n| OPP-0001 | Test |\n")
     File.write(File.join(root, "docs/SUMMARY.md"), summary_body)
     File.write(File.join(root, "SUMMARY.md"), root_summary) if root_summary
   end
 
   def test_docs_summary_is_read_when_root_summary_is_absent
     Dir.mktmpdir do |tmp|
-      write_docs_rooted_consumer(tmp, summary_body: "* [ADR-0001: Test](adr/ADR-0001-test.md)\n")
+      write_docs_rooted_consumer(tmp, summary_body: DOCS_ROOTED_NAV)
       out, err, code = run_validator("validate-list-completeness.sh", tmp)
       assert_equal 0, code, "docs/SUMMARY.md with docs-relative links must satisfy the nav check. stderr: #{err}\nstdout: #{out}"
     end
@@ -1819,6 +1826,8 @@ class TestValidateListCompleteness < Minitest::Test
       _out, err, code = run_validator("validate-list-completeness.sh", tmp)
       assert_equal 1, code
       assert_match(%r{✗ docs/SUMMARY\.md: missing ADR nav row for ADR-0001}, err)
+      assert_match(%r{✗ docs/SUMMARY\.md: missing PRD nav row for PRD-0001}, err)
+      assert_match(%r{✗ docs/SUMMARY\.md: missing OPP nav row for OPP-0001}, err)
     end
   end
 
@@ -1826,7 +1835,7 @@ class TestValidateListCompleteness < Minitest::Test
     # The fallback applies only when the root file is absent: a complete
     # docs/SUMMARY.md must not mask a root SUMMARY.md that lacks the row.
     Dir.mktmpdir do |tmp|
-      write_docs_rooted_consumer(tmp, summary_body: "* [ADR-0001: Test](adr/ADR-0001-test.md)\n",
+      write_docs_rooted_consumer(tmp, summary_body: DOCS_ROOTED_NAV,
                                       root_summary: "* [Something else](docs/adr/other.md)\n")
       _out, err, code = run_validator("validate-list-completeness.sh", tmp)
       assert_equal 1, code

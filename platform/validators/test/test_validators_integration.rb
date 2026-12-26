@@ -378,12 +378,17 @@ class TestValidatePlaceholders < Minitest::Test
   end
 
   def test_help_example_ignore_entry_format_excludes_the_file
-    # The --help example entry is a glob relative to the project root; prove
-    # that format is what the parser accepts.
+    # Take the example entry from --help itself (the indented line after
+    # "for example:") and prove the parser accepts it, so the help text and
+    # the parser cannot drift apart.
     Dir.mktmpdir do |tmpdir|
-      FileUtils.mkdir_p(File.join(tmpdir, "docs/reference"))
-      File.write(File.join(tmpdir, "docs/reference/date-format.md"), "Dates are written as YYYY-MM-DD.\n")
-      File.write(File.join(tmpdir, ".placeholder-ignore"), "docs/reference/date-format.md\n")
+      help, _err, _code = run_validator("validate-placeholders.sh", "--help")
+      entry = help[/for example:\n\s*\n\s+(\S+)\n/, 1]
+      refute_nil entry, "--help must show an example .placeholder-ignore entry"
+
+      FileUtils.mkdir_p(File.join(tmpdir, File.dirname(entry)))
+      File.write(File.join(tmpdir, entry), "Dates are written as YYYY-MM-DD.\n")
+      File.write(File.join(tmpdir, ".placeholder-ignore"), "#{entry}\n")
 
       out, err, code = run_validator("validate-placeholders.sh", tmpdir)
       assert_equal 0, code, "ignored file must not fail the scan. stdout: #{out} stderr: #{err}"
@@ -410,6 +415,17 @@ class TestValidateCatalogCounts < Minitest::Test
       assert_match(/checks the harness's own catalog counts and must be run from the harness repository root/, err)
       refute_match(/Catalog count drift detected/, err, "must not be reported as count drift")
       assert_equal 1, err.lines.count, "the wrong-root error must be a single line"
+    end
+  end
+
+  def test_root_missing_a_later_harness_directory_also_exits_two
+    # Every directory a recipe reads is checked, not only the first.
+    Dir.mktmpdir do |tmpdir|
+      FileUtils.mkdir_p(File.join(tmpdir, "platform/profiles"))
+
+      _out, err, code = run_validator("validate-catalog-counts.sh", tmpdir)
+      assert_equal 2, code, "stderr: #{err}"
+      assert_match(/✗ No platform\/validators directory under /, err)
     end
   end
 

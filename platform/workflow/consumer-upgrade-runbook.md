@@ -34,22 +34,27 @@ the full chain your CI invokes, from the paths your CI uses.
   (it exits `2` on this error), and search
   `<mount>/docs/project/change-log.md` for renames
   (for example, `data/relational-postgres` became `data/relational-sql`).
-- [ ] **Validators that assume the harness's own layout.** Two validators read
-  fixed paths under the root you pass them:
-  `validate-list-completeness.sh` reads `SUMMARY.md` at that root for its
-  ADR / PRD / OPP navigation checks (each runs when `docs/adr/`,
-  `docs/requirements/`, or `docs/opportunities/` exists) and does not read a
-  table of contents kept at `docs/SUMMARY.md`;
-  `validate-catalog-counts.sh` checks the harness's own catalog, is left out of
-  the consumer CI templates, and exits `2` when the root has no `platform/profiles`
-  directory.
-- [ ] **Checks that became always-on since your pin.** A validator that is not
-  gated on a module checks every project it is run against, whatever your
-  manifest selects, so a release can add a check your project has never been
-  held to.
-  [`validators/README.md`](../validators/README.md) marks these "Always-on".
-  List what changed between your pin and the target, then compare it with the
-  validators your CI runs:
+- [ ] **Validators that assume the harness's own layout.** Several validators
+  read fixed paths under the root you pass them. The ones confirmed on disk:
+  `validate-list-completeness.sh` reads `SUMMARY.md`, `docs/README.md` and
+  `docs/opportunities/candidates.md` at that root for its ADR / PRD / OPP index
+  checks (each runs when `docs/adr/`, `docs/requirements/`, or
+  `docs/opportunities/` exists) and does not read a table of contents kept at
+  `docs/SUMMARY.md`;
+  `validate-status-parity.sh` reads `docs/README.md` and
+  `docs/opportunities/candidates.md`;
+  `validate-module-stability.sh` and `validate-catalog-counts.sh` need the
+  harness's own `platform/` tree under the root and exit `2` without it.
+  None of these four is in the consumer CI templates. If your CI runs one
+  anyway, run it the same way locally before you commit the bump. This list
+  is not complete; treat any validator you have added beyond the templates
+  the same way.
+- [ ] **Checks that changed or were added since your pin.** A validator that is
+  not gated on a module checks every project it is run against, whatever your
+  manifest selects, so a release can tighten a check your project already runs
+  or add one it has never been held to. No label in the harness reliably marks
+  which validators those are, so compare directly: list what changed between
+  your pin and the target, then read the diff for each validator your CI runs:
 
   ```bash
   git -C <mount> diff --stat <current-tag> v0.X.Y -- platform/validators/ platform/templates/ci/

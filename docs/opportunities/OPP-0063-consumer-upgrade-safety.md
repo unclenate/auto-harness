@@ -103,8 +103,8 @@ F1 and F2 wait on open questions 1 and 2.
 - **F3.** `validate-catalog-counts.sh` now exits 2 with a one-line message when the root it is given has no
   `platform/` directory. The symptom was not what this record says. Run against such a root, the old script
   printed nothing and exited 1: its first `find` failed and the shell options ended the script. It did not
-  print count mismatches. The guard checks for `platform/profiles`, so a root with an empty
-  `platform/` directory, which failed the same silent way, gets the same message.
+  print count mismatches. The guard checks every directory a count is
+  read from, because a root with some of them and not others failed the same silent way.
 - **F4.** The pattern is unchanged. `--help` now says that a document which legitimately contains
   `YYYY-MM-DD` or a `[[TOKEN]]` example belongs in `.placeholder-ignore`, with an example entry, and a failing
   run prints one hint line saying the same.
@@ -112,6 +112,15 @@ F1 and F2 wait on open questions 1 and 2.
   validators that assume the harness's own layout, and checks that became always-on. It says only what was
   confirmed on disk. This record's "9 of 14 validators crash" was not reproduced and is not in the runbook;
   what was reproduced is that `validate-module-graph.sh` exits 2 on a manifest that names the old module.
+- **An independent review of the change found five things, corrected before merge.** The checklist said
+  the validators README marks always-on checks; it labels three, none of which a consumer's CI runs, so the
+  checklist now tells readers to compare the diff directly. It said two validators read fixed paths; at
+  least four do, and they are now named. `bootstrap-quickstart.md` and `troubleshooting.md` told consumers to
+  run the count validator and expect exit 0; both now say it is for the harness repository only. The guard
+  covered one missing directory and not the others. And one new test did not depend on the help text it
+  claimed to check.
+- **This record's header and F3 text are left as filed.** The header says F1 to F4 were re-derived against
+  the validators on disk; for F3 the symptom recorded was not the one observed, as noted above.
 - **Found and not fixed.** The runbook's step 1 says breaking changes are listed under a "Breaking Changes"
   heading in `CHANGELOG.md`. The module rename behind F2 is not there; it is only in
   `docs/project/change-log.md`. The checklist points readers to that file. Whether renames should also be

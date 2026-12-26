@@ -291,7 +291,7 @@ The harness is **Bootstrap Complete** when the full validator chain exits 0 and 
 5. `validate-agent-pack.sh` exits 0
 6. `validate-companions.sh` exits 0
 7. `validate-doc-references.sh` exits 0
-8. `validate-catalog-counts.sh` exits 0
+8. `validate-catalog-counts.sh` exits 0 — in the harness repository only. It checks the harness's own catalog and exits 2 in a project that does not contain the harness's `platform/` tree; skip it there
 9. `validate-list-completeness.sh` exits 0
 10. `validate-trust-tier.sh` exits 0
 11. `validate-sensitive-paths.sh` exits 0

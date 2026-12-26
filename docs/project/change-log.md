@@ -15,8 +15,8 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 Three of OPP-0063's five findings needed no decision and are built.
 
-- `validate-catalog-counts.sh` exits 2 with a one-line message when the root it is given has no
-  `platform/profiles` directory. Before, it exited 1 and printed nothing.
+- `validate-catalog-counts.sh` exits 2 with a one-line message when the root it is given lacks any of the
+  harness directories it counts. Before, it exited 1 and printed nothing.
 - `validate-placeholders.sh` says in `--help`, and in one hint line when it fails, that a document which
   legitimately contains the date-format text or a double-bracket token example should be listed in `.placeholder-ignore`. What
   it matches is unchanged.
@@ -24,7 +24,12 @@ Three of OPP-0063's five findings needed no decision and are built.
   upgrade: renamed or removed modules, validators that assume the harness's own layout, and checks that
   became always-on.
 
-Six tests are added. No validator, module, skill or template is added, so no count changes.
+- `bootstrap-quickstart.md` and `troubleshooting.md` told consumer projects to run the count validator and
+  expect it to pass. Both now say it applies to the harness repository only.
+
+Seven tests are added. No validator, module, skill or template is added, so no count changes. An independent
+review of the first version found two untrue statements in the checklist and the two documents above; they
+are corrected in this change.
 
 Not done: an alias for the renamed `data/relational-postgres` module (F2) and a fix for validators that read
 `SUMMARY.md` only at the repository root (F1). Both wait on the maintainer's choice between the options the

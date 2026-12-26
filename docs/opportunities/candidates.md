@@ -330,11 +330,12 @@ references back to OPP-0008/0009/0010 record the convergence.*
   / ISO 19650-5) rather than brownfield-derived. Grounds the deep-domain
   framework harvest with a compound forcing artifact and a domain ×
   cross-cutting composition.
-- [OPP-0014](OPP-0014-polyglot-companion-services.md) *(proposed 2026-05-24)* —
+- [OPP-0014](OPP-0014-polyglot-companion-services.md) *(rejected 2026-12-26; proposed 2026-05-24)* —
   `domains/polyglot-services` module for companion-service pattern
-  (one language per service surface). Triggered by ccdaservice
-  Node.js companion in OpenEMR; recurs widely (Rails+Node,
-  Django+Lua, Go+Python).
+  (one language per service surface). Triggered by the ccdaservice
+  Node.js companion in OpenEMR. Disposed under its own rule: OpenEMR
+  retired that service upstream in October 2026 and no second
+  instance was recorded.
 - [OPP-0015](OPP-0015-regulated-compliance-test-kits.md) *(proposed 2026-05-24)*
   — `domains/regulated-compliance` module + compliance templates +
   `regulated-saas.yaml` composition. External compliance test-kit

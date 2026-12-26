@@ -11,6 +11,26 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-26 — Backlog re-read: OPP-0014 rejected; four stale statements corrected
+
+All sixteen open opportunity records were re-read against the repository and current outside sources before
+choosing what to build next. This change records the parts of the result that need no build.
+
+- **OPP-0014 (polyglot companion services) is rejected** under the rule it set for itself. Its only evidence,
+  OpenEMR's Node companion service, was retired upstream in October 2026, and no second instance was recorded.
+  Nothing had been built under it.
+- **Three shipped files said `validate-coordination-verdicts.sh` runs.** It was proposed in OPP-0052 and never
+  built. `docs/architecture/stigmergy.md`, the `harness-governance` skill, and a comment in
+  `validate-observation-hygiene.sh` now say it is proposed. The architecture note also named a module home,
+  `management/coordination`, that does not exist.
+- **OPP-0062's rows in the two indexes** repeated two claims its own hold review of 2026-11-19 withdrew. They
+  now give the reasons for the deferral and what it waits on.
+- **The roadmap's "v0.8.0 — OpenEMR Brownfield Catalog Phase 1" section** now opens with a dated note saying
+  what was and was not built, and that its estimate should not be relied on.
+
+No status other than OPP-0014's changes. The order proposed for the remaining records, and the decisions
+several of them wait on, were reported to the maintainer and are not recorded as decided here.
+
 ## 2026-12-25 — Operating principle § 13 added: name the source of every outside fact
 
 Adds § 13 to `docs/operating-principles.md`, the section OPP-0076 proposed. When a record states a version, a

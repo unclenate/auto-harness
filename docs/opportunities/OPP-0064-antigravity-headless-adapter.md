@@ -6,8 +6,8 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # OPP-0064 — AntiGravity headless (`agy`) CLI: correct the stale "no headless CLI" claim + a non-native adapter
 
-**Status:** proposed
-**Owner:** @unclenate · **Created:** 2026-09-16 · **Last Updated:** 2026-12-26 *(F1–F3 built from the vendor's current documentation; F4 still deferred)*
+**Status:** accepted
+**Owner:** @unclenate · **Created:** 2026-09-16 · **Last Updated:** 2026-12-26 *(accepted; F1–F3 built from the vendor's current documentation; F4 still deferred)*
 **Confidence:** high (F1 — the doc staleness is confirmed against AntiGravity's own headless docs and the
 `google-antigravity/antigravity-cli` issue tracker); medium (F2/F3 framing is sound); low-to-medium (F4 — the
 exact adapter argv is a live-run detail, and the official docs already **contradict** several of the reported
@@ -136,7 +136,7 @@ enrichments to the adapter-contract; **F4 implementation is deferred pending a l
 argv form and the undocumented flags.** Advancing to `accepted` requires a decision on the four open
 questions, above all the bundle-or-split call.
 
-**2026-12-26 — F1, F2 and F3 built; status stays `proposed`.** The maintainer asked for the backlog to be
+**2026-12-26 — F1, F2 and F3 built; accepted by the maintainer the same day, with F4 still deferred.** The maintainer asked for the backlog to be
 re-read and worked through, and the split question was settled in practice: the three documentation findings
 went ahead and F4 did not.
 

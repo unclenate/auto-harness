@@ -32,7 +32,8 @@ not read the error stream, so it would still report a quietly refused run as don
 process spawn, in `smoke_live.py`, already had a 180-second limit; an adopter's own invoker gets none from
 the runner, which the README now states.
 
-No adapter for the tool is built, and OPP-0064 stays `proposed` with its fourth finding deferred.
+No adapter for the tool is built. OPP-0064 is accepted, by the maintainer's decision the same day, with its
+fourth finding (the adapter) still deferred until a live run of the tool.
 
 ## 2026-12-25 — Operating principle § 13 added: name the source of every outside fact
 

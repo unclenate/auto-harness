@@ -18,7 +18,7 @@ Three of OPP-0063's five findings needed no decision and are built.
 - `validate-catalog-counts.sh` exits 2 with a one-line message when the root it is given has no `platform/`
   directory. Before, it exited 1 and printed nothing.
 - `validate-placeholders.sh` says in `--help`, and in one hint line when it fails, that a document which
-  legitimately contains `YYYY-MM-DD` or a `[[TOKEN]]` example should be listed in `.placeholder-ignore`. What
+  legitimately contains the date-format text or a double-bracket token example should be listed in `.placeholder-ignore`. What
   it matches is unchanged.
 - `platform/workflow/consumer-upgrade-runbook.md` opens with a checklist of three things to check before an
   upgrade: renamed or removed modules, validators that assume the harness's own layout, and checks that

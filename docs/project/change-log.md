@@ -41,7 +41,8 @@ are corrected in this change.
 - **No alias is added for `data/relational-postgres`**, by the maintainer's decision: the projects it broke
   have already moved. The July rename is now recorded in `CHANGELOG.md`.
 
-OPP-0063 stays `proposed`; whether to mark it accepted now that it is built is the maintainer's call.
+OPP-0063 is accepted, by the maintainer's decision the same day. No PRD: the record was the design and the
+build is in this change.
 
 ## 2026-12-25 — Operating principle § 13 added: name the source of every outside fact
 

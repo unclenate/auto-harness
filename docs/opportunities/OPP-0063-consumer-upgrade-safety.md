@@ -6,8 +6,8 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # OPP-0063 — Consumer-upgrade safety: compat affordances for breaking changes and layout-agnostic validators
 
-**Status:** proposed
-**Owner:** @unclenate · **Created:** 2026-09-16 · **Last Updated:** 2026-12-26 *(all five findings addressed; F2 as a going-forward rule, with no retroactive alias)*
+**Status:** accepted
+**Owner:** @unclenate · **Created:** 2026-09-16 · **Last Updated:** 2026-12-26 *(accepted; all five findings addressed, F2 as a going-forward rule with no retroactive alias)*
 **Confidence:** high (F1–F4 re-derived against the real validators on disk; F2 is an unambiguous
 breaking-change defect); medium (the exact fix shape for each finding is a review choice)
 **Parent:** OPP-0025 (consumer integration smoke-test) · relates PRD-0033 (relational-sql rename),
@@ -97,7 +97,7 @@ PR and the F5 runbook edit — or a single bundled hardening PR if scoped togeth
 requires a decision on the four open questions below. No transport, trust-tier, or control-schema change is
 implied.
 
-**2026-12-26 — all five findings addressed; status stays `proposed`.** F3, F4 and F5 needed no decision.
+**2026-12-26 — all five findings addressed; accepted by the maintainer the same day.** F3, F4 and F5 needed no decision.
 The maintainer then chose the options for F1 and F2 (open questions 1 and 2) the same day.
 
 - **F3.** `validate-catalog-counts.sh` now exits 2 with a one-line message when the root it is given has no

@@ -11,6 +11,26 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-26 — Two diff-based validators were skipping on every pull request in CI; fixed
+
+`validate-observation-hygiene.sh` and `validate-knowledge-redaction.sh` compare a pull request with its base
+branch. Both looked only for a local branch with the base's name. A pull-request checkout in CI has only
+`origin/<base>`, so both printed a note, skipped, and exited 0. Their steps showed as passed without checking
+anything. Found on 2026-12-26 in the CI log of a pull request and confirmed in a second run; a reviewer reports the
+same lines in a run from 2026-12-14. How far back it goes was not traced.
+
+Both now fall back to `origin/<base>`. `validate-lane-integrity.sh` had the same lookup and gets the same
+fallback; it is not run in this repository's CI.
+
+The workflow sets `HARNESS_REQUIRE_BASE=1` on the two steps. With it, a base that cannot be resolved is exit
+2. Without it, as on a developer's machine, the validators still skip with a note. This is a behaviour change
+for a consumer only if they set the variable.
+
+Three tests build a repository in the shape CI has (a remote-tracking base and no local branch) and check
+that a bad record is caught and that the required-base setting refuses to skip.
+
+Until this merges, the "passed" result for those two steps on any pull request means only that the step ran.
+
 ## 2026-12-25 — Operating principle § 13 added: name the source of every outside fact
 
 Adds § 13 to `docs/operating-principles.md`, the section OPP-0076 proposed. When a record states a version, a

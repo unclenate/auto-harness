@@ -1387,6 +1387,44 @@ class TestValidateObservationHygiene < Minitest::Test
       assert_match(/Severity/, err)
     end
   end
+
+  # A pull-request checkout in CI has no local branch for the base, only
+  # refs/remotes/origin/<base>. Until 2026-12-26 the validator looked for the
+  # local name only and skipped (exit 0) on every pull request.
+  def make_pr_checkout_shape(tmp)
+    system("git -C #{tmp} update-ref refs/remotes/origin/main main")
+    system("git -C #{tmp} branch -q -D main")
+  end
+
+  def test_base_resolved_from_remote_tracking_ref_when_no_local_branch
+    skip "git not installed" unless GIT_AVAILABLE
+    Dir.mktmpdir do |tmp|
+      build_repo(tmp, NEW_OFF_ENUM_RECORD)
+      make_pr_checkout_shape(tmp)
+      out, err, code = run_validator(
+        "validate-observation-hygiene.sh", HARNESS_MANIFEST, tmp, "main"
+      )
+      assert_equal 1, code,
+                   "with only origin/main present the new record must still be linted. stdout: #{out} stderr: #{err}"
+      refute_match(/skipping/, out)
+    end
+  end
+
+  def test_unresolvable_base_skips_by_default_but_fails_when_required
+    skip "git not installed" unless GIT_AVAILABLE
+    Dir.mktmpdir do |tmp|
+      build_repo(tmp, NEW_OFF_ENUM_RECORD)
+      script = File.join(SCRIPT_DIR, "validate-observation-hygiene.sh")
+
+      out, _err, code = run_validator("validate-observation-hygiene.sh", HARNESS_MANIFEST, tmp, "no-such-base")
+      assert_equal 0, code
+      assert_match(/skipping/, out)
+
+      _out, err, status = Open3.capture3({ "HARNESS_REQUIRE_BASE" => "1" }, "bash", script, HARNESS_MANIFEST, tmp, "no-such-base")
+      assert_equal 2, status.exitstatus, "CI sets HARNESS_REQUIRE_BASE=1: an unresolvable base must not pass. stderr: #{err}"
+      assert_match(/refusing to skip/, err)
+    end
+  end
 end
 
 # ---------------------------------------------------------------------------
@@ -2723,7 +2761,27 @@ class TestValidateKnowledgeRedaction < Minitest::Test
         out, _err, code = run_validator("validate-knowledge-redaction.sh", tmp, "nonexistent-ref")
         assert_equal 0, code, "missing base ref must exit 0 with info"
         assert_match(/Base branch nonexistent-ref not present|skipping/, out)
+
+        script = File.join(SCRIPT_DIR, "validate-knowledge-redaction.sh")
+        _o, err, status = Open3.capture3({ "HARNESS_REQUIRE_BASE" => "1" }, "bash", script, tmp, "nonexistent-ref")
+        assert_equal 2, status.exitstatus, "CI sets HARNESS_REQUIRE_BASE=1: an unresolvable base must not pass"
+        assert_match(/refusing to skip/, err)
       end
+    end
+  end
+
+  def test_base_resolved_from_remote_tracking_ref_when_no_local_branch
+    # The pull-request checkout shape: origin/main exists, local main does not.
+    with_git_fixture(
+      watched_file: "docs/knowledge/shared-observations.md",
+      baseline: "# Existing\n",
+      new_line: "- New observation about Tula's safety patterns.",
+    ) do |tmp|
+      system("git update-ref refs/remotes/origin/main main")
+      system("git branch -q -D main")
+      out, err, code = run_validator("validate-knowledge-redaction.sh", "--block", tmp, "main")
+      assert_equal 1, code, "with only origin/main present the new line must still be scanned. stdout: #{out} stderr: #{err}"
+      assert_match(/consumer-name 'Tula'/, err)
     end
   end
 

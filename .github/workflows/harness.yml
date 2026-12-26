@@ -96,6 +96,8 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
+          # Fail (exit 2) if the base cannot be resolved, never skip silently.
+          HARNESS_REQUIRE_BASE: "1"
         run: bash platform/validators/validate-knowledge-redaction.sh . "$BASE_REF"
 
       - name: Validate observation hygiene
@@ -108,6 +110,8 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
+          # Fail (exit 2) if the base cannot be resolved, never skip silently.
+          HARNESS_REQUIRE_BASE: "1"
         run: bash platform/validators/validate-observation-hygiene.sh harness.manifest.yaml . "$BASE_REF"
 
       - name: Validate SAST coverage

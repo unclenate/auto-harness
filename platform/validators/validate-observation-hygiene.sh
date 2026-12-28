@@ -6,8 +6,8 @@
 # validate-observation-hygiene.sh — Lint newly-added shared observations
 # against the ADR-0002 Observation Structure. The knowledge-ledger
 # instance of the structured-agent-ledger gate (see
-# docs/architecture/stigmergy.md § 4); the verdict-ledger instance is
-# validate-coordination-verdicts.sh (OPP-0052).
+# docs/architecture/stigmergy.md § 4). A verdict-ledger instance,
+# validate-coordination-verdicts.sh, is proposed in OPP-0052 and not built.
 #
 # Why this exists:
 #   management/knowledge-capture already enforces that a shared

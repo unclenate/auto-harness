@@ -6,8 +6,8 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # OPP-0065 — Govern the ruvnet/claude-flow (`ruflo`) runtime as a non-native adapter + positioning artifact
 
-**Status:** proposed
-**Owner:** @unclenate · **Created/Updated:** 2026-09-23
+**Status:** deferred
+**Owner:** @unclenate · **Created:** 2026-09-23 · **Last Updated:** 2026-12-26 *(deferred: no adopter, and the central claim needs re-deriving)*
 **Confidence:** high (the layer classification and the license/footprint facts are agent-verified against
 ruflo's own repo, README, LICENSE, and package.json); medium (the exact adapter scope and whether to publish
 the positioning artifact externally are review choices)
@@ -116,3 +116,19 @@ names/hostnames are carried into this record.
 Design-only, `proposed`. No transport, trust-tier, or control-schema change; no runtime dependency added.
 Advancing to `accepted` requires a decision on the four open questions — above all the sequence (positioning
 vs adapter first) and confirmation that governance stays dependency-free with ruflo as a governed target.
+
+**2026-12-26 (proposed → deferred)**, by the maintainer's decision after the backlog re-read.
+
+- **Nobody is asking for it.** The record came from research agents, not from a project that runs this
+  runtime under the harness. Operating principle § 9 treats an unnamed adopter as none.
+- **Its central claim no longer holds as written.** The record says the runtime has no human-ratified
+  policy or approval gate. Its README, read from the project's repository on 2026-12-26, describes
+  permission levels (`read`, `write`, `manage`, `full`) with `ask` or `auto` approval, and says "Actions
+  above the selected level are refused." How that works was not examined beyond the README. A positioning
+  piece written from this record would be wrong.
+- **Other facts that moved**, read from the npm registry on 2026-12-25: the `claude-flow` package is at
+  3.88.1 (the record says 3.44.0), its core dependencies are no longer pinned to alpha builds, and a
+  separate `ruflo` package now exists.
+
+**Waits on:** a project that runs this runtime and wants it governed. Before anything is built or published,
+re-read the runtime's permission model and rewrite the thesis from it.

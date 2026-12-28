@@ -131,8 +131,8 @@ above as written. Nothing under this record has been built.
 **What a re-read on 2026-12-25 found.** The ground changed after this record was filed. The
 `management/agent-coordination` module shipped, owns `docs/coordination/`, and defines a `verdict` message
 with a different vocabulary (`approve`, `reject`, `revise`) from the one sketched here. Three shipped files
-described this record's validator as running; pull request 281 corrects them, and the PRD's first stage
-lists them again in case that has not merged. The `management/coordination`
+described this record's validator as running; they now say it is specified and not built, and the PRD's
+first stage lists them again. The `management/coordination`
 module named as a possible home does not exist.
 
 **What the PRD changes.** It places the ledger in `management/agent-coordination`, adopts the shipped

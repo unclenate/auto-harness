@@ -341,8 +341,8 @@ and the rule that a task id is minted only in a review request.
 ## Open Questions
 
 1. **Module home.** This PRD chooses `management/agent-coordination`. If the first adopter wants the ledger
-   and not the bus, splitting it out later is a module-id change, which the rename rule proposed in pull
-   request 283 (not merged when this was written) would treat as breaking. Decide before Stage 1 merges.
+   and not the bus, splitting it out later is a module-id change, which the rename rule in
+   `platform/workflow/release-and-versioning.md` treats as breaking. Decide before Stage 1 merges.
 2. **Is one provider per file enough.** Two reviewers from the same provider, in different sessions or with
    different models, share a round sequence. That is acceptable while the question is "was there an
    independent provider"; it would not be if a project wants to count reviewers.

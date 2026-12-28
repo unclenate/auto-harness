@@ -215,7 +215,7 @@ other, so it cannot exercise the different-provider rule. Stage 1 may ship and t
 
 ### Stage 2 — Validator
 
-- `platform/validators/validate-coordination-verdicts.sh`, the twenty-ninth validator. Interface:
+- `platform/validators/validate-coordination-verdicts.sh`, the thirtieth validator. Interface:
   `[<manifest>] [<project-root>] [<base-branch>]`, and `--help`; exit 0, 1 or 2. Bash that delegates to inline
   Ruby with the standard library's JSON parser. No new dependency. No JSON Schema file is read at run time.
 - **Two scopes, stated separately.** Shape and name rules apply to verdict and request files added in the

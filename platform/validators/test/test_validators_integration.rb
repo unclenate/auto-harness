@@ -4362,3 +4362,552 @@ class TestValidateCryptoInventory < Minitest::Test
     assert_match(/File not found/, err)
   end
 end
+
+# ---------------------------------------------------------------------------
+# validate-eval-strategy.sh
+#
+# Declaration-only check for management/eval-gated-testing, in the shape of
+# validate-sast-coverage.sh: --scan-file fixtures for the field rules, and
+# temporary projects for main mode (gating, files that must exist on disk).
+# The validator executes nothing, so no test needs an eval runner.
+#
+# Posture under test: a declaration that is present but malformed is exit 1;
+# a declaration that is absent is a warning and exit 0, or exit 1 with --block.
+# ---------------------------------------------------------------------------
+class TestValidateEvalStrategy < Minitest::Test
+  HARNESS_ROOT = File.expand_path("..", PLATFORM_DIR)
+  EVAL_FIXTURES_DIR = File.join(
+    PLATFORM_DIR, "validators", "test", "fixtures", "eval-strategy"
+  )
+  SCRIPT = "validate-eval-strategy.sh".freeze
+
+  # fixture => [expected exit, pattern stderr must match (nil for a pass)]
+  FIXTURE_EXPECTATIONS = {
+    "valid.md"                       => [0, nil],
+    "valid-with-thresholds.md"       => [0, nil],
+    "valid-unquoted-version.md"      => [1, /'runnerVersion:' must be a quoted string \(got Float: 1\.4\)/],
+    "missing-runner.md"              => [1, /missing required field 'runner:'/],
+    "placeholder-runner.md"          => [1, /'runner:' is an unfilled placeholder/],
+    "unquoted-placeholder-runner.md" => [1, /'runner:' is an unfilled placeholder/],
+    "missing-runner-version.md"      => [1, /missing required field 'runnerVersion:'/],
+    "empty-runner-version.md"        => [1, /missing required field 'runnerVersion:'/],
+    "latest-runner-version.md"       => [1, /'runnerVersion: latest' is not a pinned version/],
+    "latest-caps-runner-version.md"  => [1, /'runnerVersion: LATEST' is not a pinned version/],
+    "wildcard-runner-version.md"     => [1, /'runnerVersion: \*' is not a pinned version/],
+    "range-runner-version.md"        => [1, /'runnerVersion: \^1\.2\.0' is not a pinned version/],
+    "missing-ci-workflow.md"         => [1, /missing required field 'ciWorkflow:'/],
+    "absolute-ci-workflow.md"        => [1, /'ciWorkflow: \/etc\/passwd' must be a repository-relative path/],
+    "dotdot-ci-workflow.md"          => [1, /'ciWorkflow: .*' must not contain a '\.\.' segment/],
+    "missing-gates-on.md"            => [1, /missing required field 'gatesOn:'/],
+    "empty-gates-on.md"              => [1, /'gatesOn:' must have at least one entry/],
+    "scalar-gates-on.md"             => [1, /'gatesOn:' must be a list/],
+    "unknown-gates-on.md"            => [1, /'gatesOn\[1\]: on-demand' is not a known gate event/],
+    "absolute-thresholds-file.md"    => [1, /'thresholdsFile: .*' must be a repository-relative path/],
+    "dotdot-thresholds-file.md"      => [1, /'thresholdsFile: .*' must not contain a '\.\.' segment/],
+    "partial-declaration.md"         => [1, /3 field error\(s\)/],
+    "unclosed-frontmatter.md"        => [1, /could not locate closing '---' fence/],
+    "bad-yaml.md"                    => [1, /YAML frontmatter parse error/]
+  }.freeze
+
+  # Declaration absent: advisory by default, exit 1 with --block.
+  ABSENT_FIXTURES = %w[no-declaration.md unrelated-frontmatter.md empty-frontmatter.md].freeze
+
+  MANIFEST = <<~YAML
+    schemaVersion: 1
+    project:
+      id: eval-fixture
+      name: Eval Fixture
+      maturity: prototype
+      criticality: low
+    modules:
+      core:
+        - kernel/base
+      delivery:
+        - prototype
+      management:
+        - eval-gated-testing
+      agents:
+        - base
+    overrides:
+      requiredArtifacts: []
+      disabledValidations: []
+  YAML
+
+  DECLARATION = <<~YAML
+    runner: inspect-ai
+    runnerVersion: "0.3.57"
+    ciWorkflow: .github/workflows/evals.yml
+    gatesOn:
+      - pull-request
+  YAML
+
+  def fixture(name)
+    File.join(EVAL_FIXTURES_DIR, name)
+  end
+
+  # Build a temporary project that activates the module, yield its root, and
+  # run the validator against it in main mode. `strategy: nil` writes no
+  # eval-strategy.md; `files` are created empty.
+  def in_project(strategy:, files: [".github/workflows/evals.yml"], manifest: MANIFEST)
+    Dir.mktmpdir do |tmp|
+      File.write(File.join(tmp, "harness.manifest.yaml"), manifest)
+      if strategy
+        FileUtils.mkdir_p(File.join(tmp, "docs", "testing"))
+        File.write(File.join(tmp, "docs", "testing", "eval-strategy.md"), strategy)
+      end
+      files.each do |rel|
+        FileUtils.mkdir_p(File.dirname(File.join(tmp, rel)))
+        File.write(File.join(tmp, rel), "")
+      end
+      yield tmp
+    end
+  end
+
+  def main(tmp, *flags)
+    run_validator(SCRIPT, *flags, File.join(tmp, "harness.manifest.yaml"), tmp)
+  end
+
+  def strategy(declaration = DECLARATION)
+    "---\n#{declaration}---\n\n# Eval Strategy\n\nProse.\n"
+  end
+
+  # --- gating -------------------------------------------------------------
+
+  def test_runs_clean_against_harness_repo
+    manifest = File.join(HARNESS_ROOT, "harness.manifest.yaml")
+    out, err, code = run_validator(SCRIPT, manifest, HARNESS_ROOT)
+    assert_equal 0, code, "Module-inactive path must exit 0. stderr: #{err}"
+    assert_match(/skipped/, out)
+    assert_match(/not active/, out)
+  end
+
+  def test_inactive_module_is_skipped_even_with_block
+    out, err, code = run_validator(SCRIPT, "--block", fixture_manifest("valid-prototype"), fixture_project("valid-prototype"))
+    assert_equal 0, code, "stderr: #{err}"
+    assert_match(/skipped \(management\/eval-gated-testing not active\)/, out)
+  end
+
+  def test_manifest_override_disables_the_check
+    manifest = MANIFEST.sub("disabledValidations: []", "disabledValidations: [eval-strategy]")
+    in_project(strategy: nil, manifest: manifest) do |tmp|
+      out, err, code = main(tmp, "--block")
+      assert_equal 0, code, "stderr: #{err}"
+      assert_match(/disabled by manifest override/, out)
+    end
+  end
+
+  # --- --scan-file fixtures -------------------------------------------------
+
+  def test_every_fixture_has_expected_exit_and_names_the_field
+    FIXTURE_EXPECTATIONS.each do |name, (expected_code, pattern)|
+      assert File.exist?(fixture(name)), "Fixture missing: #{name}"
+      out, err, code = run_validator(SCRIPT, "--scan-file", fixture(name))
+      assert_equal expected_code, code,
+                   "#{name} expected exit #{expected_code}, got #{code}. stderr: #{err}"
+      if pattern
+        assert_match(pattern, err, "#{name} must name the problem. stderr: #{err}")
+      else
+        assert_match(/✓ Eval strategy validation passed/, out)
+        assert_empty err, "#{name} must pass without warnings"
+      end
+    end
+  end
+
+  def test_every_fixture_file_is_covered_by_a_test
+    on_disk = Dir[File.join(EVAL_FIXTURES_DIR, "*.md")].map { |p| File.basename(p) } - ["README.md"]
+    assert_equal on_disk.sort, (FIXTURE_EXPECTATIONS.keys + ABSENT_FIXTURES).sort
+  end
+
+  def test_present_but_malformed_fails_with_or_without_block
+    %w[latest-runner-version.md unknown-gates-on.md dotdot-ci-workflow.md].each do |name|
+      [[], ["--block"]].each do |flags|
+        _out, _err, code = run_validator(SCRIPT, "--scan-file", fixture(name), *flags)
+        assert_equal 1, code, "#{name} #{flags.inspect} must exit 1"
+      end
+    end
+  end
+
+  def test_valid_declaration_passes_with_block
+    out, err, code = run_validator(SCRIPT, "--scan-file", fixture("valid.md"), "--block")
+    assert_equal 0, code, "stderr: #{err}"
+    assert_match(/runner=inspect-ai, runnerVersion=0\.3\.57, ciWorkflow=\.github\/workflows\/evals\.yml, gatesOn=pull-request\+scheduled/, out)
+    assert_match(/nothing was run/, out)
+  end
+
+  def test_unknown_gate_surfaces_the_allowed_events
+    _out, err, _code = run_validator(SCRIPT, "--scan-file", fixture("unknown-gates-on.md"))
+    %w[pull-request merge scheduled].each do |event|
+      assert_match(/pick from: .*#{Regexp.escape(event)}/, err)
+    end
+  end
+
+  def test_each_floating_version_is_rejected
+    ["latest", "stable", "main", "master", "HEAD", "nightly", "next", "edge", "current", "1.*", "~1.2",
+     ">=1.0", "<2", "1.x", "1.4.x", "1.+", "1.2 - 1.4", "1.2 || 1.3", "1.2,<2", "latest-stable",
+     "main-2024", "develop", "trunk", "lts", "origin/main", "refs/heads/main", "HEAD~1", "runner:latest",
+     "ghcr.io/org/runner:latest", "1.0-SNAPSHOT", "TBD", "unpinned", "none", "x", "!=1.0"].each do |v|
+      Dir.mktmpdir do |tmp|
+        path = File.join(tmp, "eval-strategy.md")
+        File.write(path, strategy(DECLARATION.sub('"0.3.57"', "\"#{v}\"")))
+        _out, err, code = run_validator(SCRIPT, "--scan-file", path)
+        assert_equal 1, code, "runnerVersion #{v.inspect} must be rejected. stderr: #{err}"
+        assert_match(/is not a pinned version/, err)
+      end
+    end
+  end
+
+  def test_exact_versions_are_accepted
+    ["1.4.2", "v2.0.0", "0.9.0-rc.1", "1.0.0-beta.2", "1.2.3-canary.5", "1.4.2+build5", "2026.12.1", "3f2a9c1",
+     "==1.4.2", "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+     "ghcr.io/org/runner:1.4.2"].each do |v|
+      Dir.mktmpdir do |tmp|
+        path = File.join(tmp, "eval-strategy.md")
+        File.write(path, strategy(DECLARATION.sub('"0.3.57"', "\"#{v}\"")))
+        _out, err, code = run_validator(SCRIPT, "--scan-file", path)
+        assert_equal 0, code, "runnerVersion #{v.inspect} must be accepted. stderr: #{err}"
+      end
+    end
+  end
+
+  def test_the_shipped_template_is_a_declaration_that_fails_until_filled
+    template = File.join(PLATFORM_DIR, "templates", "testing", "eval-strategy.md")
+    _out, err, code = run_validator(SCRIPT, "--scan-file", template)
+    assert_equal 1, code, "an unfilled template must not pass. stderr: #{err}"
+    %w[runner runnerVersion ciWorkflow gatesOn].each do |field|
+      assert_match(/'#{field}:' is an unfilled placeholder/, err)
+    end
+  end
+
+  # --- declaration absent: advisory by default, exit 1 with --block ---------
+
+  def test_missing_declaration_is_advisory_by_default
+    ABSENT_FIXTURES.each do |name|
+      out, err, code = run_validator(SCRIPT, "--scan-file", fixture(name))
+      assert_equal 0, code, "#{name} must exit 0 without --block. stderr: #{err}"
+      assert_match(/⚠ .*no eval-gate declaration/, err)
+      assert_match(/advisory; not failing CI/, err)
+      assert_match(/Pass --block/, err)
+      refute_match(/passed/, out, "an absent declaration must not be reported as a pass")
+    end
+  end
+
+  def test_missing_declaration_fails_with_block
+    ABSENT_FIXTURES.each do |name|
+      _out, err, code = run_validator(SCRIPT, "--scan-file", fixture(name), "--block")
+      assert_equal 1, code, "#{name} must exit 1 with --block. stderr: #{err}"
+      assert_match(/✗ .*no eval-gate declaration/, err)
+      assert_match(/--block enabled/, err)
+    end
+  end
+
+  def test_main_mode_missing_declaration_is_advisory_then_blocks
+    # The upgrade case: module already active, strategy written before the
+    # declaration block existed.
+    in_project(strategy: File.read(fixture("no-declaration.md"))) do |tmp|
+      _out, err, code = main(tmp)
+      assert_equal 0, code, "an existing adopter must not fail on upgrade. stderr: #{err}"
+      assert_match(/⚠ docs\/testing\/eval-strategy\.md: no eval-gate declaration/, err)
+
+      _out, err, code = main(tmp, "--block")
+      assert_equal 1, code
+      assert_match(/--block enabled/, err)
+    end
+  end
+
+  # --- main mode: files on disk ---------------------------------------------
+
+  def test_main_mode_valid_declaration_passes
+    in_project(strategy: strategy) do |tmp|
+      out, err, code = main(tmp, "--block")
+      assert_equal 0, code, "stderr: #{err}"
+      assert_match(/✓ Eval strategy validation passed \(docs\/testing\/eval-strategy\.md: /, out)
+    end
+  end
+
+  def test_main_mode_missing_artifact_fails
+    in_project(strategy: nil) do |tmp|
+      _out, err, code = main(tmp)
+      assert_equal 1, code
+      assert_match(/Required artifact missing: docs\/testing\/eval-strategy\.md/, err)
+    end
+  end
+
+  def test_ci_workflow_missing_on_disk_fails_in_main_mode_only
+    in_project(strategy: strategy, files: []) do |tmp|
+      _out, err, code = main(tmp)
+      assert_equal 1, code
+      assert_match(/'ciWorkflow: \.github\/workflows\/evals\.yml' does not exist under the project root/, err)
+
+      # The same file in --scan-file mode: shape only, existence not checked.
+      _out, err, code = run_validator(SCRIPT, "--scan-file", File.join(tmp, "docs", "testing", "eval-strategy.md"))
+      assert_equal 0, code, "--scan-file must not check that ciWorkflow exists. stderr: #{err}"
+    end
+  end
+
+  def test_ci_workflow_that_is_a_directory_fails
+    in_project(strategy: strategy(DECLARATION.sub(".github/workflows/evals.yml", ".github/workflows"))) do |tmp|
+      _out, err, code = main(tmp)
+      assert_equal 1, code
+      assert_match(/'ciWorkflow: \.github\/workflows' does not exist/, err)
+    end
+  end
+
+  def test_thresholds_file_must_exist_when_declared
+    declared = DECLARATION + "thresholdsFile: docs/testing/grader-thresholds.md\n"
+    in_project(strategy: strategy(declared)) do |tmp|
+      _out, err, code = main(tmp)
+      assert_equal 1, code
+      assert_match(/'thresholdsFile: docs\/testing\/grader-thresholds\.md' does not exist/, err)
+    end
+    in_project(strategy: strategy(declared),
+               files: [".github/workflows/evals.yml", "docs/testing/grader-thresholds.md"]) do |tmp|
+      out, err, code = main(tmp)
+      assert_equal 0, code, "stderr: #{err}"
+      assert_match(/thresholdsFile=docs\/testing\/grader-thresholds\.md/, out)
+    end
+  end
+
+  def test_path_escape_is_rejected_even_when_the_target_exists
+    # The file exists, outside the project: only the path-escape check can
+    # reject it, not the exists-on-disk check.
+    Dir.mktmpdir do |outer|
+      File.write(File.join(outer, "evals.yml"), "")
+      project = File.join(outer, "project")
+      FileUtils.mkdir_p(File.join(project, "docs", "testing"))
+      File.write(File.join(project, "harness.manifest.yaml"), MANIFEST)
+      strategy_path = File.join(project, "docs", "testing", "eval-strategy.md")
+
+      File.write(strategy_path, strategy(DECLARATION.sub(".github/workflows/evals.yml", "../evals.yml")))
+      _out, err, code = main(project)
+      assert_equal 1, code, "a '..' path to an existing file must be rejected"
+      assert_match(/must not contain a '\.\.' segment/, err)
+
+      File.write(strategy_path, strategy(DECLARATION.sub(".github/workflows/evals.yml", File.join(outer, "evals.yml"))))
+      _out, err, code = main(project)
+      assert_equal 1, code, "an absolute path to an existing file must be rejected"
+      assert_match(/must be a repository-relative path/, err)
+    end
+  end
+
+  def test_symlink_out_of_the_project_is_rejected
+    Dir.mktmpdir do |outer|
+      File.write(File.join(outer, "evals.yml"), "")
+      project = File.join(outer, "project")
+      FileUtils.mkdir_p(File.join(project, "docs", "testing"))
+      FileUtils.mkdir_p(File.join(project, ".github", "workflows"))
+      File.write(File.join(project, "harness.manifest.yaml"), MANIFEST)
+      File.write(File.join(project, "docs", "testing", "eval-strategy.md"), strategy)
+      File.symlink(File.join(outer, "evals.yml"), File.join(project, ".github", "workflows", "evals.yml"))
+
+      _out, err, code = main(project)
+      assert_equal 1, code
+      assert_match(/resolves outside the project root/, err)
+    end
+  end
+
+  def test_nothing_is_executed_or_read_from_the_workflow_file
+    # A workflow file that cannot be read still satisfies the check: the
+    # validator only asks whether it exists.
+    skip "root can read any file" if Process.uid.zero?
+    in_project(strategy: strategy) do |tmp|
+      workflow = File.join(tmp, ".github", "workflows", "evals.yml")
+      File.chmod(0o000, workflow)
+      begin
+        _out, err, code = main(tmp)
+        assert_equal 0, code, "an unreadable workflow file must still pass. stderr: #{err}"
+      ensure
+        File.chmod(0o644, workflow)
+      end
+    end
+  end
+
+  def test_declared_workflow_is_never_executed
+    skip "needs a POSIX shell" unless File.exist?("/bin/sh")
+    in_project(strategy: strategy) do |tmp|
+      marker = File.join(tmp, "ran")
+      workflow = File.join(tmp, ".github", "workflows", "evals.yml")
+      File.write(workflow, "#!/bin/sh\ntouch #{marker}\n")
+      File.chmod(0o755, workflow)
+      _out, err, code = main(tmp)
+      assert_equal 0, code, "stderr: #{err}"
+      refute File.exist?(marker), "the declared workflow file must never be executed"
+    end
+  end
+
+  # --- absent versus present --------------------------------------------------
+  # A declaration is present when a fenced block holds one of the five fields.
+  # Present-but-wrong is always exit 1, however the file is arranged.
+
+  BAD_DECLARATION = DECLARATION.sub('"0.3.57"', '"latest"')
+
+  def scan(content, *flags)
+    Dir.mktmpdir do |tmp|
+      path = File.join(tmp, "eval-strategy.md")
+      File.binwrite(path, content)
+      return run_validator(SCRIPT, *flags, "--scan-file", path)
+    end
+  end
+
+  def test_bad_declaration_is_not_hidden_by_what_precedes_the_fence
+    {
+      "byte-order mark" => "\uFEFF" + strategy(BAD_DECLARATION),
+      "leading blank line" => "\n\n" + strategy(BAD_DECLARATION),
+      "trailing space on the fence" => strategy(BAD_DECLARATION).sub("---\n", "--- \n"),
+      "CR-only line endings" => strategy(BAD_DECLARATION).gsub("\n", "\r"),
+      "CRLF line endings" => strategy(BAD_DECLARATION).gsub("\n", "\r\n")
+    }.each do |name, content|
+      _out, err, code = scan(content)
+      assert_equal 1, code, "#{name}: a bad declaration must fail, not warn. stderr: #{err}"
+      assert_match(/is not a pinned version/, err, name)
+    end
+  end
+
+  def test_valid_declaration_behind_a_bom_or_blank_line_passes
+    ["\uFEFF" + strategy, "\n" + strategy].each do |content|
+      _out, err, code = scan(content)
+      assert_equal 0, code, "stderr: #{err}"
+    end
+  end
+
+  def test_declaration_below_a_comment_fails_and_says_where_it_belongs
+    _out, err, code = scan("<!-- copyright -->\n\n" + strategy(BAD_DECLARATION))
+    assert_equal 1, code
+    assert_match(/found, but not at the top of the file/, err)
+  end
+
+  def test_declaration_hidden_after_a_block_scalar_fence_fails
+    content = "---\nnotes: |\n  a\n---\n  b\n#{BAD_DECLARATION}---\n\n# Eval Strategy\n"
+    _out, err, code = scan(content)
+    assert_equal 1, code, "stderr: #{err}"
+    assert_match(/not in the frontmatter at the top of the file/, err)
+  end
+
+  def test_duplicate_field_fails
+    decl = DECLARATION.sub("runnerVersion: \"0.3.57\"\n", "runnerVersion: \"latest\"\nrunnerVersion: \"1.0\"\n")
+    _out, err, code = scan(strategy(decl))
+    assert_equal 1, code
+    assert_match(/'runnerVersion:' is declared more than once/, err)
+  end
+
+  def test_markdown_that_opens_with_a_rule_is_absent_not_broken
+    {
+      "rule then prose then rule" => "---\n\n# Eval Strategy\n\nSome prose here.\n\n---\n\n## Section\n",
+      "prose YAML cannot parse" => "---\n\n# Eval Strategy\n\n**Owner:** me\n\n---\n",
+      "rule with no second rule" => "---\n\n# Eval Strategy\n\nProse only.\n",
+      "unrelated frontmatter with a symbol" => "---\ntitle: :draft\n---\n\n# Eval Strategy\n",
+      "prose that mentions a field inline" => "---\n\nSet the runner: field later.\n\n---\n"
+    }.each do |name, content|
+      _out, err, code = scan(content)
+      assert_equal 0, code, "#{name}: a file with no declaration must only warn. stderr: #{err}"
+      assert_match(/no eval-gate declaration/, err, name)
+      _out, _err, blocked = scan(content, "--block")
+      assert_equal 1, blocked, "#{name}: --block must escalate"
+    end
+  end
+
+  def test_hostile_input_never_produces_a_stack_trace
+    deep = "---\nrunner: " + ("[" * 6000) + ("]" * 6000) + "\n---\n"
+    {
+      "non-UTF-8 byte in the prose" => strategy.b + "caf\xE9\n".b,
+      "non-UTF-8 byte in the declaration" => strategy(DECLARATION.sub("inspect-ai", "caf\xE9")).b,
+      "NUL in ciWorkflow" => strategy(DECLARATION.sub(".github/workflows/evals.yml", "\"a\\0b.yml\"")),
+      "deeply nested value" => deep,
+      "alias bomb" => "---\na: &a [x, x]\nb: &b [*a, *a]\nrunner: *b\n---\n",
+      "ruby object tag" => "---\nrunner: !ruby/object:Object {}\n---\n",
+      "oversized frontmatter" => "---\nrunner: x\npad: \"#{'a' * 20_000}\"\n---\n"
+    }.each do |name, content|
+      out, err, code = scan(content)
+      refute_match(/\(ArgumentError\)|\(SystemStackError\)|\(Errno::|\.rb:\d+:in |-:\d+:in /, err + out, "#{name}: stack trace")
+      assert_includes [0, 1], code, name
+    end
+    _out, _err, code = scan(deep)
+    assert_equal 1, code, "a declaration that cannot be parsed is exit 1"
+  end
+
+  def test_unreadable_strategy_file_is_a_clean_failure
+    skip "root can read any file" if Process.uid.zero?
+    in_project(strategy: strategy) do |tmp|
+      path = File.join(tmp, "docs", "testing", "eval-strategy.md")
+      File.chmod(0o000, path)
+      begin
+        _out, err, code = main(tmp)
+        assert_equal 1, code
+        assert_match(/cannot read the file/, err)
+        refute_match(/Errno::EACCES\)/, err)
+      ensure
+        File.chmod(0o644, path)
+      end
+    end
+  end
+
+  def test_values_cannot_inject_log_lines
+    decl = DECLARATION.sub("inspect-ai", "\"x\\n::error::injected\"")
+    out, err, code = scan(strategy(decl))
+    assert_equal 1, code
+    assert_match(/'runner:' contains a control character/, err)
+    refute_match(/^::error::/, out + "\n" + err)
+  end
+
+  def test_filler_runner_names_are_rejected
+    %w[TBD none unknown].each do |r|
+      _out, err, code = scan(strategy(DECLARATION.sub("inspect-ai", r)))
+      assert_equal 1, code, r
+      assert_match(/is not a runner name/, err)
+    end
+  end
+
+  def test_non_relative_path_forms_are_rejected
+    ["https://example.com/evals.yml", "file:///etc/passwd", "~/evals.yml", "C:/evals.yml"].each do |p|
+      _out, err, code = scan(strategy(DECLARATION.sub(".github/workflows/evals.yml", "\"#{p}\"")))
+      assert_equal 1, code, "#{p} must be rejected. stderr: #{err}"
+      assert_match(/must be a repository-relative path/, err)
+    end
+  end
+
+  def test_symlink_into_a_sibling_directory_sharing_the_root_prefix_is_rejected
+    Dir.mktmpdir do |parent|
+      root = File.join(parent, "project")
+      sibling = File.join(parent, "project2")
+      FileUtils.mkdir_p(File.join(root, "docs", "testing"))
+      FileUtils.mkdir_p(File.join(root, ".github", "workflows"))
+      FileUtils.mkdir_p(sibling)
+      File.write(File.join(sibling, "evals.yml"), "")
+      File.write(File.join(root, "harness.manifest.yaml"), MANIFEST)
+      File.write(File.join(root, "docs", "testing", "eval-strategy.md"), strategy)
+      File.symlink(File.join(sibling, "evals.yml"), File.join(root, ".github", "workflows", "evals.yml"))
+      _out, err, code = main(root)
+      assert_equal 1, code, "stderr: #{err}"
+      assert_match(/resolves outside the project root/, err)
+    end
+  end
+
+  # --- usage errors -----------------------------------------------------------
+
+  def test_scan_file_missing_path_exits_2
+    nonexistent = File.join(Dir.tmpdir, "eval-strategy-nope-#{Process.pid}.md")
+    _out, err, code = run_validator(SCRIPT, "--scan-file", nonexistent)
+    assert_equal 2, code, "missing scan-file target must exit 2"
+    assert_match(/not found|No such file/i, err)
+  end
+
+  def test_scan_file_requires_argument
+    [["--scan-file"], ["--scan-file", "--block"]].each do |args|
+      _out, err, code = run_validator(SCRIPT, *args)
+      assert_equal 2, code, "#{args.inspect} must exit 2"
+      assert_match(/requires a file path/i, err)
+    end
+  end
+
+  def test_unknown_flag_exits_2
+    _out, err, code = run_validator(SCRIPT, "--strict", File.join(HARNESS_ROOT, "harness.manifest.yaml"))
+    assert_equal 2, code
+    assert_match(/unknown argument: --strict/, err)
+  end
+
+  def test_missing_manifest_aborts_with_exit_2
+    nonexistent = File.join(Dir.tmpdir, "validate-eval-strategy-nope-#{Process.pid}.yaml")
+    _out, err, code = run_validator(SCRIPT, nonexistent)
+    assert_equal 2, code, "missing manifest must exit 2 (usage error)"
+    assert_match(/not found|No such file/i, err)
+  end
+end

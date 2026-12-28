@@ -59,7 +59,7 @@ the v0.5.0 tag. It is **not yet assigned to release tags** (a maintainer pass ow
 that). Summarized here so the roadmap reflects reality; several items below appear
 as "Planned" further down because that text predates their shipping.
 
-**Governance machinery (validators 8 → 28):**
+**Governance machinery (validators 8 → 29):**
 
 - Trust-tier enforcement — `validate-trust-tier.sh` (PRD-0006). Listed as "v0.7.0
   planned" below; **shipped.**

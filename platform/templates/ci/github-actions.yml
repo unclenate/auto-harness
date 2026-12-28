@@ -93,6 +93,16 @@ jobs:
         # scanPaths, severityThreshold). Half-enforces sweep §11.
         run: bash .harness/platform/validators/validate-sast-coverage.sh harness.manifest.yaml .
 
+      - name: Validate eval strategy declaration
+        # Opt-in: when management/eval-gated-testing is not active in the
+        # manifest, the validator exits 0 with a "skipped" message. When
+        # active, checks that docs/testing/eval-strategy.md declares a pinned
+        # eval runner, the CI workflow file that runs it, and the events it
+        # gates on. A missing declaration only warns; add --block to make it
+        # fail. Executes nothing: it does not run your evals or check that
+        # they pass — that is the job of the workflow you declare.
+        run: bash .harness/platform/validators/validate-eval-strategy.sh harness.manifest.yaml .
+
       - name: Validate privacy-by-design
         # Opt-in: when management/privacy-by-design is not active in the
         # manifest, the validator exits 0 with a "module inactive" message.

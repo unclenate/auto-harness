@@ -14,6 +14,534 @@ The weekly doc-watch (Monday 7am PT, when scheduled) reads this file to know
 where the project is in the roadmap and which drift checks should now be in
 force.
 
+## 2026-12-11 — doc-watch — ALL CLEAR (no doc-relevant changes)
+
+**Window:** 2026-12-10 → 2026-12-11. **0 commits** on `main`; HEAD `5eed8fe`
+level with `origin/main` (post-fetch). Working tree unchanged: this log
+uncommitted plus the same 3 untracked `docs/superpowers/plans/` files. Checks
+skipped per no-change rule. Carry-overs (D2 `acp` routing gap, a11y H1 SVG
+`<title>`, `candidates.md:806` cosmetic) not re-tested; still open as of 2026-12-09.
+
+## 2026-12-10 — doc-watch — ALL CLEAR (no doc-relevant changes)
+
+**Window:** 2026-12-09 → 2026-12-10. **0 commits** on `main`; HEAD `5eed8fe`
+level with `origin/main` (post-fetch). Working tree unchanged: this log
+uncommitted plus the same 3 untracked `docs/superpowers/plans/` files. Checks
+skipped per no-change rule. Carry-overs (D2 `acp` routing gap, a11y H1 SVG
+`<title>`, `candidates.md:806` cosmetic) not re-tested; still open as of 2026-12-09.
+
+## 2026-12-09 — doc-watch — MINOR DRIFT (2-day window; all gates green, OPP-0074 landed fully indexed, same carried item open)
+
+**Window:** 2026-12-07 → 2026-12-09. **1 commit** on `main`, doc-relevant
+(7 paths): `5eed8fe` OPP-0074 AWS project awareness (`domains/aws` overlay,
+design-only) (#254). Checked-out branch **`main`**, level with `origin/main`.
+Working tree: this log uncommitted (unlanded entries back to 2026-11-17) plus
+the same 3 untracked `docs/superpowers/plans/` files.
+
+**What landed:** OPP-0074 (proposed) plus index rows, change-log entry, a
+`shared-observations.md` note, and a 10-line forward reference in PRD-0042
+naming OPP-0074 as the posture source. No new `module.yaml`, validator,
+composition, ADR, or PRD.
+
+**Live counts (canonical recipes):** profile modules 54 · agent modules 9 ·
+validators 27 · skills 8 · compositions 17 · architecture diagrams 18 ·
+templates 98 · ADRs 21 · PRDs 42 · OPPs **73** (+1).
+
+**Drift checks:**
+
+- `validate-doc-references.sh` → ✓ all link targets resolve.
+- `validate-catalog-counts.sh` → ✓ 29/29.
+- `validate-list-completeness.sh` → ✓ 651/651 (was 648).
+- `validate-status-parity.sh` → ✓ 73 OPP records, 141 checks, 0 drift.
+- Index completeness (by hand): 73 OPP files on disk = 73 distinct OPP ids in
+  `docs/README.md` and in `SUMMARY.md`. OPP-0074 rows at `docs/README.md:202`,
+  `SUMMARY.md:705`, `docs/opportunities/candidates.md:808`; change-log at
+  `docs/project/change-log.md:14`; back-ref `PRD-0042-aws-mcp-governance-binding.md:200`.
+- Stated counts: no watched file states an OPP total. `platform/reference/how-to-read.md:10`
+  and Mermaid label `docs/architecture/diagrams.md:364` (`(27 validators)`) still match.
+- `markdownlint-cli2 "**/*.md"` → 28 errors, all in gitignored
+  `project-status-2026-08-04/`; 0 in tracked content.
+
+**Carry-overs re-verified:**
+
+- **Still open — D2.** `platform/workflow/discovery-to-composition.md` has zero
+  `acp` matches. Now more pressing: OPP-0074 adds a `domains/aws` overlay
+  alongside the queued `agents/aws-mcp`, so this routing table is about to be
+  short by up to three bindings.
+- **Still open — a11y H1.** The three SVGs still lack `<title>`.
+- **Still open — cosmetic.** `docs/opportunities/candidates.md:806` still says
+  OPP-0072 "promotes to a PRD" without naming PRD-0042.
+- **Audit spot-check** (`QUALITY-AUDIT-2026-05-25-documentation-refresh.md`): H3,
+  H4, H6 unchanged (H6: `platform/examples/README.md` still sections only one
+  sample project). Nothing newly resolved.
+
+**Verdict: MINOR DRIFT.** No new drift; carried D2 is the only live item. No
+re-audit warranted.
+
+## 2026-12-07 — doc-watch — ALL CLEAR (no doc-relevant changes)
+
+No commits since the 2026-12-06 entry: branch `main` still at `e114e6a`, level
+with remote `main` (`git ls-remote`). Checks not re-run. Carry-overs D2
+(`platform/workflow/discovery-to-composition.md` has no `agents/acp` routing
+row) and a11y H1 remain open as recorded below. Working tree unchanged (this
+log uncommitted + 3 untracked `docs/superpowers/plans/` files).
+
+## 2026-12-06 — doc-watch — MINOR DRIFT (2-day window; all gates green, PRD-0042 landed fully indexed, same carried item open)
+
+**Window:** 2026-12-04 → 2026-12-06. **1 commit** on `main`, doc-relevant
+(6 paths): `e114e6a` PRD-0042 AWS MCP Server governance binding (#253).
+Checked-out branch **`main`**, level with `origin/main`. Working tree: this log
+modified but uncommitted (~400 lines of unlanded entries going back to
+2026-11-17) plus the same 3 untracked `docs/superpowers/plans/` files.
+
+**What landed (doc-relevant):** PRD-0042 (proposed) promotes the accepted
+OPP-0072 and stages the `agents/aws-mcp` build in four stages. Design-only: no
+new `module.yaml`, validator, composition, ADR, or OPP.
+
+**Live counts (canonical recipes):** profile modules 54 · agent modules 9 ·
+validators 27 · skills 8 · compositions 17 · architecture diagrams 18 ·
+templates 98 (104 on disk minus 6 READMEs) · ADRs 21 · PRDs **42** (+1) ·
+OPPs 72.
+
+**Drift checks:**
+
+- `validate-doc-references.sh` → ✓ all link targets resolve.
+- `validate-catalog-counts.sh` → ✓ 29/29.
+- `validate-list-completeness.sh` → ✓ 648/648 (was 646).
+- `validate-status-parity.sh` → ✓ 72 OPP records, 139 checks, 0 drift.
+- Index completeness (checked by hand): 42 PRD files on disk, 42 distinct PRD
+  ids in `docs/README.md` and in `SUMMARY.md`. PRD-0042 rows at
+  `docs/README.md:117` and `SUMMARY.md:625`; change-log entry at
+  `docs/project/change-log.md:14`; back-reference from the promoting record at
+  `OPP-0072-aws-governance-binding.md:271`.
+- Stated counts — no watched file states a PRD total, so the +1 creates no
+  count drift. `platform/reference/how-to-read.md:10` (54 modules, 98
+  templates, 27 validators, 8 skills) and the unwatched Mermaid label
+  `docs/architecture/diagrams.md:364` (`(27 validators)`) both still match.
+- `markdownlint-cli2 "**/*.md"` → 28 errors in 2 files, all under the
+  gitignored `project-status-2026-08-04/`; 0 errors in tracked content.
+
+**New, cosmetic (not counted as drift):**
+`docs/opportunities/candidates.md:806` still reads "promotes to a PRD" for
+OPP-0072 without naming PRD-0042, now that the PRD exists. Status itself is
+correct and parity-checked.
+
+**Carry-over findings re-verified:**
+
+- **Still open — D2.** `platform/workflow/discovery-to-composition.md` still
+  has no `agents/acp` routing row (zero `acp` matches). Open since 2026-08-30.
+  Worth closing before `agents/aws-mcp` ships, or the same table will be
+  missing two agent bindings.
+- **Still open — a11y H1.** `docs/_assets/cover-front.svg`, `cover-back.svg`,
+  and `proposed-visuals/hero-before-after.svg` still lack `<title>`/`<desc>`.
+- **Audit spot-check (`QUALITY-AUDIT-2026-05-25-documentation-refresh.md`)** —
+  H3 still open (bare `$PLATFORM` uses remain); H4 still open (the `harness-*`
+  SKILL.md files use "Agent Skills" without defining it; only `glossary.md`
+  does); H6 still open (`platform/examples/README.md` sections 1 of 5 sample
+  projects). Nothing newly resolved.
+
+**Verdict: MINOR DRIFT.** Nothing new drifted. The only live drift is the
+carried D2 row. No re-audit warranted.
+
+## 2026-12-04 — doc-watch — MINOR DRIFT (1-day window; all gates green, OPP-0072 acceptance + OPP-0073 landed clean on `main`, same carried item open)
+
+**Window:** 2026-12-03 → 2026-12-04. **3 commits** on `main`, 2 doc-relevant
+(6 paths each) plus a dependency bump: `b2c74ee` OPP-0073 post-quantum
+crypto-agility (#251 — the merge of the branch commit inspected yesterday),
+`05034d3` OPP-0072 accepted (#252), `7d4e0f6` `ruby/setup-ruby` bump (#250,
+touches `docs/project/dependency-log.md` only). Checked-out branch **`main`**,
+0 ahead / 0 behind `origin/main`. Working tree: this log modified but
+uncommitted (~345 lines of unlanded entries going back to 2026-11-17) plus the
+same 3 untracked `docs/superpowers/plans/` files.
+
+**What landed (doc-relevant):** OPP-0073 is now on `main` (proposed). OPP-0072
+moved proposed → **accepted** ("promotes to a PRD"); no PRD-0042 on `main` yet
+(a local/remote `prd-0042-aws-mcp-binding` branch exists). No new `module.yaml`,
+validator, composition, ADR, or PRD.
+
+**Live counts (canonical recipes):** profile modules 54 · agent modules 9 ·
+validators 27 · skills 8 · compositions 17 · architecture diagrams 18 ·
+templates 98 (104 on disk minus 6 READMEs) · ADRs 21 · PRDs 41 · OPPs 72.
+All unchanged from 2026-12-03.
+
+**Drift checks:**
+
+- `validate-doc-references.sh` → ✓ all link targets resolve.
+- `validate-catalog-counts.sh` → ✓ 29/29.
+- `validate-list-completeness.sh` → ✓ 646/646.
+- `validate-status-parity.sh` → ✓ 72 OPP records, 139 checks, 0 drift.
+- Index completeness (checked by hand): `docs/README.md` carries 72 OPP rows
+  for 72 files on disk; OPP-0072/0073 rows at `docs/README.md:199-200`,
+  `SUMMARY.md:702-703`, `docs/opportunities/candidates.md:806-807`.
+- OPP-0072 status change propagated: record `**Status:** accepted`
+  (`OPP-0072-aws-governance-binding.md:9`), `candidates.md:806`
+  ("accepted 2026-12-03"), `docs/project/change-log.md:14`.
+- Stated counts — `platform/reference/how-to-read.md:10` (54 modules, 98
+  templates, 27 validators, 8 skills) and the unwatched Mermaid label
+  `docs/architecture/diagrams.md:364` (`(27 validators)`) both match.
+- `markdownlint-cli2 "**/*.md"` → 28 errors in 2 files, all under the
+  gitignored `project-status-2026-08-04/`; 0 errors in tracked content.
+
+**Carry-over findings re-verified:**
+
+- **Still open — D2.** `platform/workflow/discovery-to-composition.md` still
+  has no `agents/acp` routing row (zero `acp` matches). Open since 2026-08-30.
+- **Still open — a11y H1.** `docs/_assets/cover-front.svg`, `cover-back.svg`,
+  and `proposed-visuals/hero-before-after.svg` still lack `<title>`/`<desc>`.
+- **Audit spot-check (`QUALITY-AUDIT-2026-05-25-documentation-refresh.md`)** —
+  H3 still open (55 bare `$PLATFORM` uses); H4 still open (the three
+  `harness-*` SKILL.md files never define "Agent Skill"; only
+  `glossary.md:104` does); H6 still open (`platform/examples/README.md`
+  sections 1 of 5 sample projects). Nothing newly resolved.
+
+**Verdict: MINOR DRIFT.** Nothing new drifted. The only live drift is the
+carried D2 row. No re-audit warranted.
+
+## 2026-12-03 — doc-watch — MINOR DRIFT (1-day window; all gates green, new OPP-0073 fully indexed, same carried item open)
+
+**Window:** 2026-12-02 → 2026-12-03. **2 commits**, both doc-relevant (6 paths
+each): `ac348e2` OPP-0072 second account test (#248, now on `main`) and
+`93fcaba` OPP-0073 post-quantum crypto-agility (design-only). Inspected the
+checked-out branch **`opp-0073-post-quantum-crypto-agility`** — 1 commit ahead
+of `origin/main`, 0 behind, so OPP-0073 is not on `main` yet. Working tree: this
+log modified but uncommitted (now ~330 lines of unlanded entries going back to
+2026-11-17) plus the same 3 untracked `docs/superpowers/plans/` files. The 7
+files staged at the last run have since been committed.
+
+**What landed (doc-relevant):** OPP-0073 (proposed) — a `management/crypto-agility`
+overlay with a cryptographic inventory as its forcing artifact. No new
+`module.yaml`, validator, composition, ADR, or PRD.
+
+**Live counts (canonical recipes):** profile modules 54 · agent modules 9 ·
+validators 27 · skills 8 · compositions 17 · architecture diagrams 18 ·
+templates 98 (104 on disk minus 6 READMEs) · ADRs 21 · PRDs 41 ·
+OPPs 72 (was 71).
+
+**Drift checks:**
+
+- `validate-doc-references.sh` → ✓ all link targets resolve.
+- `validate-catalog-counts.sh` → ✓ 29/29.
+- `validate-list-completeness.sh` → ✓ 646/646 (was 643).
+- `validate-status-parity.sh` → ✓ 72 OPP records, 139 checks, 0 drift.
+- Index completeness (checked by hand, not inferred from the validators):
+  OPP-0073 has its row in `docs/README.md:200`, `SUMMARY.md:703`, and
+  `docs/opportunities/candidates.md:807`; `docs/README.md` carries 72 OPP rows
+  for 72 files on disk; `docs/project/change-log.md:14` records the filing.
+- Stated counts — `platform/reference/how-to-read.md:10` (54 modules, 98
+  templates, 27 validators, 8 skills) and the unwatched Mermaid label
+  `docs/architecture/diagrams.md:364` (`(27 validators)`) both match.
+- `markdownlint-cli2 "**/*.md"` → 28 errors in 2 files, all under the
+  gitignored `project-status-2026-08-04/`; 0 errors in tracked content,
+  including every file changed this window.
+
+**Carry-over findings re-verified:**
+
+- **Still open — D2.** `platform/workflow/discovery-to-composition.md` still
+  has no `agents/acp` routing row (zero `acp` matches in the file). Open since
+  2026-08-30; invisible to check 9, which enumerates profile modules only.
+- **Still open — a11y H1.** `docs/_assets/cover-front.svg`, `cover-back.svg`,
+  and `proposed-visuals/hero-before-after.svg` still lack `<title>`/`<desc>`.
+- **Audit spot-check (`QUALITY-AUDIT-2026-05-25-documentation-refresh.md`)** —
+  H3 still open (55 bare `$PLATFORM` uses vs `$PLATFORM_ROOT` in 3 files);
+  H4 still open ("Agent Skill" undefined in `harness-agentic-interfaces`,
+  `harness-mcp`, `harness-tools` SKILL.md); H6 still open
+  (`platform/examples/README.md` sections only `node-web-saas-postgres`).
+  Nothing newly resolved.
+
+**Verdict: MINOR DRIFT.** Nothing new drifted — OPP-0073 landed clean on every
+index surface. The only live drift is the carried D2 row. No re-audit
+warranted for a one-OPP day.
+
+## 2026-12-02 — doc-watch — MINOR DRIFT (93-day catch-up window; all gates green, 1 carried item still open)
+
+**Window:** 2026-08-31 → 2026-12-02 (93 days — the cadence lapsed again after
+the 2026-08-31 entry). **46 commits** in window, 60 doc-relevant paths touched.
+Inspected the checked-out branch **`dep-250`** (dependabot ruby/setup-ruby
+1.345.0; 1 commit ahead of and 1 behind `main` — `main`'s #248, OPP-0072 second
+account test, is not in this tree). Working tree **not clean**: 7 staged files
+(`SUMMARY.md`, `docs/README.md`, `docs/knowledge/shared-observations.md`,
+OPP-0072, `candidates.md`, `docs/project/change-log.md`, `dependency-log.md`)
+plus 3 untracked `docs/superpowers/plans/` files. Checks ran against the
+working tree as found.
+
+**What landed (doc-relevant):**
+
+- New profile module `management/memory-consolidation` + composition
+  `memory-consolidation.yaml` (PRD-0041, #200). Profile modules 52 → 54.
+- New validator `validate-agent-bus.sh` (OPP-0061, #204). Validators 26 → 27.
+- `validate-list-completeness.sh` grew checks 8–12 — module-catalog mirror
+  parity (OPP-0067/0068/0069/0071); mechanization promoted to
+  `docs/operating-principles.md` § 3 (OPP-0070).
+- ADR-0020 (agent `maxTier` ceiling semantics) and ADR-0021 (merge gate is CI).
+- 3 new PRDs (0039–0041), 13 new OPPs (0060–0072).
+- Security/honesty audit wave (#206–#216, #230, #244) and a documentation
+  hardening pass (#232, 2026-11-10).
+
+**Live counts (canonical recipes):** profile modules 54 · agent modules 9 ·
+validators 27 · skills 8 · compositions 17 · architecture diagrams 18 ·
+workflows 24 · templates 98 (104 on disk minus 6 READMEs) · ADRs 21 ·
+PRDs 41 · OPPs 71.
+
+**Drift checks:**
+
+- `validate-catalog-counts.sh` → ✓ 29/29 assertions match.
+- `validate-list-completeness.sh` → ✓ 643/643.
+- `validate-doc-references.sh` → ✓ all link targets resolve.
+- `validate-status-parity.sh` → ✓ 71 OPP records, 137 checks, 0 drift.
+- Stated counts — `platform/reference/how-to-read.md:10` and `:103`,
+  `docs/README.md:198`, `HARNESS.md:19` ("eighteen Mermaid diagrams") all match
+  live counts. Unwatched Mermaid node label `docs/architecture/diagrams.md:364`
+  reads `(27 validators)` — correct.
+- `markdownlint-cli2 "**/*.md"` (v0.24.2) → 28 errors in 2 files, **all in
+  `project-status-2026-08-04/`, which is now gitignored**; 0 errors in tracked
+  content. CI gate unaffected.
+
+**Carry-over findings re-verified:**
+
+- **Resolved — D1.** OPP-0058 is committed and indexed in `docs/README.md`,
+  `candidates.md`, and `SUMMARY.md`; list-completeness passes.
+- **Still open — D2.** `platform/workflow/discovery-to-composition.md:219-220`
+  — the module-selection table still has no routing row for `agents/acp` (the
+  file contains no `acp` reference at all). Open since 2026-08-30. Structural
+  note: check 9 of `validate-list-completeness.sh` enumerates
+  `platform/profiles/**/module.yaml` only, so agent modules missing from the
+  discovery matrix are invisible to the gate — this will not self-surface.
+- **Partly resolved — a11y H1 / Wave 0 item 3.7.**
+  `docs/_assets/proposed-visuals/trust-tier-ladder.svg` now has
+  `<title>`/`<desc>`; `cover-front.svg`, `cover-back.svg`, and
+  `proposed-visuals/hero-before-after.svg` still lack both.
+- **Still unverifiable** — L3-04 GitHub repo hardening (needs maintainer
+  `gh api`).
+
+**Audit spot-check (`QUALITY-AUDIT-2026-05-25-documentation-refresh.md`):**
+
+- H2 (`trust-model.md` a 26-line spec) — **resolved**;
+  `platform/core/kernel/base/trust-model.md` is now 224 lines.
+- H3 (`$PLATFORM` / `$PLATFORM_ROOT` inconsistency) — **still open**; 55 bare
+  `$PLATFORM` uses remain (e.g. `platform/workflow/agentic-interface-integration.md:79`)
+  alongside `$PLATFORM_ROOT` in 3 files (`bootstrap-quickstart.md:78`,
+  `ci-integration.md:48`).
+- H4 ("Agent Skill" undefined in SKILL.md files) — **still open** for
+  `harness-agentic-interfaces`, `harness-mcp`, `harness-tools`.
+- H6 (examples index covers 1 of 5 samples) — **appears still open**;
+  `platform/examples/README.md` has a dedicated section only for
+  `node-web-saas-postgres`.
+
+**Verdict: MINOR DRIFT.** Every count, index, link, and status surface is
+green; the only live drift is the carried D2 row. Re-audit criteria are
+technically met (3 new PRDs, 93-day window), but #232 already ran an
+audit-grade hardening pass on 2026-11-10 — a scoped read of post-11-10 content
+(OPP-0072 AWS binding, ADR-0021) is the proportionate follow-up.
+
+## 2026-12-01 — doc-watch — ALL CLEAR (no doc-relevant changes)
+
+No commits since the 2026-11-30 entries: branch `opp-0072-second-account-test`
+still at `ec9ba9e`, remote `main` still at `c12cae5` (`git ls-remote`). Checks
+not re-run. Carry-overs D2 and a11y H1 remain open as recorded below. Working
+tree unchanged (this log uncommitted + 3 untracked plan files).
+
+## 2026-11-30 — doc-watch (second run, 2026-12-01 00:14 UTC) — ALL CLEAR (no doc-relevant changes)
+
+No commits since the earlier 2026-11-30 entry: branch
+`opp-0072-second-account-test` still at `ec9ba9e`, remote `main` still at
+`c12cae5` (`git ls-remote`); the branch is now also present on the remote.
+Checks not re-run. Carry-overs D2 and a11y H1 remain open as recorded below.
+Working tree unchanged (this log uncommitted + 3 untracked plan files).
+
+## 2026-11-30 — doc-watch — MINOR DRIFT (11-day window; committed tree green, same 2 carry-overs open)
+
+**Window:** 2026-11-19 → 2026-11-30 (reviewed as commit range
+`9cc3b28..HEAD`, which also covers the remote commits the 2026-11-19 run could
+not see). Branch `opp-0072-second-account-test` at `ec9ba9e` — 1 commit ahead
+of `origin/main` (`c12cae5`), local-only (no matching remote branch).
+**5 commits** (#244–#247 on `main` + the unmerged OPP-0072 revision), all dated
+2026-11-18/19; nothing has landed since. Working tree: this log modified but
+uncommitted (entries 2026-11-17 onward have never been committed) plus the same
+3 untracked plan files under `docs/superpowers/plans/`.
+
+**What landed (doc-relevant):** ADR-0021 accepted (#245 — the merge gate on
+`main` is CI, not code-owner review); OPP-0062 and OPP-0066 moved to `deferred`
+after hold reviews (#247); OPP-0072 revised twice (#246 write-path / starter
+read set; `ec9ba9e` second-account test, action-level ceiling — unmerged);
+`validate-knowledge-redaction.sh` gained a cloud-identifier BLOCK class with
+matching edits to `platform/validators/README.md` and
+`platform/skills/harness-governance/SKILL.md` (#244). No new `module.yaml`,
+validator, PRD, or OPP.
+
+**Live counts (canonical recipes):** profile modules 54 · agent modules 9 ·
+validators 27 · skills 8 · compositions 17 · architecture diagrams 18 ·
+workflows 24 · templates 98 (104 on disk − 6 READMEs) · ADRs 21 (was 20;
++ADR-0021) · PRDs 41 · OPPs 71.
+
+**Drift checks:**
+
+- `validate-catalog-counts.sh` → ✓ 29/29.
+- `validate-list-completeness.sh` → ✓ 643/643 (was 641).
+- `validate-doc-references.sh` → ✓ all link targets resolve.
+- `validate-status-parity.sh` → ✓ 71 OPPs × 137 checks, 0 drift (the two
+  `deferred` flips reconciled across index surfaces).
+- `markdownlint-cli2 "**/*.md"` → 28 errors across 475 files, all in the
+  gitignored `project-status-2026-08-04/`; 0 in any committable file.
+- Index completeness: ADR-0021 present at `docs/README.md:65` and
+  `SUMMARY.md:578`; 21 ADR rows / 21 files; 71 OPPs in both surfaces.
+- Stated counts: `platform/reference/how-to-read.md:10` and the Mermaid node
+  label `docs/architecture/diagrams.md:364` ("27 validators") match. No
+  hard-coded ADR count found in the watched files.
+
+**Carry-over re-verification:**
+
+- **D2 (`agents/acp` missing from discovery routing) — STILL OPEN.**
+  `platform/workflow/discovery-to-composition.md:219-220` still routes only to
+  `agents/claude-code` and `agents/generic-llm`.
+- **a11y H1 / Wave 0 item 3.7 — STILL OPEN.** `docs/_assets/cover-front.svg`,
+  `cover-back.svg`, and `proposed-visuals/hero-before-after.svg` still lack
+  `<title>` and `<desc>`.
+- **L3-04 GitHub repo hardening** — partly superseded: ADR-0021 records the
+  branch-protection posture as read from the GitHub API on 2026-11-18; the
+  watch itself still cannot verify it.
+- Newest audit on disk is still
+  `QUALITY-AUDIT-2026-05-25-documentation-refresh.md`.
+
+**Verdict: MINOR DRIFT.** Nothing new introduced this window; both open items
+are carried. Full multi-agent re-audit **not** triggered (0 new modules, 0 new
+PRDs, drift in 2 places, lint green on the committed tree).
+
+## 2026-11-19 — doc-watch — ALL CLEAR locally (1-day window; no local commits — checkout is behind the remote)
+
+**Window:** 2026-11-18 → 2026-11-19. Branch `main` at `9cc3b28`, level with
+the local `origin/main` ref; **0 local commits**, so no doc-relevant changes
+and no checks re-run. **Caveat:** `git ls-remote origin` reports remote `main`
+at `3f53adc`, so the checkout is stale and unfetched — the remote commits were
+NOT reviewed (the watch is read-only and did not fetch; GitHub API access is
+not enabled for this run). Pull before the next run so they get covered. Working tree unchanged: this
+log modified but uncommitted (the 2026-11-17 and 2026-11-18 entries are still
+uncommitted) plus the same 3 untracked plan files under `docs/superpowers/plans/`. Carry-overs from
+2026-11-18 (D2 `agents/acp` discovery routing; a11y H1 SVG `<title>`/`<desc>`)
+not re-verified — no commit could have changed them.
+
+## 2026-11-18 — doc-watch — MINOR DRIFT (1-day window; committed tree green, same carry-overs open)
+
+**Window:** 2026-11-17 → 2026-11-18. Branch `main`, level with `origin/main`
+(`9cc3b28`). **4 commits not covered by the previous entry** (#240–#243; the
+previous run was on the unmerged `opp-0071-anchor-catalog-checks` branch).
+Working tree: this log modified but uncommitted (the 2026-11-17 entry was never
+committed), plus the same 3 untracked plan files under `docs/superpowers/plans/`.
+
+**What landed (doc-relevant):** OPP-0071 accepted OPP-direct and merged (#240 —
+checks 8/9/11 of `validate-list-completeness.sh` anchored to the enumeration;
+touched `docs/operating-principles.md`, `platform/workflow/discovery-to-composition.md`,
+`platform/skills/harness-governance/SKILL.md`); OPP-0072 filed and revised
+twice (#241–#243 — IAM-anchored `agents/aws-mcp` binding, design-only,
+`proposed`). No new `module.yaml`, validator, PRD, or ADR.
+
+**Live counts (canonical recipes):** profile modules 54 · agent modules 9 ·
+validators 27 · skills 8 · compositions 17 · architecture diagrams 18 ·
+workflows 24 · templates 98 (104 on disk − 6 READMEs) · ADRs 20 · PRDs 41 ·
+OPPs 71 (was 70; +OPP-0072).
+
+**Drift checks:**
+
+- `validate-catalog-counts.sh` → ✓ 29/29.
+- `validate-list-completeness.sh` → ✓ 641/641 (was 638).
+- `validate-doc-references.sh` → ✓ all link targets resolve.
+- `validate-status-parity.sh` → ✓ 71 OPPs × 137 checks, 0 drift.
+- `markdownlint-cli2 "**/*.md"` → 28 errors across 474 files, all in the
+  gitignored `project-status-2026-08-04/`; 0 in any committable file.
+- Index completeness: OPP-0072 present in `docs/README.md:198`,
+  `SUMMARY.md:701`, `docs/opportunities/candidates.md:806`.
+- Stated counts: `platform/reference/how-to-read.md:10,103` and the Mermaid
+  node label `docs/architecture/diagrams.md:364` ("27 validators") match.
+
+**Carry-over re-verification:**
+
+- **D2 (`agents/acp` missing from discovery routing) — STILL OPEN.**
+  `platform/workflow/discovery-to-composition.md:220` still routes only to
+  `agents/generic-llm`; no `acp` mention in the file. #240 edited this file
+  (1 line) and anchored checks 8/9/11, and the validator still passes — so the
+  anchored checks confirm the scope gap: agent modules are not covered in the
+  discovery routing table. OPP-0072 now proposes a second reference-tool agent
+  module (`agents/aws-mcp`) that would land in the same blind spot.
+- **a11y H1 / Wave 0 item 3.7 — STILL OPEN (unchanged).** `cover-front.svg`,
+  `cover-back.svg`, and `proposed-visuals/hero-before-after.svg` under
+  `docs/_assets/` still lack `<title>` and `<desc>`.
+- **L3-04 GitHub repo hardening** — still unverifiable from the watch
+  environment.
+- Newest audit on disk is still
+  `QUALITY-AUDIT-2026-05-25-documentation-refresh.md`.
+
+**Note (not drift):** the OPP-0072 index rows are ~2,500 characters each in
+`docs/README.md` and `SUMMARY.md` — the full abstract is mirrored into the
+table cell and the GitBook nav line. Parity checks pass, but the nav surface is
+carrying design prose.
+
+**Verdict: MINOR DRIFT.** Nothing new introduced this window; both open items
+are carried. Full multi-agent re-audit **not** triggered (0 new modules, 0 new
+PRDs, drift in 2 places, lint green on the committed tree).
+
+## 2026-11-17 — doc-watch — MINOR DRIFT (78-day catch-up window; committed tree green, 1 carry-over open)
+
+**Window:** 2026-08-31 → 2026-11-17 (78 days — cadence lapsed again after the
+2026-08-31 entry). Checked out on branch `opp-0071-anchor-catalog-checks`
+(1 commit ahead of `main`: OPP-0071, unmerged). **41 commits** in window
+(40 on `main`). Working tree: 3 untracked plan files under
+`docs/superpowers/plans/` (dreaming ×2, agent-coordination control loop) —
+the work they plan has shipped (#200, #198–#202); candidates to commit or drop.
+
+**What landed (doc-relevant):** new profile module
+`management/memory-consolidation` + composition + PRD-0041 (dreaming, #199/#200);
+new validator `validate-agent-bus.sh` (OPP-0061, #204); ADR-0020 (agent
+maxTier = ceiling); 13 OPPs (0058, 0060–0071); `validate-list-completeness.sh`
+grew module-catalog-mirror checks 8–12 (OPP-0067/68/69, #233/#234/#236) and the
+mechanization was promoted to operating-principles §3 (OPP-0070); adversarial
+documentation-hardening pass (#232); security/redaction and scanner-hardening
+PRs (#206–#216, #230).
+
+**Live counts (canonical recipes):** profile modules 54 · agent modules 9 ·
+validators 27 · skills 8 · compositions 17 · architecture diagrams 18 ·
+workflows 24 · templates 98 (104 on disk − 6 READMEs) · ADRs 20 · PRDs 41 ·
+OPPs 70.
+
+**Drift checks:**
+
+- `validate-catalog-counts.sh` → ✓ 29/29 assertions match.
+- `validate-list-completeness.sh` → ✓ 638/638 (was 3 failing on 2026-08-30).
+- `validate-doc-references.sh` → ✓ all link targets resolve.
+- `validate-status-parity.sh` → ✓ 70 OPPs × 135 checks, 0 drift.
+- `markdownlint-cli2 "**/*.md"` → 28 errors, **all in
+  `project-status-2026-08-04/`, which is now gitignored**; 0 errors in any
+  file git would commit. CI gate risk from 2026-08-30 is gone.
+- Stated counts spot-checked: `platform/reference/how-to-read.md:10,103`
+  (54/98/27/8/24) and the Mermaid node label
+  `docs/architecture/diagrams.md:364` ("27 validators") all match live counts.
+
+**Carry-over re-verification:**
+
+- **D1 (OPP-0058 unindexed) — RESOLVED.** Committed in #197 and indexed in all
+  three surfaces.
+- **D2 (`agents/acp` missing from discovery routing) — STILL OPEN.**
+  `platform/workflow/discovery-to-composition.md:220` — the routing table still
+  has only `Other LLM tool? → agents/generic-llm`; the file contains no `acp`
+  mention at all. Notably #232 added eight omitted *profile* modules to this
+  file, and the new checks 8–12 pass, so the catalog-mirror validator evidently
+  does not cover agent modules in the discovery routing table — a validator
+  scope gap worth folding into OPP-0071 or a sibling OPP.
+- **a11y H1 / Wave 0 item 3.7 — PARTIALLY RESOLVED.**
+  `docs/_assets/proposed-visuals/trust-tier-ladder.svg` now has `<title>` +
+  `<desc>`; `cover-front.svg`, `cover-back.svg`, and
+  `proposed-visuals/hero-before-after.svg` still lack both.
+- **L3-04 GitHub repo hardening** — still unverifiable from the watch
+  environment (needs maintainer `gh api`). #212 pinned the CI supply chain and
+  least-privileged the token, which covers part of the intent.
+- Newest documentation audit on disk is still
+  `QUALITY-AUDIT-2026-05-25-documentation-refresh.md`; #232 remediated a newer
+  adversarial audit whose report is not committed.
+
+**Verdict: MINOR DRIFT.** Committed tree is green on every count, index, link,
+status, and lint surface. One mechanical carry-over (D2, one table row) and
+three SVGs. Full multi-agent re-audit **not** triggered by the routine's
+criteria (1 new module, 1 PRD, drift in <5 places, lint green), and #232
+already ran an adversarial doc audit on 2026-11-10.
+
 ## 2026-08-31 — doc-watch — external source added to the watch
 
 **New external source to monitor.** Added **arXiv 2606.31498** — Kang & Diponegoro,

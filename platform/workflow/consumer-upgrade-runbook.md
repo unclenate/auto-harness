@@ -18,6 +18,51 @@ underlying policy and detail live in
 
 ---
 
+## Before you upgrade — three break classes to check
+
+A green validator chain in the harness repository, or in another consumer, does
+not predict yours: active modules and doc layouts differ per project. Check
+these three things against your own project before you commit a bump, and run
+the full chain your CI invokes, from the paths your CI uses.
+
+- [ ] **Modules renamed or removed since your pin.** There is no alias for an
+  old module id. A `harness.manifest.yaml` reference that no longer resolves
+  stops the validators that load your active modules with
+  `✗ Missing module definition for <category>:<name> at <path>`.
+  After moving the submodule, run
+  `bash <mount>/platform/validators/validate-module-graph.sh harness.manifest.yaml`
+  (it exits `2` on this error), and read
+  `### Breaking Changes` in `<mount>/CHANGELOG.md`, where renames are listed
+  (for example, `data/relational-postgres` became `data/relational-sql`).
+- [ ] **Validators that assume the harness's own layout.** Several validators
+  read fixed paths under the root you pass them. The ones confirmed on disk:
+  `validate-list-completeness.sh` reads `SUMMARY.md`, `docs/README.md` and
+  `docs/opportunities/candidates.md` at that root for its ADR / PRD / OPP index
+  checks (each runs when `docs/adr/`, `docs/requirements/`, or
+  `docs/opportunities/` exists). It reads `docs/SUMMARY.md` instead only when
+  there is no `SUMMARY.md` at the root, and then expects links relative to
+  `docs/`;
+  `validate-status-parity.sh` reads `docs/README.md` and
+  `docs/opportunities/candidates.md`;
+  `validate-module-stability.sh` and `validate-catalog-counts.sh` need the
+  harness's own `platform/` tree under the root and exit `2` without it.
+  None of these four is in the consumer CI templates. If your CI runs one
+  anyway, run it the same way locally before you commit the bump. This list
+  is not complete; treat any validator you have added beyond the templates
+  the same way.
+- [ ] **Checks that changed or were added since your pin.** A validator that is
+  not gated on a module checks every project it is run against, whatever your
+  manifest selects, so a release can tighten a check your project already runs
+  or add one it has never been held to. No label in the harness reliably marks
+  which validators those are, so compare directly: list what changed between
+  your pin and the target, then read the diff for each validator your CI runs:
+
+  ```bash
+  git -C <mount> diff --stat <current-tag> v0.X.Y -- platform/validators/ platform/templates/ci/
+  ```
+
+---
+
 ## TL;DR — use the helper script
 
 ```bash

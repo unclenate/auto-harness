@@ -6,10 +6,10 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # OPP-0022 — Patient-Facing Health-Agent Safety
 
-**Status:** proposed
+**Status:** deferred
 **Owner:** @unclenate
 **Created:** 2026-05-24
-**Last Updated:** 2026-05-24
+**Last Updated:** 2026-12-26 *(deferred: the non-US second-evidence rule still binds)*
 **Confidence:** medium-high
 
 ---
@@ -107,7 +107,21 @@ governing the safety surface a patient-facing health agent must implement:
 
 ## Disposition
 
-<!-- Empty: status is proposed -->
+**2026-12-26 (proposed → deferred).** The maintainer confirmed that the rule recorded in May 2026 still
+binds: no healthcare artifact is frozen until a project outside the United States provides second evidence.
+None is recorded. The only evidence for this record is a single US project.
+
+**Waits on:** a non-US project that exercises a patient-facing health agent under the harness.
+
+**What is already in place for when it resumes.** The general parent shipped after this record was filed:
+`architectures/agent-defense-in-depth`, whose README names this record as the healthcare instance.
+`management/eval-gated-testing` has a task class for a triage redirect, and the jurisdiction-profile template
+carries the bias guardrail for the FHIR modules. So the module would be built on existing parts.
+
+**Outside facts re-read 2026-12-25**, all from the publishers' pages: the European Health Data Space
+regulation is in force (since 26 March 2025) but its first rules do not apply until March 2029
+(`health.ec.europa.eu`, read through a summarising fetch); 45 CFR 164.526 is the HIPAA amendment right
+(eCFR). The claim that such agents "are arriving fast" has no source in this record and was not checked.
 
 ## Promotion
 

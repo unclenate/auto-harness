@@ -6,8 +6,8 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # OPP-0063 — Consumer-upgrade safety: compat affordances for breaking changes and layout-agnostic validators
 
-**Status:** proposed
-**Owner:** @unclenate · **Created/Updated:** 2026-09-16
+**Status:** accepted
+**Owner:** @unclenate · **Created:** 2026-09-16 · **Last Updated:** 2026-12-26 *(accepted; all five findings addressed, F2 as a going-forward rule with no retroactive alias)*
 **Confidence:** high (F1–F4 re-derived against the real validators on disk; F2 is an unambiguous
 breaking-change defect); medium (the exact fix shape for each finding is a review choice)
 **Parent:** OPP-0025 (consumer integration smoke-test) · relates PRD-0033 (relational-sql rename),
@@ -96,6 +96,49 @@ short **F2-first** implementation pass (alias + BREAKING note) followed by an F1
 PR and the F5 runbook edit — or a single bundled hardening PR if scoped together. Advancing to `accepted`
 requires a decision on the four open questions below. No transport, trust-tier, or control-schema change is
 implied.
+
+**2026-12-26 — all five findings addressed; accepted by the maintainer the same day.** F3, F4 and F5 needed no decision.
+The maintainer then chose the options for F1 and F2 (open questions 1 and 2) the same day.
+
+- **F3.** `validate-catalog-counts.sh` now exits 2 with a one-line message when the root it is given has no
+  `platform/` directory. The symptom was not what this record says. Run against such a root, the old script
+  printed nothing and exited 1: its first `find` failed and the shell options ended the script. It did not
+  print count mismatches. The guard checks every directory a count is
+  read from, because a root with some of them and not others failed the same silent way.
+- **F4.** The pattern is unchanged. `--help` now says that a document which legitimately contains
+  `YYYY-MM-DD` or a `[[TOKEN]]` example belongs in `.placeholder-ignore`, with an example entry, and a failing
+  run prints one hint line saying the same.
+- **F5.** The upgrade runbook opens with a three-item checklist: modules renamed or removed since the pin,
+  validators that assume the harness's own layout, and checks that became always-on. It says only what was
+  confirmed on disk. This record's "9 of 14 validators crash" was not reproduced and is not in the runbook;
+  what was reproduced is that `validate-module-graph.sh` exits 2 on a manifest that names the old module. A
+  reviewer later ran every validator against a sample manifest edited to name the old module and counted 18
+  of 28 printing the "Missing module definition" error, so the effect is wider than this record's figure and
+  wider than one.
+- **An independent review of the change found five things, corrected before merge.** The checklist said
+  the validators README marks always-on checks; it labels three, none of which a consumer's CI runs, so the
+  checklist now tells readers to compare the diff directly. It said two validators read fixed paths; at
+  least four do, and they are now named. `bootstrap-quickstart.md` and `troubleshooting.md` told consumers to
+  run the count validator and expect exit 0; both now say it is for the harness repository only. The guard
+  covered one missing directory and not the others. And one new test did not depend on the help text it
+  claimed to check.
+- **This record's header and F3 text are left as filed.** The header says F1 to F4 were re-derived against
+  the validators on disk; for F3 the symptom recorded was not the one observed, as noted above.
+- **F1, by the maintainer's choice: accept either location.** `validate-list-completeness.sh` reads
+  `docs/SUMMARY.md` for the ADR, PRD and OPP navigation rows when there is no `SUMMARY.md` at the root, and
+  then expects link targets relative to `docs/`. A root file always wins. It does not read `.gitbook.yaml`
+  and there is no manifest flag. The module, skill and validator checks still read the root file only; they
+  describe the harness's own layout.
+- **F2, by the maintainer's choice: a going-forward rule only.** No alias is added for
+  `data/relational-postgres`: the four projects that broke have moved to the new id. The release and
+  versioning guide now says a module rename is a breaking change, that the old id keeps resolving for at
+  least one MINOR release while the harness is pre-1.0, and that the alias mechanism is built with the first rename made under the rule. The
+  July rename is now listed under "Breaking Changes" in `CHANGELOG.md`, which is where the runbook's first
+  step already told readers to look.
+- **Open question 3** is answered by what was built: a loud exit 2, no walking up to find the harness.
+  **Open question 4** likewise: the pattern is unchanged and the ignore file is documented.
+- **Seen and left.** `CHANGELOG.md` has no section for v0.6.0; the rename is recorded under "Unreleased"
+  with its real date.
 
 ## Open questions
 

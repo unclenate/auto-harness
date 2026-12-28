@@ -366,6 +366,97 @@ class TestValidatePlaceholders < Minitest::Test
     assert_equal 0, code, "Expected exit 0 for valid-prototype fixture. stderr: #{err}"
     assert_match(/✓/, out)
   end
+
+  # OPP-0063 F4: the pattern flags the literal date-format text wherever it
+  # appears, so --help must name .placeholder-ignore as the remedy for a
+  # document that legitimately contains it, and a failure must point there too.
+  def test_help_names_placeholder_ignore_as_remedy_for_legitimate_matches
+    out, err, code = run_validator("validate-placeholders.sh", "--help")
+    assert_equal 0, code, "--help must exit 0. stderr: #{err}"
+    assert_match(/legitimately contains them.*list it in <project-root>\/\.placeholder-ignore/m, out)
+    assert_match(/YYYY-MM-DD/, out)
+    assert_match(/\[\[TOKEN\]\]/, out)
+  end
+
+  def test_failure_output_hints_at_placeholder_ignore
+    Dir.mktmpdir do |tmpdir|
+      File.write(File.join(tmpdir, "notes.md"), "Dates are written as YYYY-MM-DD.\n")
+
+      out, _err, code = run_validator("validate-placeholders.sh", tmpdir)
+      assert_equal 1, code
+      assert_match(/list the file in \.placeholder-ignore/, out)
+    end
+  end
+
+  def test_help_example_ignore_entry_format_excludes_the_file
+    # Take the example entry from --help itself (the indented line after
+    # "for example:") and prove the parser accepts it, so the help text and
+    # the parser cannot drift apart.
+    Dir.mktmpdir do |tmpdir|
+      help, _err, _code = run_validator("validate-placeholders.sh", "--help")
+      entry = help[/for example:\n\s*\n\s+(\S+)\n/, 1]
+      refute_nil entry, "--help must show an example .placeholder-ignore entry"
+
+      FileUtils.mkdir_p(File.join(tmpdir, File.dirname(entry)))
+      File.write(File.join(tmpdir, entry), "Dates are written as YYYY-MM-DD.\n")
+      File.write(File.join(tmpdir, ".placeholder-ignore"), "#{entry}\n")
+
+      out, err, code = run_validator("validate-placeholders.sh", tmpdir)
+      assert_equal 0, code, "ignored file must not fail the scan. stdout: #{out} stderr: #{err}"
+    end
+  end
+end
+
+# ---------------------------------------------------------------------------
+# validate-catalog-counts.sh
+# Checks the harness's own documented catalog counts. OPP-0063 F3: a root with
+# no platform/ tree (a consumer project) must be reported as "does not apply"
+# (exit 2), not as count drift (exit 1).
+# ---------------------------------------------------------------------------
+class TestValidateCatalogCounts < Minitest::Test
+  REPO_ROOT = File.expand_path("..", PLATFORM_DIR)
+
+  def test_root_without_platform_dir_exits_two_with_clear_message
+    Dir.mktmpdir do |tmpdir|
+      File.write(File.join(tmpdir, "README.md"), "A consumer project.\n")
+
+      out, err, code = run_validator("validate-catalog-counts.sh", tmpdir)
+      assert_equal 2, code, "no platform/ must be a usage error, not drift. stdout: #{out} stderr: #{err}"
+      assert_match(/✗ No platform\/profiles directory under /, err)
+      assert_match(/checks the harness's own catalog counts and must be run from the harness repository root/, err)
+      refute_match(/Catalog count drift detected/, err, "must not be reported as count drift")
+      assert_equal 1, err.lines.count, "the wrong-root error must be a single line"
+    end
+  end
+
+  def test_root_missing_a_later_harness_directory_also_exits_two
+    # Every directory a recipe reads is checked, not only the first.
+    Dir.mktmpdir do |tmpdir|
+      FileUtils.mkdir_p(File.join(tmpdir, "platform/profiles"))
+
+      _out, err, code = run_validator("validate-catalog-counts.sh", tmpdir)
+      assert_equal 2, code, "stderr: #{err}"
+      assert_match(/✗ No platform\/validators directory under /, err)
+    end
+  end
+
+  def test_root_with_empty_platform_dir_also_exits_two
+    # A platform/ directory with no profiles/ under it is not a harness tree
+    # either. Before the guard covered it, this exited 1 with no output.
+    Dir.mktmpdir do |tmpdir|
+      FileUtils.mkdir_p(File.join(tmpdir, "platform"))
+
+      _out, err, code = run_validator("validate-catalog-counts.sh", tmpdir)
+      assert_equal 2, code, "stderr: #{err}"
+      assert_match(/✗ No platform\/profiles directory under /, err)
+    end
+  end
+
+  def test_harness_repository_root_passes
+    out, err, code = run_validator("validate-catalog-counts.sh", REPO_ROOT)
+    assert_equal 0, code, "the harness's own catalog counts must match. stderr: #{err}"
+    assert_match(/✓ All \d+ catalog-count assertions match/, out)
+  end
 end
 
 # ---------------------------------------------------------------------------
@@ -1760,6 +1851,64 @@ class TestValidateListCompleteness < Minitest::Test
       |--------|--------|---------|
       | Management | `test-mod` | test |
     MD
+  end
+
+  # OPP-0063 F1: a consumer that publishes its docs from docs/ keeps its table
+  # of contents at docs/SUMMARY.md, with links relative to docs/.
+  DOCS_ROOTED_NAV = "* [ADR-0001: Test](adr/ADR-0001-test.md)\n* [PRD-0001: Test](requirements/PRD-0001-test.md)\n* [OPP-0001: Test](opportunities/OPP-0001-test.md)\n".freeze
+
+  def write_docs_rooted_consumer(root, summary_body:, root_summary: nil)
+    FileUtils.mkdir_p(File.join(root, "docs/adr"))
+    File.write(File.join(root, "docs/adr/ADR-0001-test.md"), "# ADR-0001\n")
+    FileUtils.mkdir_p(File.join(root, "docs/requirements"))
+    File.write(File.join(root, "docs/requirements/PRD-0001-test.md"), "# PRD-0001\n")
+    FileUtils.mkdir_p(File.join(root, "docs/opportunities"))
+    File.write(File.join(root, "docs/opportunities/OPP-0001-test.md"), "# OPP-0001\n")
+    File.write(File.join(root, "docs/opportunities/candidates.md"), "- OPP-0001\n")
+    File.write(File.join(root, "docs/README.md"), "| ADR-0001 | Test |\n| PRD-0001 | Test |\n| OPP-0001 | Test |\n")
+    File.write(File.join(root, "docs/SUMMARY.md"), summary_body)
+    File.write(File.join(root, "SUMMARY.md"), root_summary) if root_summary
+  end
+
+  def test_docs_summary_is_read_when_root_summary_is_absent
+    Dir.mktmpdir do |tmp|
+      write_docs_rooted_consumer(tmp, summary_body: DOCS_ROOTED_NAV)
+      out, err, code = run_validator("validate-list-completeness.sh", tmp)
+      assert_equal 0, code, "docs/SUMMARY.md with docs-relative links must satisfy the nav check. stderr: #{err}\nstdout: #{out}"
+    end
+  end
+
+  def test_docs_summary_missing_the_row_fails_and_names_that_file
+    Dir.mktmpdir do |tmp|
+      write_docs_rooted_consumer(tmp, summary_body: "* [Something else](adr/other.md)\n")
+      _out, err, code = run_validator("validate-list-completeness.sh", tmp)
+      assert_equal 1, code
+      assert_match(%r{✗ docs/SUMMARY\.md: missing ADR nav row for ADR-0001}, err)
+      assert_match(%r{✗ docs/SUMMARY\.md: missing PRD nav row for PRD-0001}, err)
+      assert_match(%r{✗ docs/SUMMARY\.md: missing OPP nav row for OPP-0001}, err)
+    end
+  end
+
+  def test_root_summary_wins_when_both_exist
+    # The fallback applies only when the root file is absent: a complete
+    # docs/SUMMARY.md must not mask a root SUMMARY.md that lacks the row.
+    Dir.mktmpdir do |tmp|
+      write_docs_rooted_consumer(tmp, summary_body: DOCS_ROOTED_NAV,
+                                      root_summary: "* [Something else](docs/adr/other.md)\n")
+      _out, err, code = run_validator("validate-list-completeness.sh", tmp)
+      assert_equal 1, code
+      assert_match(/✗ SUMMARY\.md: missing ADR nav row for ADR-0001/, err)
+    end
+  end
+
+  def test_neither_summary_reports_the_root_file_missing
+    Dir.mktmpdir do |tmp|
+      write_docs_rooted_consumer(tmp, summary_body: "")
+      FileUtils.rm(File.join(tmp, "docs/SUMMARY.md"))
+      _out, err, code = run_validator("validate-list-completeness.sh", tmp)
+      assert_equal 1, code
+      assert_match(/✗ ADR nav: index file missing: SUMMARY\.md/, err)
+    end
   end
 
   def test_complete_fixture_passes
@@ -3405,6 +3554,275 @@ class TestValidatePrivacyByDesign < Minitest::Test
     _out, err, code = run_validator("validate-privacy-by-design.sh", nonexistent)
     assert_equal 2, code, "missing manifest must exit 2 (usage error)"
     assert_match(/not found|No such file/i, err)
+  end
+
+  # -------------------------------------------------------------------------
+  # logSensitiveTerms — project-declared terms for the pii-log WARN pattern.
+  #
+  # The WARN scan only runs in main mode with the module active, so these
+  # build a throwaway project: a manifest that activates the overlay, a
+  # privacy profile, and one source file under src/.
+  # -------------------------------------------------------------------------
+
+  ACTIVE_MANIFEST = <<~YAML
+    schemaVersion: 1
+    project:
+      id: privacy-log-terms
+      name: Privacy Log Terms
+      maturity: prototype
+      criticality: low
+    modules:
+      core:
+        - kernel/base
+      delivery:
+        - prototype
+      management:
+        - privacy-by-design
+      agents:
+        - base
+    overrides:
+      requiredArtifacts: []
+      disabledValidations: []
+  YAML
+
+  PATIENT_LOG_LINE = 'logger.info("patient_id=%s", pid)'
+
+  # frontmatter_extra: raw YAML lines appended to the frontmatter (or nil).
+  # source: the content of src/app.py. Returns [stdout, stderr, exit].
+  def run_active_project(frontmatter_extra, source, *flags)
+    Dir.mktmpdir do |tmp|
+      File.write(File.join(tmp, "harness.manifest.yaml"), ACTIVE_MANIFEST)
+      FileUtils.mkdir_p(File.join(tmp, "docs", "privacy"))
+      File.write(File.join(tmp, "docs", "privacy", "privacy-profile.md"),
+                 profile_text(frontmatter_extra))
+      FileUtils.mkdir_p(File.join(tmp, "src"))
+      File.write(File.join(tmp, "src", "app.py"), source)
+      return run_validator("validate-privacy-by-design.sh", *flags,
+                           File.join(tmp, "harness.manifest.yaml"), tmp)
+    end
+  end
+
+  def profile_text(frontmatter_extra)
+    fm = +"regime: HIPAA\n"
+    fm << frontmatter_extra << "\n" if frontmatter_extra
+    "---\n#{fm}---\n\n# Profile\n"
+  end
+
+  def scan_profile(frontmatter_extra)
+    Dir.mktmpdir do |tmp|
+      path = File.join(tmp, "privacy-profile.md")
+      File.write(path, profile_text(frontmatter_extra))
+      return run_validator("validate-privacy-by-design.sh", "--scan-file", path)
+    end
+  end
+
+  def test_declared_term_produces_warn_hit
+    out, err, code = run_active_project(
+      "logSensitiveTerms: [patient, mrn]", PATIENT_LOG_LINE + "\n"
+    )
+    assert_equal 0, code, "declared-term hit is advisory by default. stderr: #{err}"
+    assert_match(%r{⚠ src/app\.py:1: PII-shaped logging \(project-declared term 'patient'\): logger\.info}, err)
+    assert_match(/1 advisory hit\(s\) surfaced/, err)
+    assert_match(/2 project-declared log-sensitive term\(s\): patient, mrn/, out)
+  end
+
+  def test_declared_term_block_list_form_produces_warn_hit
+    _out, err, code = run_active_project(
+      "logSensitiveTerms:\n  - patient\n  - mrn", PATIENT_LOG_LINE + "\n"
+    )
+    assert_equal 0, code, "stderr: #{err}"
+    assert_match(/project-declared term 'patient'/, err)
+  end
+
+  def test_same_tree_without_declared_terms_has_no_hit
+    # Same source line, three ways of declaring nothing: key absent, empty
+    # list, null value. None may produce a hit or change the output.
+    [nil, "logSensitiveTerms: []", "logSensitiveTerms:"].each do |extra|
+      out, err, code = run_active_project(extra, PATIENT_LOG_LINE + "\n")
+      assert_equal 0, code, "#{extra.inspect}: stderr: #{err}"
+      assert_equal "", err, "#{extra.inspect}: no terms declared must produce no WARN output"
+      assert_equal "✓ Privacy-profile validation passed (docs/privacy/privacy-profile.md: regime=HIPAA)", out,
+                   "#{extra.inspect}: stdout must be the pre-existing single line"
+    end
+  end
+
+  def test_declared_term_matches_word_and_identifier_start_only
+    source = [
+      'logger.info("the impatient user left")',     # 1: no — mid-word
+      'logger.info("outpatient=%s", flag)',          # 2: no — mid-word
+      'logger.info("seen", patient)',                # 3: yes — whole word
+      'logger.debug(patientName)',                   # 4: yes — identifier start
+      'console.log(PATIENT_ID)',                     # 5: yes — case-insensitive
+      'patient = load(); logger.info("loaded")',     # 6: no — term precedes the keyword
+      'x = patient_id',                              # 7: no — no logging keyword
+    ].join("\n") + "\n"
+    _out, err, code = run_active_project("logSensitiveTerms: [patient]", source)
+    assert_equal 0, code, "stderr: #{err}"
+    hit_lines = err.scan(%r{src/app\.py:(\d+): PII-shaped logging \(project-declared term 'patient'\)}).flatten
+    assert_equal %w[3 4 5], hit_lines, "stderr: #{err}"
+    refute_match(/impatient|outpatient/, err)
+  end
+
+  def test_builtin_hit_is_unchanged_when_terms_are_declared
+    # A line the built-in list already catches keeps its original message,
+    # with or without declared terms.
+    source = "logger.info(\"email=%s\", patient_email)\n"
+    expected = "⚠ src/app.py:1: PII-shaped logging: logger.info(\"email=%s\", patient_email)"
+    [nil, "logSensitiveTerms: [patient]"].each do |extra|
+      _out, err, code = run_active_project(extra, source)
+      assert_equal 0, code
+      assert_equal expected, err.lines.first.chomp, "#{extra.inspect}"
+    end
+  end
+
+  def test_block_escalates_declared_term_hit
+    args = ["logSensitiveTerms: [patient]", PATIENT_LOG_LINE + "\n"]
+    _out, err, code = run_active_project(*args, "--block")
+    assert_equal 1, code, "--block must turn a declared-term hit into exit 1. stderr: #{err}"
+    assert_match(/project-declared term 'patient'/, err)
+    assert_match(/--block enabled/, err)
+
+    # No declared terms, same tree, --block: nothing to escalate.
+    _out, err, code = run_active_project(nil, PATIENT_LOG_LINE + "\n", "--block")
+    assert_equal 0, code, "stderr: #{err}"
+  end
+
+  # Each value is one invalid entry and how the error must name it.
+  INVALID_LOG_TERMS = {
+    "Patient"   => '"Patient"',   # upper case
+    "a"         => '"a"',         # too short
+    "'foo.*'"   => '"foo.*"',     # regular-expression metacharacters
+    "'x y'"     => '"x y"',       # whitespace
+    "9lives"    => '"9lives"',    # must start with a letter
+    "'a(b|c)'"  => '"a(b|c)"',    # alternation
+    "\"ok\\nno\"" => '"ok\\nno"',  # newline: \A..\z, not ^..$
+    "#{'a' * 33}" => "\"#{'a' * 33}\"", # 33 characters
+    "42"        => "42",          # not a string
+  }.freeze
+
+  def test_invalid_term_fails_in_main_mode_naming_it
+    INVALID_LOG_TERMS.each do |yaml_value, named_as|
+      _out, err, code = run_active_project(
+        "logSensitiveTerms: [mrn, #{yaml_value}]", PATIENT_LOG_LINE + "\n"
+      )
+      assert_equal 1, code, "#{yaml_value}: invalid term must exit 1. stderr: #{err}"
+      assert_includes err, "invalid logSensitiveTerms entry: #{named_as}", "#{yaml_value}: stderr: #{err}"
+      refute_match(/⚠/, err, "#{yaml_value}: the tree scan must not run on a bad profile")
+    end
+  end
+
+  def test_invalid_term_fails_in_scan_file_mode_naming_it
+    INVALID_LOG_TERMS.each do |yaml_value, named_as|
+      _out, err, code = scan_profile("logSensitiveTerms: [mrn, #{yaml_value}]")
+      assert_equal 1, code, "#{yaml_value}: invalid term must exit 1. stderr: #{err}"
+      assert_includes err, "invalid logSensitiveTerms entry: #{named_as}", "#{yaml_value}: stderr: #{err}"
+    end
+  end
+
+  def test_non_list_value_fails_in_both_modes
+    _out, err, code = scan_profile("logSensitiveTerms: patient")
+    assert_equal 1, code
+    assert_match(/'logSensitiveTerms:' must be a list of terms \(got String\)/, err)
+
+    _out, err, code = run_active_project("logSensitiveTerms: patient", PATIENT_LOG_LINE + "\n")
+    assert_equal 1, code
+    assert_match(/'logSensitiveTerms:' must be a list of terms \(got String\)/, err)
+  end
+
+  def test_a_line_matching_two_patterns_is_counted_once
+    # With a term declared, a line that also matches a later pattern (egress)
+    # is reported under the declared pii-log label, and only once.
+    source = "logger.info(patient); send to user\n"
+    _out, err, _code = run_active_project("logSensitiveTerms: [patient]", source)
+    assert_equal 1, err.scan(/^⚠ /).length, "one line must produce one hit. stderr: #{err}"
+    assert_match(/project-declared term 'patient'/, err)
+  end
+
+  def test_logging_keyword_must_be_a_whole_word
+    # catalog, login and dialog contain "log" but are not logging calls.
+    source = "catalog(patient)\nlogin(patient)\ndialog.show(patient)\nblog_post(patient)\n"
+    _out, err, code = run_active_project("logSensitiveTerms: [patient]", source)
+    assert_equal 0, code
+    refute_match(/project-declared term/, err, "no logging keyword on these lines. stderr: #{err}")
+  end
+
+  def test_yaml_values_that_are_not_plain_data_fail_cleanly
+    ["base: &a [patient]\nlogSensitiveTerms: *a",
+     "logSensitiveTerms: [!ruby/regexp '/.*/']",
+     "logSensitiveTerms: [!ruby/object:Object {}]",
+     "logSensitiveTerms: [2026-01-01]"].each do |extra|
+      [scan_profile(extra), run_active_project(extra, "x = 1\n")].each do |out, err, code|
+        assert_equal 1, code, "#{extra.inspect} must fail. stdout: #{out}"
+        refute_match(/\(Psych::|\.rb:\d+:in |-:\d+:in /, err, "#{extra.inspect}: stack trace")
+      end
+    end
+  end
+
+  def test_duplicate_key_fails
+    extra = "logSensitiveTerms: ['.*']\nlogSensitiveTerms: [mrn]"
+    [scan_profile(extra), run_active_project(extra, "x = 1\n")].each do |_out, err, code|
+      assert_equal 1, code
+      assert_match(/'logSensitiveTerms:' is declared more than once/, err)
+    end
+  end
+
+  def test_term_count_is_capped
+    many = (1..65).map { |i| "term_#{i}" }.join(", ")
+    _out, err, code = scan_profile("logSensitiveTerms: [#{many}]")
+    assert_equal 1, code
+    assert_match(/has 65 terms; the limit is 64/, err)
+    ok = (1..64).map { |i| "term_#{i}" }.join(", ")
+    _out, err, code = scan_profile("logSensitiveTerms: [#{ok}]")
+    assert_equal 0, code, "64 terms must pass. stderr: #{err}"
+  end
+
+  def test_a_huge_invalid_entry_is_not_echoed_whole
+    _out, err, code = scan_profile("logSensitiveTerms: ['#{'A' * 100_000}']")
+    assert_equal 1, code
+    assert_operator err.bytesize, :<, 1000
+  end
+
+  def test_other_invalid_shapes_are_rejected
+    ["logSensitiveTerms: [date-of-birth]", "logSensitiveTerms: [true]", "logSensitiveTerms: [yes]",
+     "logSensitiveTerms: [\"patient\\n\"]"].each do |extra|
+      _out, err, code = scan_profile(extra)
+      assert_equal 1, code, "#{extra.inspect} must fail. stderr: #{err}"
+      assert_match(/invalid logSensitiveTerms entry/, err)
+    end
+  end
+
+  def test_source_file_with_a_non_utf8_byte_does_not_crash_the_scan
+    source = "logger.info(patient_id)\n".b + "caf\xE9 = 1\n".b
+    Dir.mktmpdir do |tmp|
+      File.write(File.join(tmp, "harness.manifest.yaml"), ACTIVE_MANIFEST)
+      FileUtils.mkdir_p(File.join(tmp, "docs", "privacy"))
+      File.write(File.join(tmp, "docs", "privacy", "privacy-profile.md"), profile_text("logSensitiveTerms: [patient]"))
+      FileUtils.mkdir_p(File.join(tmp, "src"))
+      File.binwrite(File.join(tmp, "src", "app.py"), source)
+      _out, err, code = run_validator("validate-privacy-by-design.sh", File.join(tmp, "harness.manifest.yaml"), tmp)
+      assert_equal 0, code, "stderr: #{err}"
+      assert_match(/project-declared term 'patient'/, err)
+      refute_match(/ArgumentError/, err)
+    end
+  end
+
+  def test_valid_terms_pass_in_scan_file_mode
+    ["logSensitiveTerms: [patient, mrn, npi, icd10_code, #{'a' * 32}]",
+     "logSensitiveTerms:\n  - patient\n  - mrn"].each do |extra|
+      out, err, code = scan_profile(extra)
+      assert_equal 0, code, "#{extra.inspect}: stderr: #{err}"
+      assert_match(/regime=HIPAA/, out)
+      assert_match(/project-declared log-sensitive term\(s\): patient, mrn/, out)
+    end
+  end
+
+  def test_term_with_digits_and_underscore_matches_literally
+    # The shape check keeps every regular-expression metacharacter out, so
+    # Regexp.escape is a second layer that no valid term can exercise. What
+    # is observable is the literal match: `icd10xcode` is not `icd10_code`.
+    source = "logger.info(icd10xcode)\nlogger.info(icd10_code)\n"
+    _out, err, _code = run_active_project("logSensitiveTerms: [icd10_code]", source)
+    assert_equal %w[2], err.scan(/app\.py:(\d+): PII-shaped logging/).flatten, "stderr: #{err}"
   end
 end
 

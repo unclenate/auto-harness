@@ -192,6 +192,15 @@ second-evidence required before freezing healthcare artifacts): OPP-0022
 (patient-agent safety), OPP-0020 (eval/safety tooling in the harness
 toolchain), and the OPP-0013 healthcare-fhir / smart-on-fhir sub-modules.
 
+*Status on 2026-12-26, read against the repository:* the paragraph above is
+as written in May 2026 and no longer describes all three. OPP-0022 is
+`deferred`, and the maintainer confirmed the guardrail still binds it. The
+healthcare-fhir and smart-on-fhir modules have since shipped (PRD-0017), with
+a jurisdiction-profile artifact carrying the guardrail. OPP-0020 is not a
+healthcare record; the maintainer decided on 2026-12-26 that a harness
+validator may check a project's eval declaration and must not run its eval
+tool.
+
 **Why this is a v0.5.2 patch (not v0.8.0):** v0.8.0 is OpenEMR Phase 1 per the
 2026-05-24 prioritization examination. The Tula agent-native batch is the same
 pure-catalog-growth, zero-machinery class as the v0.5.1 YouBase patch — the
@@ -268,7 +277,22 @@ runs on honor code.
 
 ### v0.8.0 — OpenEMR Brownfield Catalog Phase 1 (OPP-0011 + OPP-0012 + OPP-0013 core)
 
-**Status:** Seven OPPs `proposed`; Phase 1 is a 3-OPP minimum viable
+**Status on 2026-12-26: this section is a plan from May 2026 and was not followed as written.** Read against
+the repository on that date:
+
+- OPP-0012 is accepted and shipped: `data/relational-sql` exists.
+- OPP-0013 is accepted in part. The healthcare modules that shipped are `domains/healthcare-fhir` and
+  `domains/healthcare-smart-on-fhir` (PRD-0017), not the "core" set in the table below.
+- OPP-0011 (`stacks/php`) was deferred on 2026-12-26 and nothing of it is built. OpenEMR now requires PHP 8.4 or
+  later and its coding standard file declares PSR-12, so the record's evidence needs re-reading before it is
+  built (upstream `composer.json` and `phpcs.xml.dist`, read 2026-12-25).
+- OPP-0014 was rejected on 2026-12-26: OpenEMR retired the Node service it was based on.
+- OPP-0015 was deferred on 2026-12-26. OPP-0016 and OPP-0017 are still `proposed`. Nothing of the three is
+  built.
+- **The OpenEMR onboarding that motivated this section is paused**, as the maintainer confirmed on
+  2026-12-26. The effort estimate and phase numbers below are not a current plan.
+
+**Original status line (2026-05-24):** Seven OPPs `proposed`; Phase 1 is a 3-OPP minimum viable
 subset. Internal dependency tree confirmed by the 2026-05-24
 prioritization examination.
 

@@ -9,7 +9,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 **Status:** proposed
 **Owner:** @unclenate
 **Created:** 2026-05-24
-**Last Updated:** 2026-05-24
+**Last Updated:** 2026-12-26 *(the log tripwire built as an extension of the privacy validator; the six templates still deferred)*
 **Confidence:** medium-high
 
 ---
@@ -197,7 +197,30 @@ should record before downstream consumers re-discover it.
 
 ## Disposition
 
-<!-- Empty: status is proposed -->
+**2026-12-26 — the log tripwire is built, by another route; status stays `proposed`.** The maintainer chose
+to extend the existing privacy validator and not to add `validate-no-phi-in-logs.sh`.
+
+- **What was built.** A project with `management/privacy-by-design` active can list its own terms under
+  `logSensitiveTerms` in the front matter of `docs/privacy/privacy-profile.md`. The validator's existing
+  advisory check for personal data in log lines then also reports a logging keyword followed by one of those
+  terms. Terms are lower-case identifiers and are never read as patterns. With no terms declared, the
+  validator's output is unchanged, byte for byte.
+- **How it differs from what this record asked for.** No health terms ship as a preset; a project declares
+  `patient`, `mrn`, `npi` and so on itself. There is no allowlist file for known-safe lines. The check cannot
+  tell an audit log from any other. It is switched on by a key in an artifact, not by the manifest.
+- **What it does not catch**, found while building it. It looks only under `src`, `lib`, `app`, `cmd` and
+  `pkg`. Its logging keywords are `log`, `logger`, `logging` and `console` as whole words, so PHP's
+  `error_log(...)` is missed, as are `print` and `printf`. A term matches at the start of an identifier, so
+  `current_patient` is missed and `mrn` also matches `mrna`. The project this record was drawn from is
+  written in PHP, where `error_log` is a built-in logging function (php.net manual, not re-read for this
+  note), so the check may have found little there. It was not run on that project. It also reads only
+  fourteen file extensions, listed in the module README.
+- **An independent review found and this change fixed:** YAML the parser refuses (an alias, a tagged value,
+  an unquoted date) produced a stack trace and now produces a one-line error; the key written twice hid the
+  first value; there was no limit on the number of terms, and the scan slows in proportion to them, so the
+  limit is 64; and a source file with a non-UTF-8 byte crashed the scan, which it did before this change
+  too. Widening the keywords and directories is a separate change to a shipped heuristic.
+- **The six templates are not built.** They wait on a project with a real coexistence layer, as before.
 
 ## Promotion
 

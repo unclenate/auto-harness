@@ -6,10 +6,10 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # OPP-0011 — Stack Module for PHP (with skill + two validators)
 
-**Status:** proposed
+**Status:** deferred
 **Owner:** @unclenate
 **Created:** 2026-05-24
-**Last Updated:** 2026-05-24
+**Last Updated:** 2026-12-26 *(deferred: the onboarding that motivated it is paused)*
 **Confidence:** high
 
 ---
@@ -161,7 +161,17 @@ rather than four parallel ones.
 
 ## Disposition
 
-<!-- Empty: status is proposed -->
+**2026-12-26 (proposed → deferred).** The maintainer confirmed that the OpenEMR onboarding this record was
+filed for is paused. Nothing has been built under it.
+
+**Waits on:** a real project that needs a PHP stack module.
+
+**Before building, re-read the evidence.** Read from the upstream OpenEMR repository on 2026-12-25, two of
+this record's facts had changed: `composer.json` requires PHP 8.4 or later (the record says 8.2), and
+`phpcs.xml.dist` declares PSR-12 (the record says PER-CS 3.0). The conventional-commits check upstream
+validates the pull request title, not each commit. The argument that this record and OPP-0008 should share
+one PRD no longer applies, since OPP-0008 has shipped. If it is picked up, the smallest useful slice is the
+`stacks/php` module alone, modelled on `stacks/python`, with the skill and the two validators split off.
 
 ## Promotion
 

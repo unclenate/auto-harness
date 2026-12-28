@@ -39,6 +39,9 @@ choosing what to build next. This change records the parts of the result that ne
 - **OPP-0001 stays exploring, watch-only**, by the maintainer's decision. Its record gains a dated note on
   what the outside sources say now, including that its stated next step does not exist in the form written.
 
+- **A second roadmap paragraph**, which groups OPP-0022, OPP-0020 and the FHIR modules as deferred behind
+  the healthcare guardrail, gains a dated note: only OPP-0022 still is.
+
 No other status changes. The order proposed for the remaining records, and the decisions
 several of them wait on, were reported to the maintainer and are not recorded as decided here.
 

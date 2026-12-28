@@ -192,6 +192,15 @@ second-evidence required before freezing healthcare artifacts): OPP-0022
 (patient-agent safety), OPP-0020 (eval/safety tooling in the harness
 toolchain), and the OPP-0013 healthcare-fhir / smart-on-fhir sub-modules.
 
+*Status on 2026-12-26, read against the repository:* the paragraph above is
+as written in May 2026 and no longer describes all three. OPP-0022 is
+`deferred`, and the maintainer confirmed the guardrail still binds it. The
+healthcare-fhir and smart-on-fhir modules have since shipped (PRD-0017), with
+a jurisdiction-profile artifact carrying the guardrail. OPP-0020 is not a
+healthcare record; the maintainer decided on 2026-12-26 that a harness
+validator may check a project's eval declaration and must not run its eval
+tool.
+
 **Why this is a v0.5.2 patch (not v0.8.0):** v0.8.0 is OpenEMR Phase 1 per the
 2026-05-24 prioritization examination. The Tula agent-native batch is the same
 pure-catalog-growth, zero-machinery class as the v0.5.1 YouBase patch — the

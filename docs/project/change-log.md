@@ -76,6 +76,19 @@ Two cycle-end observations are added with this change: what the signing stall sh
 inheriting a developer's settings, and what rehearsing a queue of eight pull requests and having each one
 independently reviewed showed.
 
+## 2026-12-25 — OPP-0076 accepted
+
+The maintainer accepted OPP-0076 after § 13 of the operating principles merged. The record, its two index
+rows, and the note in § 13 now say so. Nothing else changes: the principle stays unchecked by any validator,
+and the question of checking it is to be looked at again after three more records have been written under it.
+
+Also in this change, from a documentation check on 2026-12-27: `SUMMARY.md`, which is the GitBook
+navigation, still described the operating principles as §§ 1–12 after § 13 merged, and it now says 1–13. A
+new section, "This project's own records", links thirteen pages that were tracked and reader-facing but
+missing from the navigation, among them the change log, the shared observations, the cryptographic inventory
+and posture, and the two coordination contracts. No validator checks that a page is reachable from the
+navigation; the list was found by comparing tracked Markdown files with the links in `SUMMARY.md`.
+
 ## 2026-12-25 — Operating principle § 13 added: name the source of every outside fact
 
 Adds § 13 to `docs/operating-principles.md`, the section OPP-0076 proposed. When a record states a version, a

@@ -27,7 +27,7 @@ coordination contracts over the Claude `SendMessage` channel with a
 | `native_adapter.py` | Bridges the Claude `SendMessage` channel to the file bus; `apply_tier_ceiling` (caps-never-grants). |
 | `loop.py` | Heartbeat + stall detection. `tick()` runs **once** and returns `next_wake_s` for a `ScheduleWakeup`-style scheduler — no busy-spin. |
 | `test_reference.py` | Manual TDD tests for the native store/adapter/loop. |
-| `cli_runner.py` | **Non-native adapter** — drives a local CLI agent (Codex/Copilot/Grok) as a headless process, one invocation per dispatch: poll → `ack` → apply `tier_ceiling` → invoke the CLI with the task as data → `done`/`block`. Tier ≥4 auto-blocks; `tick()` returns `next_wake_s` (no busy-spin). |
+| `cli_runner.py` | **Non-native adapter** — drives a local CLI agent (Codex/Copilot/Grok) as a headless process, one invocation per dispatch: poll → `ack` → apply `tier_ceiling` → invoke the CLI with the task as data → `done`/`block` (`done` needs exit 0 **and** non-empty output; exit 0 with nothing captured is a `block`). Tier ≥4 auto-blocks; `tick()` returns `next_wake_s` (no busy-spin). |
 | `cli_invokers.py` | `build_argv(cli, task, effective_tier, cwd, model)` — per-vendor headless argv; a defense-in-depth second gate that refuses any Tier ≥4 or sandbox-bypass command; task is a single un-shell-interpreted arg. |
 | `test_cli_runner.py`, `test_cli_invokers.py` | Manual TDD tests for the non-native adapter (fake invoker, zero external calls). |
 | `smoke_live.py` | The one place a real external CLI is spawned — **manual, human-authorized** (`python3 smoke_live.py [codex\|grok\|copilot] [model]`). Not a unit test. |
@@ -36,9 +36,9 @@ coordination contracts over the Claude `SendMessage` channel with a
 
 ```bash
 cd reference/agent-coordination
-python3 test_reference.py         # native store/adapter/loop (19)
-python3 test_cli_runner.py        # non-native runner (9)
-python3 test_cli_invokers.py      # non-native argv builder (12)
+python3 test_reference.py         # native store/adapter/loop (24)
+python3 test_cli_runner.py        # non-native runner (19)
+python3 test_cli_invokers.py      # non-native argv builder (19)
 ```
 
 ## Non-native (local-CLI) adapter
@@ -52,7 +52,8 @@ human gate, task-as-untrusted-data, and a `build_argv` **second gate** that refu
 [`../../docs/coordination/adapter-contract.md`](../../docs/coordination/adapter-contract.md) for the
 governed constraints (OPP-0060).
 
-**Verified CLI matrix (headless `--help`, 2026-08-31):**
+**CLI matrix.** Codex, Grok and Copilot: read from each CLI's own headless `--help` on 2026-08-31 and
+not re-read since. Antigravity: read from the vendor's documentation on 2026-12-26, with no live run.
 
 The untrusted `task` is bound so it can **never be parsed as a flag**: codex places it after a `--`
 end-of-options separator; grok and copilot pass it as one `=`-joined value. (Without this a leading-dash
@@ -67,7 +68,30 @@ task like `--dangerously-bypass-approvals-and-sandbox` would re-open the sandbox
   `--allow-all-tools`, so there is no true read-only headless tier. `build_argv` therefore **refuses** a
   copilot dispatch below tier 2 (`CLI_MIN_TIER`) rather than run it over-permissioned — caps-never-grants
   enforced in code, not merely declared.
-- **Antigravity** — no headless CLI (IDE-only); reach is bounded by the vendor's headless surface.
+- **Antigravity** — a headless mode exists; **no adapter for it is shipped here** (`build_argv` still
+  rejects it as an unsupported CLI). The vendor documents `agy -p` (aliases `--print`, `--prompt`), which
+  runs a single prompt non-interactively and prints the response ([headless docs][agy-headless], read
+  2026-12-26). Two reasons there is no adapter. First, the invocation has not been exercised in a live
+  run from this repository: the documented examples pass the prompt space-separated (`agy -p "…"`, same
+  page, same date), and how to bind an untrusted task so it cannot be parsed as a flag is not something
+  the documentation settles. Second, the vendor also offers another route: `agy acp` starts an Agent
+  Client Protocol stdio server ([CLI reference][agy-reference], read 2026-12-26), which may be a
+  better route than a per-dispatch process. The tool would be the agent side of that protocol, and this
+  repository's [`agents/acp`](../../platform/agents/acp/README.md) binding ships no client, so whether
+  the route is usable from here is not established. Its headless permission model is the third archetype in the adapter contract's constraint 1.
+
+**Success is judged on output, and every run is bounded** (adapter contract, non-native constraint 4).
+`CLIRunner` posts `done` only for exit 0 with non-empty output; exit 0 with empty or whitespace-only
+output is a `block` with the reason `exit 0 with empty output`. The runner starts no process itself, so
+the time limit belongs to the injected `invoke_fn`: `smoke_live.py`, the only place a real CLI is
+spawned, passes `timeout=180` to `subprocess.run` and reports a timeout as exit 124, which the runner
+posts as a `block`. An adopter writing their own `invoke_fn` must set a limit too, and must return a timeout as a failing
+result as `smoke_live.py` does: if the invoker raises, the runner posts nothing and the dispatch stays in
+the inbox. The runner would also post `done` for a run in which a step was quietly refused but a response
+was still printed; it does not read the error stream.
+
+[agy-headless]: https://antigravity.google/docs/cli/headless.md
+[agy-reference]: https://antigravity.google/docs/cli/reference.md
 
 ## Safety
 

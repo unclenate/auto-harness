@@ -6,10 +6,10 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # OPP-0014 — Polyglot Companion-Services Pattern (`domains/polyglot-services`)
 
-**Status:** proposed
+**Status:** rejected
 **Owner:** @unclenate
 **Created:** 2026-05-24
-**Last Updated:** 2026-05-24
+**Last Updated:** 2026-12-26 *(disposed under its own rule: the only evidence was removed upstream)*
 **Confidence:** medium
 
 ---
@@ -156,7 +156,22 @@ restart policy.
 
 ## Disposition
 
-<!-- Empty: status is proposed -->
+**2026-12-26 (proposed → rejected).** Disposed under the rule this record set for itself in "Why Now": if
+only OpenEMR ever shows the pattern, the record is disposed.
+
+- **The only evidence is gone.** OpenEMR removed its Node companion services in October 2026. The upstream
+  commit history for the `ccdaservice` path shows "refactor(ccda): retire the Node C-CDA service (#14470)" on
+  2026-10-08 and "refactor(cqm)!: retire the Node CQM calculation service (#14524)" on 2026-10-13, and
+  `ccdaservice/package.json` on the default branch returns 404. Read 2026-12-25 from
+  `api.github.com/repos/openemr/openemr/commits?path=ccdaservice` and `raw.githubusercontent.com`.
+- **No second instance appeared.** In seven months no other project recorded in this repository has shown a
+  second-language helper process inside one deployment unit. The other examples in this record (Rails with
+  Node, Django with Lua, Go with Python) were never catalogued.
+- **The fallback home was not built either.** `domains/healthcare-ccda` is outside the shipped healthcare
+  wedge (PRD-0017).
+
+Nothing was built under this record, so nothing is removed. If the pattern turns up in a real project, file a
+new record with that project as the evidence.
 
 ## Promotion
 

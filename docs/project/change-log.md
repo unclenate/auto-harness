@@ -28,6 +28,97 @@ changed. This change adds the PRD and the acceptance only. No contract, template
 changed. Stage 1 ships the contract with no validator; Stage 2 the validator; Stage 3 an instruction to
 assistants and a tie-in to the bus. No adopter is named, so Stage 1 can ship and then wait.
 
+## 2026-12-26 — OPP-0063: upgrade-safety fixes for validators, the runbook, and module renames
+
+All five of OPP-0063's findings are addressed. Three needed no decision; the maintainer chose the options
+for the other two.
+
+- `validate-catalog-counts.sh` exits 2 with a one-line message when the root it is given lacks any of the
+  harness directories it counts. Before, it exited 1 and printed nothing.
+- `validate-placeholders.sh` says in `--help`, and in one hint line when it fails, that a document which
+  legitimately contains the date-format text or a double-bracket token example should be listed in `.placeholder-ignore`. What
+  it matches is unchanged.
+- `platform/workflow/consumer-upgrade-runbook.md` opens with a checklist of three things to check before an
+  upgrade: renamed or removed modules, validators that assume the harness's own layout, and checks that
+  became always-on.
+
+- `bootstrap-quickstart.md` and `troubleshooting.md` told consumer projects to run the count validator and
+  expect it to pass. Both now say it applies to the harness repository only.
+
+Eleven tests are added in all. No validator, module, skill or template is added, so no count changes. An independent
+review of the first version found two untrue statements in the checklist and the two documents above; they
+are corrected in this change.
+
+- `validate-list-completeness.sh` reads `docs/SUMMARY.md` for the ADR, PRD and OPP navigation rows when
+  there is no `SUMMARY.md` at the root, with link targets relative to `docs/`. A root file takes precedence.
+  Four tests cover it.
+- **A module rename is now stated to be a breaking change.** `platform/workflow/release-and-versioning.md`
+  says the old id keeps resolving for at least one MINOR release while pre-1.0 and that the rename is listed under "Breaking
+  Changes" in `CHANGELOG.md`. No alias mechanism exists yet; the first rename under the rule builds it.
+- **No alias is added for `data/relational-postgres`**, by the maintainer's decision: the projects it broke
+  have already moved. The July rename is now recorded in `CHANGELOG.md`.
+
+OPP-0063 is accepted, by the maintainer's decision the same day. No PRD: the record was the design and the
+build is in this change.
+
+## 2026-12-26 — OPP-0064 F1–F3: the coordination docs no longer say AntiGravity has no headless mode; the reference runner blocks on empty output
+
+The agent-coordination reference README and the adapter contract said one vendor's tool was IDE-only. The
+vendor documents a headless mode. Both now say so, and say why no adapter for it is shipped: the invocation
+has not been run here, and the vendor also offers an Agent Client Protocol server that the `agents/acp`
+binding might use instead. Each statement about the tool carries its source page and the date read.
+
+The adapter contract changes in two ways. Its first constraint gains a table of three headless permission
+models; the third, read from documentation only, is a mode plus allow rules in which a refused action does
+not fail the run. A fourth constraint is added: a runner posts `done` only for exit 0 with a result, a `block`
+always carries a reason, an adapter for a tool that can quietly refuse a step should read its error stream,
+and every run has a time limit set by the adapter. This adds requirements
+for non-native adapters and changes no message type, lifecycle edge, or tier rule, so it is recorded here and
+not in an ADR.
+
+`cli_runner.py` now posts `block` for exit 0 with empty output, and gives a reason when a failing run prints
+nothing. A structured, non-text result is passed through as before. Nine tests are added. The runner does
+not read the error stream, so it would still report a quietly refused run as done. The only real
+process spawn, in `smoke_live.py`, already had a 180-second limit; an adopter's own invoker gets none from
+the runner, which the README now states.
+
+No adapter for the tool is built. OPP-0064 is accepted, by the maintainer's decision the same day, with its
+fourth finding (the adapter) still deferred until a live run of the tool.
+
+## 2026-12-26 — Backlog re-read: OPP-0014 rejected; OPP-0011, 0015, 0022 and 0065 deferred; four stale statements corrected
+
+All sixteen open opportunity records were re-read against the repository and current outside sources before
+choosing what to build next. This change records the parts of the result that need no build.
+
+- **OPP-0014 (polyglot companion services) is rejected** under the rule it set for itself. Its only evidence,
+  OpenEMR's Node companion service, was retired upstream in October 2026, and no second instance was recorded.
+  Nothing had been built under it.
+- **Three shipped files said `validate-coordination-verdicts.sh` runs.** It was proposed in OPP-0052 and never
+  built. `docs/architecture/stigmergy.md`, the `harness-governance` skill, and a comment in
+  `validate-observation-hygiene.sh` now say it is proposed. The architecture note also named a module home,
+  `management/coordination`, that does not exist.
+- **OPP-0062's rows in the two indexes** repeated two claims its own hold review of 2026-11-19 withdrew. They
+  now give the reasons for the deferral and what it waits on.
+- **The roadmap's "v0.8.0 — OpenEMR Brownfield Catalog Phase 1" section** now opens with a dated note saying
+  what was and was not built, and that its estimate should not be relied on.
+
+- **OPP-0011 (PHP stack module) and OPP-0015 (regulated compliance and external test kits) are deferred.**
+  The maintainer confirmed on 2026-12-26 that the OpenEMR onboarding both were filed for is paused. Each
+  record now says what it waits on and which of its upstream facts had changed when re-read.
+
+- **OPP-0022 (patient-facing health-agent safety) is deferred.** The maintainer confirmed that the rule
+  requiring a non-US second-evidence project before any healthcare artifact is frozen still binds.
+- **OPP-0065 (govern the ruflo runtime) is deferred.** It has no adopter, and the runtime's README now
+  describes approval levels, which the record's central claim says it lacks.
+- **OPP-0001 stays exploring, watch-only**, by the maintainer's decision. Its record gains a dated note on
+  what the outside sources say now, including that its stated next step does not exist in the form written.
+
+- **A second roadmap paragraph**, which groups OPP-0022, OPP-0020 and the FHIR modules as deferred behind
+  the healthcare guardrail, gains a dated note: only OPP-0022 still is.
+
+No other status changes. The order proposed for the remaining records, and the decisions
+several of them wait on, were reported to the maintainer and are not recorded as decided here.
+
 ## 2026-12-26 — Two diff-based validators were skipping on every pull request in CI; fixed
 
 `validate-observation-hygiene.sh` and `validate-knowledge-redaction.sh` compare a pull request with its base
@@ -58,6 +149,19 @@ suite now sets signing off through git's environment configuration for every git
 Two cycle-end observations are added with this change: what the signing stall showed about tests
 inheriting a developer's settings, and what rehearsing a queue of eight pull requests and having each one
 independently reviewed showed.
+
+## 2026-12-25 — OPP-0076 accepted
+
+The maintainer accepted OPP-0076 after § 13 of the operating principles merged. The record, its two index
+rows, and the note in § 13 now say so. Nothing else changes: the principle stays unchecked by any validator,
+and the question of checking it is to be looked at again after three more records have been written under it.
+
+Also in this change, from a documentation check on 2026-12-27: `SUMMARY.md`, which is the GitBook
+navigation, still described the operating principles as §§ 1–12 after § 13 merged, and it now says 1–13. A
+new section, "This project's own records", links thirteen pages that were tracked and reader-facing but
+missing from the navigation, among them the change log, the shared observations, the cryptographic inventory
+and posture, and the two coordination contracts. No validator checks that a page is reachable from the
+navigation; the list was found by comparing tracked Markdown files with the links in `SUMMARY.md`.
 
 ## 2026-12-25 — Operating principle § 13 added: name the source of every outside fact
 

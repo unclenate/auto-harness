@@ -260,8 +260,9 @@ A few signature notes worth highlighting:
   absent → exit 0. Presence + enum membership only, never the semantic
   quality of the judgement (the `validate-module-stability` boundary).
   The knowledge-ledger instance of the *structured-agent-ledger gate*
-  species (see `docs/architecture/stigmergy.md` § 4); the verdict-ledger
-  instance is `validate-coordination-verdicts.sh` (OPP-0052).
+  species (see `docs/architecture/stigmergy.md` § 4); a verdict-ledger
+  instance, `validate-coordination-verdicts.sh`, is proposed in OPP-0052
+  and not built.
   `--scan-file` lints every record in a file for fixture tests. Per
   PRD-0034 / OPP-0053; the governed schema is ADR-0002.
 - **`validate-sensitive-paths.sh`** takes `[<manifest>] [<project-root>]`

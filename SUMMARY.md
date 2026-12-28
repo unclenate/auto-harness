@@ -71,7 +71,7 @@ How to keep the harness itself healthy after adoption — upgrades, version pinn
 
 Authoring new modules, validators, skills, templates, and agent packs.
 
-* [Operating Principles](docs/operating-principles.md) — the harness platform's own doctrine (§§ 1–12): ownership, review discipline, self-governance, split-design-from-implementation, classify-claims-before-enforcing, privacy-by-default, and authoring deep governance verticals from the shared skeleton
+* [Operating Principles](docs/operating-principles.md) — the harness platform's own doctrine (§§ 1–13): ownership, review discipline, self-governance, split-design-from-implementation, classify-claims-before-enforcing, privacy-by-default, authoring deep governance verticals from the shared skeleton, and naming the source of every outside fact
 * [Extending the Harness](platform/workflow/extending-the-harness.md) — module / validator / skill / template / agent-pack author guide
 * [Authoring a Deep Governance Vertical](platform/workflow/deep-governance-vertical-authoring.md) — the step-by-step playbook for building the next domain/overlay from the six-ingredient skeleton (operating-principles § 12)
 * [Threat Model](docs/threat-model.md) — what auto-harness protects against; what it doesn't; mitigations in place
@@ -585,6 +585,24 @@ Open-source-cut metadata: license, contribution flow, community standards, and t
 * [Cross-Agent Operating Manual (AGENTS.md)](AGENTS.md)
 * [Claude Code Load Order (CLAUDE.md)](CLAUDE.md)
 * [Tools Registry (TOOLS.md)](TOOLS.md)
+
+### This project's own records
+
+The harness governs itself with its own modules. These are its working records, not framework documentation.
+
+* [Documentation Index](docs/README.md) — every ADR, PRD and opportunity record with its status
+* [Changelog](CHANGELOG.md) — what a consumer sees when they update their pin
+* [Project Change Log](docs/project/change-log.md) — decisions and their reasons, newest first
+* [Shared Observations](docs/knowledge/shared-observations.md) — what each piece of work taught, as it happened
+* [Cryptographic Inventory](docs/crypto/cryptographic-inventory.md) — where this repository uses cryptography, and its review log
+* [Post-Quantum Migration Posture](docs/crypto/pqc-migration-posture.md)
+* [Control-Loop Contract](docs/coordination/control-loop-contract.md) — the message schema and lifecycle for the agent-coordination bus
+* [Adapter Contract](docs/coordination/adapter-contract.md) — what a transport or a non-native CLI adapter must honor
+* [Dreaming Contract](docs/knowledge/dreaming-contract.md)
+* [Reference: Agent Coordination](reference/agent-coordination/README.md) — the reference bus, runner and tests
+* [Reference: Dreaming](reference/dreaming/README.md)
+* [Reference: ACP Governance Proxy](platform/agents/acp/reference-proxy/README.md)
+* [AWS MCP Reviewed Read Set](platform/agents/aws-mcp/read-set/README.md) — how the read list is built and reviewed
 
 ### Architecture Decision Records (this project)
 

@@ -393,9 +393,21 @@ unless system("git rev-parse --is-inside-work-tree > /dev/null 2>&1")
   exit 0
 end
 
-unless system("git rev-parse --verify #{base_branch} > /dev/null 2>&1")
-  puts "ℹ Base ref #{base_branch} not present locally; skipping diff-based observation scan."
-  exit 0
+# Resolve the base ref. A pull-request checkout in CI has no local branch
+# named after the base, only the remote-tracking ref, so try origin/<base>
+# when <base> does not resolve. Until 2026-12-26 only the local name was
+# tried, so in CI this validator skipped on every pull request.
+unless system("git", "rev-parse", "--verify", "--quiet", base_branch, out: File::NULL, err: File::NULL)
+  remote = "origin/#{base_branch}"
+  if system("git", "rev-parse", "--verify", "--quiet", remote, out: File::NULL, err: File::NULL)
+    base_branch = remote
+  elsif ENV["HARNESS_REQUIRE_BASE"] == "1"
+    warn "✗ Base ref #{base_branch} not found (tried #{base_branch} and #{remote}) and HARNESS_REQUIRE_BASE=1: refusing to skip the diff-based observation scan."
+    exit 2
+  else
+    puts "ℹ Base ref #{base_branch} not present locally (tried #{remote} too); skipping diff-based observation scan."
+    exit 0
+  end
 end
 
 # Collect the headings whose `### ` line was ADDED in the diff vs. base.

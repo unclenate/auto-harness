@@ -285,6 +285,12 @@ fi
 
 # Compute the changed-file set vs the base branch, if a diff is available.
 CHANGED=()
+# A pull-request checkout has only the remote-tracking ref for the base.
+if git -C "$PROJECT_ROOT" rev-parse --git-dir >/dev/null 2>&1 \
+   && ! git -C "$PROJECT_ROOT" rev-parse --verify --quiet "$BASE_BRANCH" >/dev/null 2>&1 \
+   && git -C "$PROJECT_ROOT" rev-parse --verify --quiet "origin/$BASE_BRANCH" >/dev/null 2>&1; then
+  BASE_BRANCH="origin/$BASE_BRANCH"
+fi
 if git -C "$PROJECT_ROOT" rev-parse --git-dir >/dev/null 2>&1 \
    && git -C "$PROJECT_ROOT" rev-parse --verify --quiet "$BASE_BRANCH" >/dev/null 2>&1; then
   while IFS= read -r f; do

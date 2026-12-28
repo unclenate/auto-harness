@@ -6,10 +6,10 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # OPP-0015 — Regulated-Compliance Module + External Test-Kit Pattern
 
-**Status:** proposed
+**Status:** deferred
 **Owner:** @unclenate
 **Created:** 2026-05-24
-**Last Updated:** 2026-05-25 *(scope augmented during Tula second-pass: extend the v1 surface to cover EU AI Act compliance test-kit integration and BAA-tier LLM gateway governance as two named sub-shapes of the same pattern)*
+**Last Updated:** 2026-12-26 *(deferred: the onboardings that motivated it are paused. Prior: 2026-05-25 — scope augmented during Tula second-pass: extend the v1 surface to cover EU AI Act compliance test-kit integration and BAA-tier LLM gateway governance as two named sub-shapes of the same pattern)*
 **Confidence:** medium-high
 
 ---
@@ -208,7 +208,18 @@ form the regulated-AI deployment posture.
 
 ## Disposition
 
-<!-- Empty: status is proposed -->
+**2026-12-26 (proposed → deferred).** The maintainer confirmed that the OpenEMR onboarding this record's core
+pattern was drawn from is paused. Nothing has been built under it.
+
+**Waits on:** a regulated project actually onboarding, and a second, non-healthcare instance of the pattern,
+which this record says the PRD must bring.
+
+**Before building, correct two things in the evidence.** Read from upstream on 2026-12-25: the G10 test kit
+is published by ONC (`onc-healthit/onc-certification-g10-test-kit`), not HL7, and OpenEMR's submodule points
+at its own fork of that kit with `ignore = dirty`, so "consumed without modification" is not established.
+This record also names two different paths for the same artifact
+(`docs/compliance/external-test-kit-integration.md` and `docs/security/compliance-integrations.md`); a PRD
+must pick one.
 
 ## Promotion
 

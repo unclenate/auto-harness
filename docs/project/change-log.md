@@ -38,6 +38,10 @@ on 2026-12-26, after several runs of the suite by review agents, the signing age
 the maintainer attended to it. The runs are the probable cause; that was not confirmed. The
 suite now sets signing off through git's environment configuration for every git process it starts.
 
+Two cycle-end observations are added with this change: what the signing stall showed about tests
+inheriting a developer's settings, and what rehearsing a queue of eight pull requests and having each one
+independently reviewed showed.
+
 ## 2026-12-25 — Operating principle § 13 added: name the source of every outside fact
 
 Adds § 13 to `docs/operating-principles.md`, the section OPP-0076 proposed. When a record states a version, a

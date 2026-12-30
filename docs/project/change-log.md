@@ -11,6 +11,21 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-27 — Eight changes from the backlog work merged; one observation on how the merges went
+
+The maintainer merged eight pull requests on 2026-12-27: the CI fix that made two skipped validators run,
+then the acceptance of OPP-0076 with the navigation fix, the backlog status changes, the OPP-0064 and
+OPP-0063 builds, PRD-0044, the privacy log-term check, and `validate-eval-strategy.sh`. Each is described in
+its own entry below, dated when the work was done.
+
+This entry adds one observation recording that the merges went as a rehearsal the day before had predicted,
+and what made them routine. No rule, validator, module or record status changes here.
+
+After these merges the repository has twenty-nine validators, thirteen operating-principle sections, and no
+open pull requests. Left for later, each already noted where it was found: two validators missing from the
+run-chain list in `AGENTS.md`, no v0.6.0 section in `CHANGELOG.md`, and a contradiction between PRD-0018
+and its validator.
+
 ## 2026-12-26 — `validate-eval-strategy.sh`: a declaration check for eval-gated projects (OPP-0020)
 
 Adds the twenty-ninth validator. When `management/eval-gated-testing` is active it reads a declaration in the

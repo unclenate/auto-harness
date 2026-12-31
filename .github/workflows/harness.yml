@@ -195,6 +195,8 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
+          # Fail (exit 2) if the base cannot be resolved, never skip silently.
+          HARNESS_REQUIRE_BASE: "1"
         run: |
           bash platform/validators/validate-companions.sh \
             harness.manifest.yaml . "$BASE_REF"
@@ -353,7 +355,7 @@ jobs:
       #   level; runs separately in the main validators job.
       # - validate-catalog-counts: harness-specific; samples don't
       #   make catalog count claims.
-      - name: Validate each sample project (schema + graph + required artifacts + agent pack + trust tier)
+      - name: Validate each sample project (schema, graph, required artifacts, agent pack, trust tier, module checks, skill content)
         run: |
           set -euo pipefail
           for sample in platform/examples/sample-projects/*/; do
@@ -366,6 +368,9 @@ jobs:
             bash platform/validators/validate-trust-tier.sh "$sample/harness.manifest.yaml" "$sample"
             bash platform/validators/validate-crypto-inventory.sh "$sample/harness.manifest.yaml" "$sample"
             bash platform/validators/validate-eval-strategy.sh "$sample/harness.manifest.yaml" "$sample"
+            # A project that only mounts the harness must pass on the text the
+            # harness ships, and is still checked on its own entry-point files.
+            bash platform/validators/validate-skill-content.sh "$sample/harness.manifest.yaml" "$sample"
             echo "::endgroup::"
           done
 

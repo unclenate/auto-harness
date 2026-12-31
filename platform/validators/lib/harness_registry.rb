@@ -175,6 +175,20 @@ module HarnessRegistry
   REF_NAME_REGEX = /\A[A-Za-z0-9._\/-]+\z/.freeze
   private_constant :REF_NAME_REGEX
 
+  # True when the base branch can be resolved in this checkout, either as
+  # the remote-tracking ref (what a pull-request checkout has) or by its
+  # local name. A diff-based validator that cannot resolve its base has
+  # nothing to compare with, and reporting "no changes" then is a silent pass.
+  def self.base_ref_resolvable?(project_root, base_branch)
+    return false unless base_branch.is_a?(String) && !base_branch.start_with?("-") && REF_NAME_REGEX.match?(base_branch)
+
+    Dir.chdir(project_root) do
+      ["origin/#{base_branch}", base_branch].any? do |ref|
+        system("git", "rev-parse", "--verify", "--quiet", "#{ref}^{commit}", out: File::NULL, err: File::NULL)
+      end
+    end
+  end
+
   def self.changed_files(project_root, base_branch)
     unless base_branch.is_a?(String) && !base_branch.start_with?("-") && REF_NAME_REGEX.match?(base_branch)
       raise ArgumentError,

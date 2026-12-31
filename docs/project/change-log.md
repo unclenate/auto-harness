@@ -11,6 +11,30 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-31 — Two consumer-CI defects fixed: the skill-content step failed out of the box; the companions step could pass without a base
+
+Both were found by an independent review on 2026-12-30 and reproduced before fixing.
+
+**The consumer template's skill-content step failed for any project that mounts the harness.** The harness's
+governance skill quotes the phrases the scan looks for, in order to explain them, and the nine exemptions
+for that text live in the harness repository's own root `.skill-content-ignore`. The validator read only the
+project's ignore file. A project with the harness at `.harness/` and no ignore file of its own got nine
+failures on text it did not write. `validate-skill-content.sh` now also reads the mounted harness's own
+ignore file and applies those patterns only to text inside the harness tree. They never exempt a project's
+own files, and the over-broad-pattern guard applies to both files. Output for this repository is unchanged.
+
+**`validate-companions.sh` passed when it could not find the base branch.** With no base it found no changed
+files and printed that it was skipping. It now honours `HARNESS_REQUIRE_BASE=1`, as the two other diff-based
+validators do since 2026-12-27: with it, an unresolvable base is exit 2. This repository's CI and the GitHub
+Actions consumer template set it. The default without the variable is unchanged.
+
+The sample-project loop in CI now runs `validate-skill-content.sh` on each sample, which is how the first
+defect would have been caught. Running it found one sample whose own `CLAUDE.md` tripped the scan with an
+ordinary sentence about review tiers; the sentence is reworded.
+
+Nine tests are added. One behaviour change for a project that copies the updated GitHub Actions template: a
+checkout without the base branch's history now fails the companions step instead of passing it.
+
 ## 2026-12-30 — Run-chain lists brought back in line; PRD-0018 gains an as-built note
 
 Several places list validators to run, and none is checked against CI or against the others. Corrected by

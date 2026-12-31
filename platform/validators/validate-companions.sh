@@ -23,7 +23,13 @@ Example:
 Exit codes:
   0  validation passed (or no changed files relative to base-branch, or disabled via overrides)
   1  validation failed (forbiddenPatterns hit, or required companion change missing)
-  2  usage error (missing/unreadable/malformed manifest, missing module definition)
+  2  usage error (missing/unreadable/malformed manifest, missing module definition),
+     or HARNESS_REQUIRE_BASE=1 and the base branch cannot be resolved
+
+Environment:
+  HARNESS_REQUIRE_BASE=1  Fail (exit 2) when neither origin/<base-branch> nor
+                          <base-branch> resolves. Without it, an unresolvable
+                          base yields no changed files and exit 0. Set it in CI.
 USAGE
     exit 0
     ;;
@@ -60,6 +66,15 @@ begin
   modules = HarnessRegistry.active_modules(platform_root, manifest)
 rescue RuntimeError => e
   warn "✗ #{e.message}"
+  exit 2
+end
+
+# With HARNESS_REQUIRE_BASE=1 (set in CI), a base branch that cannot be
+# resolved is a failure. Without it, an unresolvable base yields no changed
+# files and the "skipping" message below, which a check list shows as a pass.
+if ENV["HARNESS_REQUIRE_BASE"] == "1" && !HarnessRegistry.base_ref_resolvable?(project_root, base_branch)
+  warn "✗ Base ref #{base_branch} not found (tried origin/#{base_branch} and #{base_branch}) and HARNESS_REQUIRE_BASE=1: refusing to skip companion validation."
+  warn "  → the checkout needs the base branch's history (for example fetch-depth: 0)"
   exit 2
 end
 

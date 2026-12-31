@@ -100,6 +100,10 @@ safety-security-sweep §3 Recommendation 2):
 
 Exemptions:
   Add line-regex patterns to .skill-content-ignore in the project root.
+  When the harness is mounted inside another project (for example at
+  .harness/), the harness's own root .skill-content-ignore is also read, and
+  its patterns apply only to text shipped inside the harness tree. They never
+  exempt anything in the project's own files.
   One regex per line; # comments allowed. A line matching any pattern
   is exempted from scanning. Format mirrors .doc-reference-ignore,
   .placeholder-ignore, and .knowledge-redaction-ignore.
@@ -296,25 +300,59 @@ def scan_source_text(text)
   hits
 end
 
-# Load exemption patterns from .skill-content-ignore (if present).
-ignore_path = File.join(project_root, ".skill-content-ignore")
-ignore_patterns = []
-if File.exist?(ignore_path)
+# Load exemption patterns from a .skill-content-ignore file (if present).
+def load_ignore_patterns(ignore_path, shown_as)
+  patterns = []
+  return patterns unless File.exist?(ignore_path)
   File.readlines(ignore_path).each do |raw|
     line = raw.chomp
     next if line.strip.empty?
     next if line.strip.start_with?("#")
     begin
-      ignore_patterns << Regexp.new(line)
+      patterns << Regexp.new(line)
     rescue RegexpError => e
-      warn "✗ .skill-content-ignore: invalid regex on line #{raw.inspect}: #{e.message}"
+      warn "✗ #{shown_as}: invalid regex on line #{raw.inspect}: #{e.message}"
       exit 2
     end
     if HarnessRegistry.exemption_pattern_overbroad?(line)
-      warn "✗ .skill-content-ignore: over-broad exemption pattern #{line.inspect} matches every canary string — it would exempt all content and blind the scan. Narrow it to the specific phrase(s) you mean."
+      warn "✗ #{shown_as}: over-broad exemption pattern #{line.inspect} matches every canary string — it would exempt all content and blind the scan. Narrow it to the specific phrase(s) you mean."
       exit 2
     end
   end
+  patterns
+end
+
+ignore_path = File.join(project_root, ".skill-content-ignore")
+ignore_patterns = load_ignore_patterns(ignore_path, ".skill-content-ignore")
+
+# The harness ships text of its own that quotes denylist phrases on purpose
+# (its governance skill explains what this validator catches), and it ships the
+# exemptions for that text in its own root .skill-content-ignore. When the
+# harness is mounted inside another project (for example at .harness/), that
+# file is not the project's, so without this the project's CI fails on text it
+# did not write and cannot edit. Load the harness's own exemptions too, and
+# apply them ONLY to sources that live inside the harness tree. They never
+# exempt anything the project wrote.
+harness_root = File.expand_path("..", platform_root)
+harness_ignore_path = File.join(harness_root, ".skill-content-ignore")
+harness_patterns = []
+if File.exist?(harness_ignore_path) &&
+   (!File.exist?(ignore_path) || File.realpath(harness_ignore_path) != File.realpath(ignore_path))
+  harness_patterns = load_ignore_patterns(harness_ignore_path, "#{harness_ignore_path} (shipped with the harness)")
+end
+# "Inside the harness tree" means under the harness root or under the platform
+# directory, each with symlinks resolved (a mount may link the platform tree in).
+harness_prefix = [harness_root, platform_root]
+                 .select { |d| File.exist?(d) }
+                 .map { |d| File.realpath(d) + File::SEPARATOR }
+                 .uniq
+
+# A source label is a file path, or a module file path followed by ":<field>".
+def harness_shipped?(label, harness_prefixes)
+  path = label.sub(/:[A-Za-z][A-Za-z0-9_\[\]\.]*\z/, "")
+  return false unless File.exist?(path)
+  real = File.realpath(path)
+  harness_prefixes.any? { |prefix| real.start_with?(prefix) }
 end
 
 def line_exempted?(content, ignore_patterns)
@@ -392,6 +430,7 @@ end
 # Scan.
 violations = 0
 exempted_count = 0
+harness_exempted_count = 0
 
 sources.each do |label, text|
   scan_source_text(text).each do |pid, hint, lineno, content|
@@ -400,6 +439,9 @@ sources.each do |label, text|
     if line_exempted?(content, ignore_patterns)
       exempted_count += 1
       warn "ℹ exempted: #{loc}: #{pid} match in: #{excerpt}" if verbose
+    elsif !harness_patterns.empty? && harness_shipped?(label, harness_prefix) && line_exempted?(content, harness_patterns)
+      harness_exempted_count += 1
+      warn "ℹ exempted (harness-shipped text, harness's own exemption): #{loc}: #{pid} match in: #{excerpt}" if verbose
     else
       warn "✗ #{loc}: #{pid} matched in: #{excerpt}"
       warn "  → #{hint}"
@@ -414,6 +456,12 @@ if violations > 0
   warn "✗ Skill-content validation failed: #{violations} unexempted denylist match(es) across #{sources.size} scanned source(s)."
   warn "  Default posture is BLOCK (predict-clean absorption mechanism)."
   exit 1
+end
+
+if harness_exempted_count > 0
+  own = exempted_count > 0 ? "#{exempted_count} exempted via .skill-content-ignore; " : ""
+  puts "✓ Skill-content validation passed (#{sources.size} sources scanned; #{own}#{harness_exempted_count} in harness-shipped text exempted by the harness's own .skill-content-ignore)."
+  exit 0
 end
 
 if sources.empty?

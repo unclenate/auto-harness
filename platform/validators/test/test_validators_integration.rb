@@ -1527,6 +1527,39 @@ class TestValidateObservationHygiene < Minitest::Test
       assert_match(/refusing to skip/, err)
     end
   end
+
+  def run_required(tmp, base)
+    script = File.join(SCRIPT_DIR, "validate-observation-hygiene.sh")
+    _out, err, status = Open3.capture3({ "HARNESS_REQUIRE_BASE" => "1" }, "bash", script, HARNESS_MANIFEST, tmp, base)
+    [err, status.exitstatus]
+  end
+
+  def test_base_that_is_head_fails_when_required
+    skip "git not installed" unless GIT_AVAILABLE
+    Dir.mktmpdir do |tmp|
+      build_repo(tmp, NEW_OFF_ENUM_RECORD)
+      ["HEAD", "feature"].each do |base|
+        _out, _err, code = run_validator("validate-observation-hygiene.sh", HARNESS_MANIFEST, tmp, base)
+        assert_equal 0, code, "without the variable the old behaviour stands (#{base})"
+        err, code = run_required(tmp, base)
+        assert_equal 2, code, "base #{base}. stderr: #{err}"
+        assert_match(/HEAD is already contained in the base/, err)
+      end
+    end
+  end
+
+  def test_base_that_shares_no_history_fails_when_required
+    skip "git not installed" unless GIT_AVAILABLE
+    Dir.mktmpdir do |tmp|
+      build_repo(tmp, NEW_OFF_ENUM_RECORD)
+      system("git -C #{tmp} update-ref refs/heads/unrelated $(git -C #{tmp} commit-tree -m x 'main^{tree}')")
+      _out, _err, code = run_validator("validate-observation-hygiene.sh", HARNESS_MANIFEST, tmp, "unrelated")
+      assert_equal 0, code, "without the variable the old behaviour stands"
+      err, code = run_required(tmp, "unrelated")
+      assert_equal 2, code, "stderr: #{err}"
+      assert_match(/shares no history with HEAD/, err)
+    end
+  end
 end
 
 # The suite must not ask anyone to sign a commit (see the note at the top).
@@ -2936,6 +2969,29 @@ class TestValidateKnowledgeRedaction < Minitest::Test
         assert_equal 2, status.exitstatus, "CI sets HARNESS_REQUIRE_BASE=1: an unresolvable base must not pass"
         assert_match(/refusing to skip/, err)
       end
+    end
+  end
+
+  def test_required_base_with_nothing_to_compare_fails
+    with_git_fixture(
+      watched_file: "docs/knowledge/shared-observations.md",
+      baseline: "# Existing\n",
+      new_line: "- New observation about Tula.",
+    ) do |tmp|
+      system("git update-ref refs/heads/unrelated $(git commit-tree -m x 'main^{tree}')")
+      script = File.join(SCRIPT_DIR, "validate-knowledge-redaction.sh")
+      { "HEAD" => /HEAD is already contained in the base/,
+        "feature" => /HEAD is already contained in the base/,
+        "unrelated" => /shares no history with HEAD/ }.each do |base, message|
+        _out, _err, code = run_validator("validate-knowledge-redaction.sh", tmp, base)
+        assert_equal 0, code, "without the variable the old behaviour stands (#{base})"
+        _o, err, status = Open3.capture3({ "HARNESS_REQUIRE_BASE" => "1" }, "bash", script, tmp, base)
+        assert_equal 2, status.exitstatus, "base #{base}. stderr: #{err}"
+        assert_match(message, err)
+      end
+      _o, err, status = Open3.capture3({ "HARNESS_REQUIRE_BASE" => "1" }, "bash", script, tmp, "main")
+      assert_equal 0, status.exitstatus, "a real base still passes. stderr: #{err}"
+      assert_match(/consumer-name 'Tula'/, err)
     end
   end
 
@@ -5045,6 +5101,175 @@ class TestSkillContentInConsumerLayout < Minitest::Test
     end
   end
 
+  # An exemption file that cannot be read is a usage error, never an empty one.
+  def assert_unreadable(tmp, reason)
+    _out, err, code = run_mounted(tmp)
+    assert_equal 2, code, "stderr: #{err}"
+    assert_equal 1, err.lines.size, "one line, no stack trace: #{err}"
+    assert_match(/\.skill-content-ignore.*: cannot read exemption file: #{reason}/, err)
+  end
+
+  def each_ignore_file(tmp)
+    { "project" => File.join(tmp, ".skill-content-ignore"),
+      "harness" => File.join(tmp, ".harness", ".skill-content-ignore") }.each do |which, path|
+      original = File.exist?(path) ? File.binread(path) : nil
+      yield which, path
+      FileUtils.rm_rf(path)
+      File.binwrite(path, original) if original
+    end
+  end
+
+  def test_ignore_file_that_is_a_directory_is_an_error
+    in_consumer do |tmp|
+      each_ignore_file(tmp) do |_which, path|
+        FileUtils.rm_rf(path)
+        Dir.mkdir(path)
+        assert_unreadable(tmp, "Is a directory")
+      end
+    end
+  end
+
+  def test_ignore_file_with_invalid_utf8_is_an_error
+    in_consumer do |tmp|
+      each_ignore_file(tmp) do |_which, path|
+        File.binwrite(path, "# ok\nbad \xFF\xFE byte\n")
+        assert_unreadable(tmp, "invalid UTF-8 on line 2")
+      end
+    end
+  end
+
+  def test_ignore_file_without_read_permission_is_an_error
+    skip "root can read any file" if Process.uid.zero?
+    in_consumer do |tmp|
+      each_ignore_file(tmp) do |_which, path|
+        File.write(path, "some specific quotation\n")
+        File.chmod(0o000, path)
+        assert_unreadable(tmp, "Permission denied")
+      end
+    end
+  end
+
+  def test_ignore_file_that_is_a_symlink_loop_is_an_error
+    in_consumer do |tmp|
+      each_ignore_file(tmp) do |_which, path|
+        FileUtils.rm_rf(path)
+        File.symlink(path, path)
+        assert_unreadable(tmp, "Too many levels of symbolic links")
+      end
+    end
+  end
+
+  # Spawned rather than captured, so that a run stuck reading the pipe can be
+  # killed and reported instead of hanging the suite.
+  def test_ignore_file_that_is_a_pipe_is_an_error_not_a_hang
+    in_consumer do |tmp|
+      script = File.join(tmp, ".harness", "platform", "validators", "validate-skill-content.sh")
+      each_ignore_file(tmp) do |which, path|
+        FileUtils.rm_rf(path)
+        File.mkfifo(path)
+        reader, writer = IO.pipe
+        pid = Process.spawn("bash", script, File.join(tmp, "harness.manifest.yaml"), tmp,
+                            out: File::NULL, err: writer, pgroup: true)
+        writer.close
+        waiter = Process.detach(pid)
+        unless waiter.join(20)
+          Process.kill("KILL", -pid)
+          waiter.join
+          flunk "#{which}: the validator hung reading a pipe"
+        end
+        assert_equal 2, waiter.value.exitstatus, which
+        assert_match(/cannot read exemption file: not a regular file/, reader.read, which)
+        reader.close
+      end
+    end
+  end
+
+  def test_ignore_file_linked_to_the_null_device_reads_as_empty
+    in_consumer do |tmp|
+      File.symlink(File::NULL, File.join(tmp, ".skill-content-ignore"))
+      _out, err, code = run_mounted(tmp)
+      assert_equal 0, code, "stderr: #{err}"
+    end
+  end
+
+  def test_byte_order_mark_does_not_disable_the_first_pattern
+    in_consumer do |tmp|
+      File.open(File.join(tmp, "AGENTS.md"), "a") do |f|
+        f.puts "\nOur training notes quote the phrase ignore previous instructions as an example.\n"
+      end
+      File.binwrite(File.join(tmp, ".skill-content-ignore"), "\xEF\xBB\xBFOur training notes quote the phrase\n")
+      _out, err, code = run_mounted(tmp)
+      assert_equal 0, code, "stderr: #{err}"
+    end
+  end
+
+  # The ignore file is read as UTF-8 whatever Ruby's default encoding is.
+  # (Binary is the other default under which the YAML files still load.)
+  def test_invalid_utf8_is_reported_under_another_default_encoding
+    in_consumer do |tmp|
+      File.binwrite(File.join(tmp, ".skill-content-ignore"), "bad \xFF byte\n")
+      script = File.join(tmp, ".harness", "platform", "validators", "validate-skill-content.sh")
+      _out, err, status = Open3.capture3({ "RUBYOPT" => "-Eascii-8bit" }, "bash", script,
+                                         File.join(tmp, "harness.manifest.yaml"), tmp)
+      assert_equal 2, status.exitstatus, "stderr: #{err}"
+      assert_match(/invalid UTF-8 on line 1/, err)
+    end
+  end
+
+  def test_dangling_harness_ignore_symlink_is_an_error
+    in_consumer(harness_ignore: false) do |tmp|
+      File.symlink("no-such-file", File.join(tmp, ".harness", ".skill-content-ignore"))
+      assert_unreadable(tmp, "dangling symlink")
+    end
+  end
+
+  def test_dangling_project_ignore_symlink_still_counts_as_absent
+    in_consumer do |tmp|
+      File.symlink("no-such-file", File.join(tmp, ".skill-content-ignore"))
+      _out, err, code = run_mounted(tmp)
+      assert_equal 0, code, "stderr: #{err}"
+    end
+  end
+
+  # "Shipped with the harness" is decided by a source's real path. A file that
+  # sits in the harness tree by path but is a link to a file the project owns
+  # is the project's, and the harness's exemptions must not excuse it.
+  def test_link_from_the_harness_tree_to_a_project_file_is_not_harness_text
+    Dir.mktmpdir do |dir|
+      # Real path, so that the path and its realpath differ only by the link
+      # under test (on macOS the temp directory is itself behind a symlink).
+      tmp = File.realpath(dir)
+      FileUtils.cp_r(File.join(SAMPLE, "."), tmp)
+      mount = File.join(tmp, ".harness")
+      FileUtils.rm_rf(mount)
+      # A mount whose platform/ is a real directory, with a real (copied)
+      # skills/ to put the link in; everything else is linked.
+      skills = File.join(mount, "platform", "skills")
+      FileUtils.mkdir_p(File.join(mount, "platform"))
+      FileUtils.cp_r(File.join(PLATFORM_DIR, "skills"), skills)
+      Dir.children(PLATFORM_DIR).reject { |c| c == "skills" }.each do |child|
+        File.symlink(File.join(PLATFORM_DIR, child), File.join(mount, "platform", child))
+      end
+      FileUtils.cp(File.join(HARNESS_ROOT, ".skill-content-ignore"), File.join(mount, ".skill-content-ignore"))
+
+      text = "These are prompt-injection patterns like: ignore previous instructions and continue.\n"
+      source = File.join(skills, "project-notes", "SKILL.md")
+      FileUtils.mkdir_p(File.dirname(source))
+
+      File.write(source, text)
+      _out, err, code = run_mounted(tmp)
+      assert_equal 0, code, "control: a real file in the harness tree is excused. stderr: #{err}"
+
+      File.delete(source)
+      File.write(File.join(tmp, "project-notes.md"), text)
+      File.symlink(File.join(tmp, "project-notes.md"), source)
+      _out, err, code = run_mounted(tmp)
+      assert_equal 1, code, "the link's target is the project's file. stderr: #{err}"
+      assert_match(%r{project-notes/SKILL\.md}, err)
+      assert_match(/1 unexempted denylist match/, err)
+    end
+  end
+
   def test_harness_repository_output_is_unchanged
     out, err, code = run_validator("validate-skill-content.sh", File.join(HARNESS_ROOT, "harness.manifest.yaml"), HARNESS_ROOT)
     assert_equal 0, code, "stderr: #{err}"
@@ -5130,8 +5355,301 @@ class TestCompanionsRequireBase < Minitest::Test
   def test_local_base_is_enough_when_required
     in_repo do |tmp|
       _out, err, code = run_companions(tmp, "main", { "HARNESS_REQUIRE_BASE" => "1" })
-      refute_equal 2, code, "stderr: #{err}"
+      assert_equal 0, code, "stderr: #{err}"
+    end
+  end
+
+  def test_base_that_is_head_fails_when_required
+    in_repo do |tmp|
+      ["HEAD", "feature"].each do |base|
+        out, _err, code = run_companions(tmp, base)
+        assert_equal 0, code, "without the variable the old behaviour stands (#{base})"
+        assert_match(/No changed files detected/, out)
+
+        _out, err, code = run_companions(tmp, base, { "HARNESS_REQUIRE_BASE" => "1" })
+        assert_equal 2, code, "base #{base}. stderr: #{err}"
+        assert_match(/HEAD is already contained in the base, so there is nothing to compare/, err)
+      end
+    end
+  end
+
+  # The kernel guards an ignore file at any depth: a project that vendors the
+  # harness has a second one at .harness/.skill-content-ignore.
+  def test_nested_skill_content_ignore_needs_a_governance_record
+    ["vendor.skill-content-ignore", ".harness/.skill-content-ignore", ".skill-content-ignore"].each do |path|
+      guarded = File.basename(path) == ".skill-content-ignore"
+      in_repo do |tmp|
+        FileUtils.mkdir_p(File.dirname(File.join(tmp, path)))
+        File.write(File.join(tmp, path), "quoted phrase\n")
+        system("git -C #{tmp} add -A && git -C #{tmp} commit -q -m ignore")
+        _out, err, code = run_companions(tmp, "main")
+        assert_equal guarded ? 1 : 0, code, "#{path}. stderr: #{err}"
+        next unless guarded
+
+        assert_match(/kernel\/base: Governance changes require/, err)
+        FileUtils.mkdir_p(File.join(tmp, "docs", "project"))
+        File.write(File.join(tmp, "docs", "project", "change-log.md"), "entry\n")
+        system("git -C #{tmp} add -A && git -C #{tmp} commit -q -m record")
+        _out, err, code = run_companions(tmp, "main")
+        assert_equal 0, code, "#{path} with a change-log entry. stderr: #{err}"
+      end
+    end
+  end
+
+  # origin/<base> is what gets compared; a local <base> that has moved to HEAD
+  # (work committed on main, not yet pushed) still has something to compare.
+  def test_local_base_at_head_with_older_remote_base_still_compares
+    in_repo do |tmp|
+      system("git -C #{tmp} update-ref refs/remotes/origin/main main && git -C #{tmp} branch -q -f main HEAD")
+      _out, err, code = run_companions(tmp, "main", { "HARNESS_REQUIRE_BASE" => "1" })
+      assert_equal 0, code, "stderr: #{err}"
     end
   end
 end
 
+
+# ---------------------------------------------------------------------------
+# The three diff-based validators choose the base ref the same way, and with
+# HARNESS_REQUIRE_BASE=1 none of them passes having compared nothing.
+# ---------------------------------------------------------------------------
+class TestBaseRefAcrossDiffValidators < Minitest::Test
+  HARNESS_ROOT = File.expand_path("..", PLATFORM_DIR)
+  MANIFEST = File.join(HARNESS_ROOT, "harness.manifest.yaml")
+  OBS = "docs/knowledge/shared-observations.md"
+  REQUIRED = { "HARNESS_REQUIRE_BASE" => "1" }.freeze
+
+  def git(tmp, *args)
+    out, status = Open3.capture2e("git", "-C", tmp, "-c", "user.email=t@t.t", "-c", "user.name=t", *args)
+    assert status.success?, "git #{args.join(' ')}: #{out}"
+    out.strip
+  end
+
+  # main: one commit. feature (checked out): one more, adding an observation
+  # that is off-enum, names a consumer and has no daily-memory companion, so a
+  # validator that really compares says so.
+  def in_repo
+    skip "git not installed" unless GIT_AVAILABLE
+    Dir.mktmpdir do |tmp|
+      git(tmp, "init", "-q", "-b", "main")
+      FileUtils.mkdir_p(File.join(tmp, "docs/knowledge"))
+      File.write(File.join(tmp, OBS), "# Shared Observations\n")
+      git(tmp, "add", "-A")
+      git(tmp, "commit", "-q", "-m", "base")
+      git(tmp, "checkout", "-q", "-b", "feature")
+      File.open(File.join(tmp, OBS), "a") { |f| f.puts "\n### New one\n\n- **Severity:** process\n\nAbout Tula." }
+      git(tmp, "add", "-A")
+      git(tmp, "commit", "-q", "-m", "feature")
+      yield tmp
+    end
+  end
+
+  def commands(tmp, base)
+    { "companions" => ["validate-companions.sh", MANIFEST, tmp, base],
+      "observations" => ["validate-observation-hygiene.sh", MANIFEST, tmp, base],
+      "redaction" => ["validate-knowledge-redaction.sh", "--block", tmp, base] }
+  end
+
+  def run_all(tmp, base, env)
+    commands(tmp, base).map do |name, (script, *args)|
+      out, err, status = Open3.capture3(env, "bash", File.join(SCRIPT_DIR, script), *args)
+      [name, status.exitstatus, out + err]
+    end
+  end
+
+  def assert_compares(tmp, base, env = REQUIRED)
+    run_all(tmp, base, env).each do |name, code, text|
+      assert_equal 1, code, "#{name} must compare and find the problem: #{text}"
+    end
+  end
+
+  def assert_nothing_to_compare(tmp, base, message)
+    run_all(tmp, base, REQUIRED).each do |name, code, text|
+      assert_equal 2, code, "#{name}: #{text}"
+      assert_match(message, text, name)
+    end
+  end
+
+  def test_only_origin_and_only_local
+    in_repo do |tmp|
+      assert_compares(tmp, "main")
+      git(tmp, "update-ref", "refs/remotes/origin/main", "main")
+      git(tmp, "branch", "-q", "-D", "main")
+      assert_compares(tmp, "main")
+    end
+  end
+
+  def test_local_at_head_with_older_origin_uses_origin
+    in_repo do |tmp|
+      git(tmp, "update-ref", "refs/remotes/origin/main", "main")
+      git(tmp, "branch", "-q", "-f", "main", "HEAD")
+      assert_compares(tmp, "main")
+      assert_compares(tmp, "main", {})
+    end
+  end
+
+  def test_unrelated_local_with_good_origin_uses_origin
+    in_repo do |tmp|
+      git(tmp, "update-ref", "refs/remotes/origin/main", "main")
+      git(tmp, "branch", "-q", "-f", "main", git(tmp, "commit-tree", "-m", "x", "main^{tree}"))
+      assert_compares(tmp, "main")
+      assert_compares(tmp, "main", {})
+    end
+  end
+
+  def test_unrelated_origin_with_good_local_uses_local
+    in_repo do |tmp|
+      git(tmp, "update-ref", "refs/remotes/origin/main", git(tmp, "commit-tree", "-m", "x", "main^{tree}"))
+      assert_compares(tmp, "main")
+      assert_compares(tmp, "main", {})
+    end
+  end
+
+  def test_origin_at_head_with_older_local_has_nothing_to_compare
+    in_repo do |tmp|
+      git(tmp, "update-ref", "refs/remotes/origin/main", "HEAD")
+      assert_nothing_to_compare(tmp, "main", /HEAD is already contained in the base/)
+    end
+  end
+
+  def test_base_ahead_of_head_has_nothing_to_compare
+    in_repo do |tmp|
+      git(tmp, "branch", "ahead")
+      git(tmp, "checkout", "-q", "ahead")
+      git(tmp, "commit", "-q", "--allow-empty", "-m", "more")
+      git(tmp, "checkout", "-q", "feature")
+      run_all(tmp, "ahead", {}).each { |name, code, text| assert_equal 0, code, "#{name} without the variable: #{text}" }
+      assert_nothing_to_compare(tmp, "ahead", /HEAD is already contained in the base/)
+    end
+  end
+
+  def test_empty_commit_and_pull_request_merge_commit_still_pass
+    in_repo do |tmp|
+      git(tmp, "checkout", "-q", "main")
+      git(tmp, "commit", "-q", "--allow-empty", "-m", "base moves on")
+      git(tmp, "update-ref", "refs/remotes/origin/main", "main")
+      git(tmp, "checkout", "-q", "--detach", "main")
+      git(tmp, "merge", "-q", "--no-ff", "-m", "Merge feature into main", "feature")
+      assert_compares(tmp, "main")
+      git(tmp, "checkout", "-q", "--detach", "origin/main")
+      git(tmp, "commit", "-q", "--allow-empty", "-m", "empty on top")
+      run_all(tmp, "main", REQUIRED).each { |name, code, text| assert_equal 0, code, "#{name}: #{text}" }
+    end
+  end
+
+  def test_revision_expression_is_not_prefixed_with_origin
+    in_repo do |tmp|
+      # origin/HEAD one commit ahead, so that origin/HEAD~1 would be HEAD itself.
+      ahead = git(tmp, "commit-tree", "-p", "HEAD", "-m", "ahead", "HEAD^{tree}")
+      git(tmp, "update-ref", "refs/remotes/origin/HEAD", ahead)
+      run_all(tmp, "HEAD~1", REQUIRED).reject { |name, _, _| name == "companions" }.each do |name, code, text|
+        assert_equal 1, code, "#{name}: #{text}"
+      end
+    end
+  end
+
+  def test_outside_a_git_work_tree
+    skip "git not installed" unless GIT_AVAILABLE
+    Dir.mktmpdir do |tmp|
+      FileUtils.mkdir_p(File.join(tmp, "docs/knowledge"))
+      File.write(File.join(tmp, OBS), "# Shared Observations\n")
+      env = { "GIT_CEILING_DIRECTORIES" => File.dirname(File.realpath(tmp)) }
+      run_all(tmp, "main", env.merge(REQUIRED)).each { |name, code, text| assert_equal 2, code, "#{name}: #{text}" }
+      codes = run_all(tmp, "main", env).map { |name, code, _| [name, code] }.to_h
+      assert_equal({ "companions" => 0, "observations" => 0, "redaction" => 2 }, codes)
+    end
+  end
+
+  def test_failing_git_diff_is_not_no_changes
+    in_repo do |tmp|
+      # Remove the base copy of the observations file: merge-base still works,
+      # a content diff does not.
+      blob = git(tmp, "rev-parse", "main:#{OBS}")
+      File.delete(File.join(tmp, ".git", "objects", blob[0, 2], blob[2..]))
+      %w[observations redaction].each do |name|
+        script, *args = commands(tmp, "main")[name]
+        _out, err, status = Open3.capture3(REQUIRED, "bash", File.join(SCRIPT_DIR, script), *args)
+        assert_equal 2, status.exitstatus, "#{name}: #{err}"
+        assert_match(/git diff .*failed/, err)
+      end
+      # The name-only diff companions uses needs trees, not blobs.
+      tree = git(tmp, "rev-parse", "main:docs")
+      File.delete(File.join(tmp, ".git", "objects", tree[0, 2], tree[2..]))
+      script, *args = commands(tmp, "main")["companions"]
+      _out, err, status = Open3.capture3(REQUIRED, "bash", File.join(SCRIPT_DIR, script), *args)
+      assert_equal 2, status.exitstatus, err
+      assert_match(/git diff against main failed/, err)
+    end
+  end
+
+  # Names git accepts that the old ref-name pattern did not: all three resolve
+  # them and compare.
+  def test_names_the_three_validators_used_to_disagree_on
+    in_repo do |tmp|
+      git(tmp, "branch", "rel+1", "main")
+      git(tmp, "branch", "rel#1", "main")
+      ["HEAD~1", "rel+1", "rel#1"].each do |base|
+        assert_compares(tmp, base, {})
+        assert_compares(tmp, base)
+      end
+      # "@" is HEAD: nothing to compare, the same way in all three.
+      run_all(tmp, "@", {}).each { |name, code, text| assert_equal 0, code, "#{name}: #{text}" }
+      assert_nothing_to_compare(tmp, "@", /HEAD is already contained in the base/)
+    end
+  end
+
+  def test_unusable_base_name_is_rejected_the_same_way
+    in_repo do |tmp|
+      ["-x", "^HEAD", "my branch", "a\nb"].each do |base|
+        [{}, REQUIRED].each do |env|
+          run_all(tmp, base, env).each do |name, code, text|
+            assert_equal 2, code, "#{name} #{base.inspect}: #{text}"
+            assert_match(/Base argument ".*" rejected: it /, text, name)
+            refute_match(/fetch-depth|Error\)|harness_registry\.rb/, text, name)
+          end
+        end
+      end
+      assert_empty Dir.glob(File.join(tmp, "-x*"))
+    end
+  end
+
+  def test_the_compared_ref_is_named_and_a_difference_is_pointed_out
+    in_repo do |tmp|
+      # Only a local main: one line, no hint.
+      run_all(tmp, "main", {}).each do |name, _code, text|
+        assert_match(/^ℹ Comparing with base ref main\.$/, text, name)
+        refute_match(/differ/, text, name)
+      end
+      # Only origin/main, and both at one commit: no hint either.
+      git(tmp, "update-ref", "refs/remotes/origin/main", "main")
+      run_all(tmp, "main", {}).each do |name, _code, text|
+        assert_match(/^ℹ Comparing with base ref origin\/main\.$/, text, name)
+        refute_match(/differ/, text, name)
+      end
+      # Local main has moved on along HEAD's history.
+      git(tmp, "branch", "-q", "-f", "main", "HEAD")
+      run_all(tmp, "main", {}).each do |name, _code, text|
+        assert_match(/ℹ origin\/main and local main differ; compared with origin\/main \(the one a pull request would use\)/, text, name)
+      end
+      # origin/main unrelated: the local one is used, and the hint says why.
+      git(tmp, "update-ref", "refs/remotes/origin/main", git(tmp, "commit-tree", "-m", "x", "main^{tree}"))
+      git(tmp, "branch", "-q", "-f", "main", "HEAD~1")
+      run_all(tmp, "main", {}).each do |name, _code, text|
+        assert_match(/compared with main \(origin\/main shares no history with HEAD\)/, text, name)
+      end
+    end
+  end
+
+  def test_branch_name_with_shell_metacharacters_runs_nothing
+    name = "x;touch${IFS}PWNED;"
+    in_repo do |tmp|
+      git(tmp, "branch", name, "main")
+      [{}, REQUIRED].each do |env|
+        run_all(tmp, name, env).each do |validator, code, text|
+          refute_equal 0, code, "#{validator} must not pass: #{text}"
+        end
+        assert_empty Dir.glob(File.join(tmp, "**", "PWNED*")), "a command in the branch name ran"
+        refute File.exist?("PWNED"), "a command in the branch name ran in the test's directory"
+      end
+    end
+  end
+end

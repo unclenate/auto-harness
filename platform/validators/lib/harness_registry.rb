@@ -168,53 +168,127 @@ module HarnessRegistry
     end
   end
 
-  # Valid git ref-name characters per `git check-ref-format` simplified rules:
-  # letters, digits, dot, slash, dash, underscore. No spaces, no shell
-  # metacharacters. Refs starting with `-` are rejected to avoid being
-  # interpreted as flags. See L3-03 audit finding for the threat model.
-  REF_NAME_REGEX = /\A[A-Za-z0-9._\/-]+\z/.freeze
-  private_constant :REF_NAME_REGEX
+  # A ref reaches git only as a separate argument of an array-form call, never
+  # through a shell, so git alone decides what names a revision. What must be
+  # stopped here is a value git would not read as one. Returns why +ref+ can
+  # never be used, or nil.
+  def self.unsafe_ref_reason(ref)
+    name = ref.to_s
+    return "is empty" if name.empty?
+    return "starts with '-', so git would read it as an option" if name.start_with?("-")
+    return "starts with '^', which excludes a commit rather than naming one" if name.start_with?("^")
+    return "contains a NUL or a line break" if name.match?(/[\0\r\n]/)
 
-  # True when the base branch can be resolved in this checkout, either as
-  # the remote-tracking ref (what a pull-request checkout has) or by its
-  # local name. A diff-based validator that cannot resolve its base has
-  # nothing to compare with, and reporting "no changes" then is a silent pass.
-  def self.base_ref_resolvable?(project_root, base_branch)
-    return false unless base_branch.is_a?(String) && !base_branch.start_with?("-") && REF_NAME_REGEX.match?(base_branch)
-
-    Dir.chdir(project_root) do
-      ["origin/#{base_branch}", base_branch].any? do |ref|
-        system("git", "rev-parse", "--verify", "--quiet", "#{ref}^{commit}", out: File::NULL, err: File::NULL)
-      end
-    end
+    nil
   end
 
-  # True when the base can actually be compared with HEAD: it resolves AND
-  # shares history with HEAD. A shallow checkout can hold the base commit with
-  # no common ancestor; `git diff base...HEAD` then fails, and a caller that
-  # discards the error sees no changed files.
-  def self.base_ref_comparable?(project_root, base_branch)
-    return false unless base_ref_resolvable?(project_root, base_branch)
-
-    Dir.chdir(project_root) do
-      ["origin/#{base_branch}", base_branch].any? do |ref|
-        system("git", "rev-parse", "--verify", "--quiet", "#{ref}^{commit}", out: File::NULL, err: File::NULL) &&
-          system("git", "merge-base", ref, "HEAD", out: File::NULL, err: File::NULL)
-      end
-    end
+  # HEAD~1, main^, v1:path, main@{1} and @ are expressions, not branch names.
+  def self.revision_expression?(name)
+    name.to_s.match?(/[~^:]|@\{|\A@\z/)
   end
 
-  def self.changed_files(project_root, base_branch)
-    unless base_branch.is_a?(String) && !base_branch.start_with?("-") && REF_NAME_REGEX.match?(base_branch)
-      raise ArgumentError,
-            "Invalid base_branch %p: must match [A-Za-z0-9._/-]+ and not start with '-' " \
-            "(shell-injection-safe ref names only)" % base_branch
+  # Why a base argument is refused outright, or nil: it can never be used, or it
+  # is not a revision expression, not a well-formed ref name and resolves to no
+  # commit (a typo such as "my branch"). A well-formed name that merely does not
+  # exist is not refused here; it is "not found".
+  def self.base_rejection(project_root, base_branch)
+    reason = unsafe_ref_reason(base_branch)
+    return reason if reason
+    return nil if revision_expression?(base_branch)
+    return nil if system("git", "check-ref-format", "--allow-onelevel", base_branch.to_s,
+                         out: File::NULL, err: File::NULL)
+    return nil if system("git", "-C", project_root, "rev-parse", "--verify", "--quiet", "#{base_branch}^{commit}",
+                         out: File::NULL, err: File::NULL)
+
+    "is neither a revision git can resolve nor a well-formed ref name"
+  end
+
+  # The refs a base argument can mean, in the order they are preferred. A plain
+  # branch name means its remote-tracking ref first (what a pull request merges
+  # into), then the local branch. A revision expression means only itself.
+  def self.base_candidates(base_branch)
+    return [] if unsafe_ref_reason(base_branch)
+
+    name = base_branch.to_s
+    revision_expression?(name) ? [name] : ["origin/#{name}", name]
+  end
+
+  # The one ref a diff-based validator both checks and diffs against: the first
+  # candidate that shares history with HEAD, else the first that resolves to a
+  # commit, else nil. validate-knowledge-redaction.sh repeats this in bash.
+  def self.comparison_ref(project_root, base_branch)
+    found = base_candidates(base_branch).select { |ref| resolves_to_commit?(project_root, ref) }
+    found.find { |ref| shares_history_with_head?(project_root, ref) } || found.first
+  end
+
+  def self.resolves_to_commit?(project_root, ref)
+    return false if unsafe_ref_reason(ref)
+
+    system("git", "-C", project_root, "rev-parse", "--verify", "--quiet", "#{ref}^{commit}",
+           out: File::NULL, err: File::NULL) == true
+  end
+
+  # Lines a validator prints about the ref it compared with: which one, and,
+  # when origin/<base> and local <base> both exist but left HEAD's history at
+  # different points, that they differ.
+  def self.base_notes(project_root, base_branch, ref)
+    notes = ["ℹ Comparing with base ref #{ref}."]
+    refs = base_candidates(base_branch)
+    return notes unless refs.size == 2 && refs.all? { |r| resolves_to_commit?(project_root, r) }
+
+    origin, local = refs
+    forks = refs.map do |r|
+      IO.popen(["git", "-C", project_root, "merge-base", r, "HEAD"], err: File::NULL, &:read).strip
+    end
+    return notes if forks.uniq.size == 1
+
+    why = if ref == origin
+            "the one a pull request would use"
+          else
+            "#{origin} shares no history with HEAD"
+          end
+    notes << "ℹ #{origin} and local #{local} differ; compared with #{ref} (#{why}). " \
+             "If origin is stale, fetch it, or pass the ref you mean (refs/heads/#{local} names the local one)."
+  end
+
+  # True when +ref+ has a common ancestor with HEAD. A shallow checkout can hold
+  # the base commit with none; `git diff base...HEAD` then fails.
+  def self.shares_history_with_head?(project_root, ref)
+    return false if unsafe_ref_reason(ref)
+
+    system("git", "-C", project_root, "merge-base", ref.to_s, "HEAD", out: File::NULL, err: File::NULL) == true
+  end
+
+  # True when HEAD is +ref+ or an ancestor of it, so `git diff ref...HEAD` is
+  # empty by construction and a caller would compare nothing.
+  def self.head_contained_in?(project_root, ref)
+    return false if unsafe_ref_reason(ref)
+
+    system("git", "-C", project_root, "merge-base", "--is-ancestor", "HEAD", ref.to_s,
+           out: File::NULL, err: File::NULL) == true
+  end
+
+  # Files changed on HEAD since it left the base, relative to project_root.
+  # Without +ref+: origin/<base>, falling back to <base> when that diff is empty.
+  # With +ref+ (from comparison_ref): that ref only, and nil when git diff fails,
+  # which includes a +ref+ that names nothing. Either argument being unusable
+  # (unsafe_ref_reason) raises ArgumentError.
+  def self.changed_files(project_root, base_branch, ref: nil)
+    { "base_branch" => base_branch, "ref" => ref }.each do |label, value|
+      next if label == "ref" && value.nil?
+
+      reason = unsafe_ref_reason(value)
+      raise ArgumentError, "Invalid #{label} #{value.inspect}: it #{reason}" if reason
     end
 
     Dir.chdir(project_root) do
-      prefix = `git rev-parse --show-prefix 2>/dev/null`.strip
-      output = `git diff --name-only origin/#{base_branch}...HEAD 2>/dev/null`
-      output = `git diff --name-only #{base_branch}...HEAD 2>/dev/null` if output.strip.empty?
+      prefix = IO.popen(%w[git rev-parse --show-prefix], err: File::NULL, &:read).strip
+      output = ""
+      (ref ? [ref] : ["origin/#{base_branch}", base_branch]).each do |candidate|
+        output = IO.popen(["git", "diff", "--name-only", "#{candidate}...HEAD"], err: File::NULL, &:read)
+        return nil if ref && !$?.success?
+        break unless output.strip.empty?
+      end
       output
         .lines
         .map(&:strip)

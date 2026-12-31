@@ -85,8 +85,9 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
-          # Fail (exit 2) if the base branch cannot be resolved, instead of
-          # skipping the scan and reporting a pass.
+          # Fail (exit 2) when there is nothing to compare, instead of
+          # skipping the scan and reporting a pass. The cases
+          # are listed in platform/templates/ci/README.md.
           HARNESS_REQUIRE_BASE: "1"
         run: bash .harness/platform/validators/validate-knowledge-redaction.sh . "$BASE_REF"
 
@@ -129,8 +130,9 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
-          # Fail (exit 2) if the base branch cannot be resolved, instead of
-          # finding no changed files and reporting a pass.
+          # Fail (exit 2) when there is nothing to compare, instead of
+          # finding no changed files and reporting a pass. The cases
+          # are listed in platform/templates/ci/README.md.
           HARNESS_REQUIRE_BASE: "1"
         run: |
           bash .harness/platform/validators/validate-companions.sh \

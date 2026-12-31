@@ -15,7 +15,11 @@ Usage:
 Arguments:
   manifest-path  Path to harness.manifest.yaml (optional; default: <repo-root>/harness.manifest.yaml)
   project-root   Path to the consumer project root (optional; default: current working directory)
-  base-branch    Branch to diff against (optional; default: main)
+  base-branch    Branch or revision to diff against (optional; default: main).
+                 origin/<base-branch> is used when it shares history with HEAD,
+                 else local <base-branch>, else the first that resolves. A
+                 revision expression (containing ~ ^ : or @{, or exactly @) is
+                 used as given and never prefixed. The ref used is printed.
 
 Example:
   bash platform/validators/validate-companions.sh harness.manifest.yaml . main
@@ -23,13 +27,24 @@ Example:
 Exit codes:
   0  validation passed (or no changed files relative to base-branch, or disabled via overrides)
   1  validation failed (forbiddenPatterns hit, or required companion change missing)
-  2  usage error (missing/unreadable/malformed manifest, missing module definition),
-     or HARNESS_REQUIRE_BASE=1 and the base branch cannot be resolved
+  2  usage error (missing/unreadable/malformed manifest, missing module definition,
+     rejected base-branch),
+     or HARNESS_REQUIRE_BASE=1 and there is nothing to compare with (see below)
 
 Environment:
-  HARNESS_REQUIRE_BASE=1  Fail (exit 2) when neither origin/<base-branch> nor
-                          <base-branch> resolves. Without it, an unresolvable
-                          base yields no changed files and exit 0. Set it in CI.
+  HARNESS_REQUIRE_BASE=1  Fail (exit 2) instead of passing when there is nothing
+                          to compare with: the base cannot be resolved (this
+                          includes running outside a git work tree); it shares
+                          no history with HEAD (a shallow clone); HEAD is
+                          already contained in it (the base is HEAD, or ahead of
+                          it); or git diff fails. Without it, each of these
+                          yields no changed files and exit 0.
+                          Set it in CI on pull request events: on a push to the
+                          base branch itself, HEAD is contained in the base.
+
+A base-branch that can name nothing is rejected with exit 2, with or without the
+variable: it is empty, starts with '-' or '^', holds a line break, or is neither
+resolvable nor a well-formed ref name.
 USAGE
     exit 0
     ;;
@@ -69,23 +84,50 @@ rescue RuntimeError => e
   exit 2
 end
 
-# With HARNESS_REQUIRE_BASE=1 (set in CI), a base branch that cannot be
-# resolved is a failure. Without it, an unresolvable base yields no changed
-# files and the "skipping" message below, which a check list shows as a pass.
-if ENV["HARNESS_REQUIRE_BASE"] == "1"
-  unless HarnessRegistry.base_ref_resolvable?(project_root, base_branch)
-    warn "✗ Base ref #{base_branch} could not be resolved (tried origin/#{base_branch} and #{base_branch}; an invalid ref name is also reported this way) and HARNESS_REQUIRE_BASE=1: refusing to skip companion validation."
-    warn "  → the checkout needs the base branch (for example fetch-depth: 0)"
-    exit 2
-  end
-  unless HarnessRegistry.base_ref_comparable?(project_root, base_branch)
+# A base argument that can name nothing is a usage error either way.
+if (rejection = HarnessRegistry.base_rejection(project_root, base_branch))
+  warn "✗ Base argument \"#{base_branch.gsub(/[\r\n]/, ' ')}\" rejected: it #{rejection}."
+  exit 2
+end
+
+# With HARNESS_REQUIRE_BASE=1 (set in CI), having nothing to compare with is a
+# failure. Without it, that yields no changed files and the "skipping" message
+# below, which a check list shows as a pass.
+required = ENV["HARNESS_REQUIRE_BASE"] == "1"
+
+# One ref, chosen once, for both the checks and the diff.
+ref = HarnessRegistry.comparison_ref(project_root, base_branch)
+if required && ref.nil?
+  warn "✗ Base ref #{base_branch} could not be resolved (tried #{HarnessRegistry.base_candidates(base_branch).join(' and ')}) and HARNESS_REQUIRE_BASE=1: refusing to skip companion validation."
+  warn "  → the checkout needs the base branch (for example fetch-depth: 0)"
+  exit 2
+end
+
+if required
+  unless HarnessRegistry.shares_history_with_head?(project_root, ref)
     warn "✗ Base ref #{base_branch} resolves but shares no history with HEAD in this checkout, so there is nothing to compare, and HARNESS_REQUIRE_BASE=1: refusing to skip companion validation."
     warn "  → the checkout is shallow; fetch full history (for example fetch-depth: 0)"
     exit 2
   end
+  if HarnessRegistry.head_contained_in?(project_root, ref)
+    warn "✗ Base ref #{base_branch} (compared as #{ref}): HEAD is already contained in the base, so there is nothing to compare, and HARNESS_REQUIRE_BASE=1: refusing to skip companion validation."
+    warn "  → the base argument may name the branch being checked, or that branch is already merged into the base"
+    exit 2
+  end
 end
 
-changed_files = HarnessRegistry.changed_files(project_root, base_branch)
+if ref && HarnessRegistry.shares_history_with_head?(project_root, ref)
+  puts HarnessRegistry.base_notes(project_root, base_branch, ref)
+end
+
+changed_files = HarnessRegistry.changed_files(project_root, base_branch, ref: ref)
+if changed_files.nil?
+  if required
+    warn "✗ git diff against #{ref} failed, so there is nothing to compare, and HARNESS_REQUIRE_BASE=1: refusing to skip companion validation."
+    exit 2
+  end
+  changed_files = []
+end
 
 if changed_files.empty?
   puts "No changed files detected relative to #{base_branch}. Skipping companion validation."

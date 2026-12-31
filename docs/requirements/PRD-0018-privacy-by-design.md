@@ -6,7 +6,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # PRD-0018: Privacy-by-Design Module
 
-**Version:** 1.0 | **Owner:** @unclenate | **Last Updated:** 2026-12-30 | **Review Cycle:** On-change
+**Version:** 1.1 | **Owner:** @unclenate | **Last Updated:** 2026-12-30 | **Review Cycle:** On-change
 
 **Status:** Accepted
 **Date:** 2026-06-03

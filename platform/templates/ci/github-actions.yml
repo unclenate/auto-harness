@@ -79,8 +79,9 @@ jobs:
         run: bash .harness/platform/validators/validate-skill-content.sh harness.manifest.yaml .
 
       - name: Validate knowledge redaction
-        # WARN posture: surfaces consumer-name hits in new knowledge-file
-        # lines but does not fail the PR. Reviewers eyeball warnings.
+        # Scans new lines in knowledge files and design records. A listed
+        # project name is a warning and does not fail the PR; a cloud account
+        # id or resource identifier does. Needs fetch-depth: 0 on checkout.
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}

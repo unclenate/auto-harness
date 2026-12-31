@@ -13,22 +13,28 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ## 2026-12-30 — Run-chain lists brought back in line; PRD-0018 gains an as-built note
 
-Four places list validators to run, and none is checked against CI or against the others. Corrected by hand:
+Several places list validators to run, and none is checked against CI or against the others. Corrected by
+hand, in the four that are meant to be complete:
 
 - `AGENTS.md` "Build and Test" gains `validate-crypto-inventory.sh` and `validate-eval-strategy.sh`, both of
-  which this repository's CI runs.
+  which this repository's CI runs, in the position CI runs them. The list and CI now name the same
+  twenty-five validators.
 - The `harness-governance` skill's run chain gains `validate-crypto-inventory.sh`.
 - Both consumer CI templates gain a `validate-crypto-inventory.sh` step. It reports "skipped" unless the
   project activates `management/crypto-agility`.
 - The CI templates' README said the templates run an "eight-validator chain" and listed seven. They run
   fifteen; the README now lists them in three groups.
-- `platform/workflow/bootstrap-quickstart.md` stated how many validators CI runs; the number was out of date
-  and is removed.
+- `platform/workflow/bootstrap-quickstart.md` and `platform/workflow/session-shape.md` stated how many
+  validators CI runs; the number was out of date and is removed from both. Two stale totals of validators
+  that exist, in `session-shape.md` and the glossary, are removed as well.
 
 One behaviour change for a project that copies the updated GitHub Actions template: the redaction step sets
-`HARNESS_REQUIRE_BASE=1`, so a base branch that cannot be found fails the step. Before 2026-12-27 that
-validator skipped silently in exactly that case, in consumer CI as in this repository's. The GitLab template
-is not changed in this respect, because its checkout shape was not verified.
+`HARNESS_REQUIRE_BASE=1`, so a base branch that cannot be found fails the step with exit 2. Without the
+variable the validator still prints a note, skips, and exits 0 in that case. A pipeline that is green today
+turns red only if its checkout has no `origin/<base>` ref, which in practice means `fetch-depth: 0` was
+removed. The GitLab template is not changed in this respect, because its checkout shape was not verified.
+The templates' README now says this, and no longer calls the redaction check advisory: it fails on a cloud
+account id or resource identifier.
 
 `docs/operating-principles.md` § 3 gains a bullet recording run-chain lists as an unguarded enumeration
 surface. That edit is also the record the governance entry-point rule requires for the `AGENTS.md` change.
@@ -36,6 +42,20 @@ surface. That edit is also the record the governance entry-point rule requires f
 PRD-0018 gains a dated as-built note. It lists three places where the document and
 `validate-privacy-by-design.sh` disagree: the validator scans source lines, has a flag that makes its
 advisory layer fail, and accepts project-declared terms. The requirements are not changed.
+
+Found by an independent review of this change and not fixed here:
+
+- `CONTRIBUTING.md`, the pull-request template and `platform/workflow/ci-integration.md` each list six or
+  seven validators. The last describes consumer CI, where the templates run fifteen.
+- The reviewer reports that the consumer template's `validate-skill-content.sh` step fails for a project
+  with no ignore file of its own: the nine exemptions for the harness's own governance skill live in the
+  harness repository's root `.skill-content-ignore`, which a consumer does not have. This was reproduced by
+  the reviewer with the harness linked into a sample project, not by the author, and the sample-project
+  loop in CI does not run that validator.
+- `validate-companions.sh` has no equivalent of `HARNESS_REQUIRE_BASE`: in a shallow checkout it reports no
+  changed files and passes.
+- The `harness-governance` skill's run chain includes three validators this repository's CI does not run,
+  with no reason given beside them.
 
 Not done: `CHANGELOG.md` still has no section for v0.6.0. The roadmap says which work goes under which
 release is the maintainer's decision.

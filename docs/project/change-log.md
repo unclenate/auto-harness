@@ -60,6 +60,16 @@ Found by an independent review of this change and not fixed here:
 Not done: `CHANGELOG.md` still has no section for v0.6.0. The roadmap says which work goes under which
 release is the maintainer's decision.
 
+## 2026-12-30 — `ruby/setup-ruby` 1.349.0 → 1.351.0; the recurring Dependabot fix recorded as a pattern
+
+Dependabot's bump of the `ruby/setup-ruby` action is accepted, with the dependency-log row its commit
+lacked. The pinned commit matches the upstream `v1.351.0` tag, and the two upstream releases do not change
+what this repository runs.
+
+This is the tenth Dependabot pull request fixed the same way. One observation is added recording that
+pattern, what the manual step is actually checking, and three ways the routine could change. None is
+chosen here; the rule and the routine are unchanged.
+
 ## 2026-12-27 — Eight changes from the backlog work merged; one observation on how the merges went
 
 The maintainer merged eight pull requests on 2026-12-27: the CI fix that made two skipped validators run,

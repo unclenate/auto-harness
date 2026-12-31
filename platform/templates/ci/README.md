@@ -25,7 +25,7 @@ re-run with `--non-interactive` and the tokens fill from the config.
 
 ## What These Templates Do
 
-Both templates run the same eight-validator chain:
+Both templates run the same fifteen validators. Nine always apply:
 
 1. `validate-manifest` — schema correctness of `harness.manifest.yaml`
 2. `validate-module-graph` — module dependency / conflict consistency
@@ -33,7 +33,25 @@ Both templates run the same eight-validator chain:
 4. `validate-placeholders` — no unfilled `[[…]]` tokens in tracked files
 5. `validate-agent-pack` — agent adapter files consistent
 6. `validate-doc-references` — markdown links resolve + render-safely
-7. `validate-companions` — PR diff satisfies companion rules (PR-only)
+7. `validate-trust-tier` — declared trust tiers are consistent with what each module touches
+8. `validate-sensitive-paths` — every sensitive path is covered by a companion rule
+9. `validate-skill-content` — skill and agent-facing text carries no disallowed instructions
+
+Two run on pull requests only, because they compare with the base branch:
+
+1. `validate-companions` — the PR's changes satisfy the companion rules
+2. `validate-knowledge-redaction` — new lines in knowledge files carry no listed names (advisory)
+
+Four are tied to a module and report "skipped" unless your manifest activates it:
+
+1. `validate-sast-coverage` — `management/security-static-analysis`
+2. `validate-eval-strategy` — `management/eval-gated-testing`
+3. `validate-privacy-by-design` — `management/privacy-by-design`
+4. `validate-crypto-inventory` — `management/crypto-agility`
+
+In the GitHub Actions template the redaction step sets `HARNESS_REQUIRE_BASE=1`, so a base branch that
+cannot be found is a failure and not a silent skip. The GitLab template does not set it; whether the
+target branch's remote ref is always present there was not verified.
 
 `validate-catalog-counts` is omitted from consumer CI by default — that
 validator's recipes and assertions are specific to the auto-harness

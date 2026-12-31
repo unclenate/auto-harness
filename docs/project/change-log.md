@@ -11,6 +11,35 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-30 — Run-chain lists brought back in line; PRD-0018 gains an as-built note
+
+Four places list validators to run, and none is checked against CI or against the others. Corrected by hand:
+
+- `AGENTS.md` "Build and Test" gains `validate-crypto-inventory.sh` and `validate-eval-strategy.sh`, both of
+  which this repository's CI runs.
+- The `harness-governance` skill's run chain gains `validate-crypto-inventory.sh`.
+- Both consumer CI templates gain a `validate-crypto-inventory.sh` step. It reports "skipped" unless the
+  project activates `management/crypto-agility`.
+- The CI templates' README said the templates run an "eight-validator chain" and listed seven. They run
+  fifteen; the README now lists them in three groups.
+- `platform/workflow/bootstrap-quickstart.md` stated how many validators CI runs; the number was out of date
+  and is removed.
+
+One behaviour change for a project that copies the updated GitHub Actions template: the redaction step sets
+`HARNESS_REQUIRE_BASE=1`, so a base branch that cannot be found fails the step. Before 2026-12-27 that
+validator skipped silently in exactly that case, in consumer CI as in this repository's. The GitLab template
+is not changed in this respect, because its checkout shape was not verified.
+
+`docs/operating-principles.md` § 3 gains a bullet recording run-chain lists as an unguarded enumeration
+surface. That edit is also the record the governance entry-point rule requires for the `AGENTS.md` change.
+
+PRD-0018 gains a dated as-built note. It lists three places where the document and
+`validate-privacy-by-design.sh` disagree: the validator scans source lines, has a flag that makes its
+advisory layer fail, and accepts project-declared terms. The requirements are not changed.
+
+Not done: `CHANGELOG.md` still has no section for v0.6.0. The roadmap says which work goes under which
+release is the maintainer's decision.
+
 ## 2026-12-27 — Eight changes from the backlog work merged; one observation on how the merges went
 
 The maintainer merged eight pull requests on 2026-12-27: the CI fix that made two skipped validators run,

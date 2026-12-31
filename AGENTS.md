@@ -69,6 +69,8 @@ bash platform/validators/validate-foundry-target.sh harness.manifest.yaml .
 bash platform/validators/validate-model-routing.sh harness.manifest.yaml .
 bash platform/validators/validate-agent-defense-in-depth.sh harness.manifest.yaml .
 bash platform/validators/validate-privacy-by-design.sh harness.manifest.yaml .
+bash platform/validators/validate-crypto-inventory.sh harness.manifest.yaml .
+bash platform/validators/validate-eval-strategy.sh harness.manifest.yaml .
 bash platform/validators/validate-publication-boundary.sh .
 bash platform/validators/validate-module-stability.sh .
 bash platform/validators/validate-companions.sh harness.manifest.yaml . main

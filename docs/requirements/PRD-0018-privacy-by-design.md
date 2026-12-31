@@ -6,7 +6,7 @@ Part of auto-harness — see LICENSE-MIT and LICENSE-APACHE at repository root.
 
 # PRD-0018: Privacy-by-Design Module
 
-**Version:** 1.0 | **Owner:** @unclenate | **Last Updated:** 2026-06-03 | **Review Cycle:** On-change
+**Version:** 1.0 | **Owner:** @unclenate | **Last Updated:** 2026-12-30 | **Review Cycle:** On-change
 
 **Status:** Accepted
 **Date:** 2026-06-03
@@ -239,6 +239,27 @@ implementing PR is built):
 - **Jurisdiction-neutral core.** The module does not declare a default legal
   regime. The `privacy-profile.md` forcing artifact requires the consumer to
   name their regime. The bias-guardrail text in the template is mandatory.
+
+### As-built note (2026-12-30)
+
+Read against `platform/validators/validate-privacy-by-design.sh` on 2026-12-30, this document and the
+validator disagree in three places. The validator is what consumers run; this note records the difference
+and does not change the requirements above.
+
+- **Source files are scanned.** The out-of-scope table lists "PII detection in source files or payloads".
+  The validator's WARN layer, which M2 requires, has since its first commit read source files under `src/`,
+  `lib/`, `app/`, `cmd/` and `pkg/` line by line for four keyword patterns. That is a keyword heuristic over
+  source lines, not detection of personal data in payloads, and the out-of-scope row should be read as
+  excluding the second.
+- **The WARN layer can be made to fail.** This section calls it "advisory only (exits 0)" and a design
+  constraint. The validator has a `--block` flag that turns a WARN hit into exit 1. The default is still
+  advisory.
+- **Projects can add terms.** Since 2026-12-27 a project may list its own terms for the log-line pattern
+  under `logSensitiveTerms` in its privacy profile (OPP-0017). This document does not describe that key; the
+  module README does.
+
+The open question below, "Exact sensitivePaths and WARN regex patterns", was never closed in this document.
+The patterns are in the validator.
 
 ## CI/CD Gates
 

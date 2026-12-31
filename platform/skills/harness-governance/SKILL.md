@@ -115,6 +115,7 @@ bash $PLATFORM/validators/validate-observation-hygiene.sh harness.manifest.yaml 
 bash $PLATFORM/validators/validate-sast-coverage.sh      harness.manifest.yaml .
 bash $PLATFORM/validators/validate-trace-contract.sh     harness.manifest.yaml .
 bash $PLATFORM/validators/validate-foundry-target.sh     harness.manifest.yaml .
+bash $PLATFORM/validators/validate-crypto-inventory.sh   harness.manifest.yaml .
 bash $PLATFORM/validators/validate-eval-strategy.sh      harness.manifest.yaml .
 bash $PLATFORM/validators/validate-model-routing.sh      harness.manifest.yaml .
 bash $PLATFORM/validators/validate-agent-defense-in-depth.sh harness.manifest.yaml .

@@ -79,11 +79,15 @@ jobs:
         run: bash .harness/platform/validators/validate-skill-content.sh harness.manifest.yaml .
 
       - name: Validate knowledge redaction
-        # WARN posture: surfaces consumer-name hits in new knowledge-file
-        # lines but does not fail the PR. Reviewers eyeball warnings.
+        # Scans new lines in knowledge files and design records. A listed
+        # project name is a warning and does not fail the PR; a cloud account
+        # id or resource identifier does. Needs fetch-depth: 0 on checkout.
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
+          # Fail (exit 2) if the base branch cannot be resolved, instead of
+          # skipping the scan and reporting a pass.
+          HARNESS_REQUIRE_BASE: "1"
         run: bash .harness/platform/validators/validate-knowledge-redaction.sh . "$BASE_REF"
 
       - name: Validate SAST coverage
@@ -102,6 +106,14 @@ jobs:
         # fail. Executes nothing: it does not run your evals or check that
         # they pass — that is the job of the workflow you declare.
         run: bash .harness/platform/validators/validate-eval-strategy.sh harness.manifest.yaml .
+
+      - name: Validate cryptographic inventory
+        # Opt-in: when management/crypto-agility is not active in the
+        # manifest, the validator exits 0 with a "skipped" message. When
+        # active, checks the shape of docs/crypto/cryptographic-inventory.md,
+        # its listed values, its dates against your own posture, and its
+        # review log. It never checks that an entry is true.
+        run: bash .harness/platform/validators/validate-crypto-inventory.sh harness.manifest.yaml .
 
       - name: Validate privacy-by-design
         # Opt-in: when management/privacy-by-design is not active in the

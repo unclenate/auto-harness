@@ -11,6 +11,43 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-31 — List-completeness check 16: run-chain parity; three shorter validator lists made pointers
+
+`validate-list-completeness.sh` gains a sixteenth check. In this repository it compares the validators listed
+in `AGENTS.md` "Build and Test" with the validators `.github/workflows/harness.yml` runs against the
+repository: the two sets must be equal. It also compares the two consumer CI templates with each other: each
+validator must be run the same number of times in both. Deleting one line from any of the four files now
+fails and names the validator. In a consumer project the first comparison does not run.
+
+Two things an adversarial review found in the first version, both fixed before this change was opened:
+
+- It compared sets of names. The workflow runs eight validators twice, once on the repository and once in a
+  loop over the sample projects, so deleting the main step for any of those eight went unseen. The check now
+  counts only runs against the repository, and compares the templates by count.
+- A missing or renamed "Build and Test" heading was treated as nothing to check. In this repository, a
+  missing file, heading, fenced block, or a block that runs no validator is now a failure. The repository is
+  recognised by its project id in `harness.manifest.yaml`.
+
+Limits, stated in the script: a step disabled with `if: false`, or followed by `|| true`, still counts as a
+run; a validator removed from both templates at once passes, because nothing else is compared with them; the
+`harness-governance` skill's run chain is not checked.
+
+Corrected by hand, because they are deliberately partial lists:
+
+- `CONTRIBUTING.md` and the pull-request template listed six validators as "the full chain". Both now point
+  to `AGENTS.md` "Build and Test"; the contributing guide keeps its six as a labelled quick subset.
+- `platform/workflow/ci-integration.md` carried its own copy of the consumer workflow, listing seven
+  validators where the templates run fifteen. The copy is replaced by pointers to the shipped templates.
+- Three documents said every validator needs Ruby. Seven use none. Corrected in the CI integration guide,
+  the contributing guide and the validators README.
+- The `harness-governance` skill lists three validators this repository's CI does not run. A comment now
+  says what they are. No record says why CI omits them while running other module-tied validators whose
+  modules are also inactive here; the comment does not claim a reason.
+
+`docs/operating-principles.md` § 3 is updated: its bullet on run-chain lists said no check guards them.
+
+Twenty-three tests are added to the list-completeness test class.
+
 ## 2026-12-30 — Run-chain lists brought back in line; PRD-0018 gains an as-built note
 
 Several places list validators to run, and none is checked against CI or against the others. Corrected by

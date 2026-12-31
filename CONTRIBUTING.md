@@ -43,7 +43,7 @@ If you are unsure which template fits, open a Feature Request and we will reclas
 auto-harness is a documentation-and-validator project, not a compiled application. The only runtime requirements are:
 
 - **Bash 4+** (macOS users: install GNU Bash via Homebrew — `brew install bash` — because macOS ships Bash 3.2)
-- **Ruby 3.0+** (required by every validator and the bootstrap installer)
+- **Ruby 3.0+** (needed to run the validator chain and by the bootstrap installer; a few validators are Bash only)
 - **ripgrep (`rg`)** (used by validators for fast file scanning)
 
 ```bash
@@ -57,7 +57,9 @@ No dependency-installation step is required beyond having Bash, Ruby, and ripgre
 
 ## Running the Validator Chain
 
-Before submitting any change, run the full validator chain locally. Every validator must exit 0.
+Before submitting any change, run the full chain listed in [`AGENTS.md` "Build and Test"](AGENTS.md#build-and-test). That list is the authoritative one for this repository: it names the validators CI runs. Every command must exit 0. CI also has jobs outside that list (shellcheck, markdownlint and further test suites); see [`.github/workflows/harness.yml`](.github/workflows/harness.yml).
+
+For a quick local pass while you work, this subset catches the basics. It does not replace the full chain.
 
 ```bash
 bash platform/validators/validate-manifest.sh harness.manifest.yaml
@@ -97,7 +99,7 @@ If you genuinely need to weaken or remove a companion rule, that is a decision w
 
 2. **Make focused changes.** A pull request should do one thing. If you find yourself making two unrelated improvements, split them into two PRs — the review surface stays small and the change-log entry stays clear.
 
-3. **Run the validator chain locally** (see above) before pushing. CI will run the same checks; failing locally first saves a round-trip.
+3. **Run the full validator chain locally** (see above) before pushing. CI runs the same validators, so failing locally first saves a round-trip.
 
 4. **Open a pull request** using the [PR template](.github/PULL_REQUEST_TEMPLATE.md). Fill in:
    - What changed and why

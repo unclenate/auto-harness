@@ -60,6 +60,10 @@
 #                                                        + platform/skills/harness-onboarding/SKILL.md (catalog cell)
 #  15. Validators       platform/validators/validate-*.sh → README.md + platform/validators/README.md (table row)
 #                                                        + SUMMARY.md (link)
+#  16. Run chains       .github/workflows/harness.yml    ⇄ AGENTS.md "Build and Test" block
+#                       platform/templates/ci/github-actions.yml ⇄ platform/templates/ci/gitlab-ci.yml
+#                       (both directions, order ignored: the first pair by the set run
+#                       against the repository, the second by count per validator)
 #
 # ADR/PRD/OPP → SUMMARY.md nav is anchored on the record's link-target PATH
 # (docs/<dir>/<filename>), NOT the bare record id: SUMMARY module descriptions
@@ -95,8 +99,9 @@
 #   run for consumers too (they have a manifest + a HARNESS.md).
 #
 # Exit codes:
-#   0  every discovered entity is referenced in its canonical index file(s)
-#   1  one or more entities are unreferenced (drift detected)
+#   0  every discovered entity is referenced in its canonical index file(s),
+#      and each pair of run chains agrees
+#   1  one or more entities are unreferenced, or a run-chain pair differs
 #   2  usage error (bad project-root, etc.)
 
 set -euo pipefail
@@ -121,11 +126,13 @@ Arguments:
                 no docs/adr/), the corresponding check is a no-op.
 
 Behavior:
-  For each of fifteen checks (ADRs, PRDs, OPPs, compositions, template
+  For each of sixteen checks (ADRs, PRDs, OPPs, compositions, template
   subdirectories, profile modules, agent modules, module catalog, discovery
   matrix, README table, HARNESS.md active-module parity in both directions,
-  the skill lists, the agent-module lists, and the validator lists), discovers the entity set and asserts each entity is referenced
-  in its canonical index file(s).
+  the skill lists, the agent-module lists, the validator lists, and run-chain
+  parity), discovers the entity set and asserts each entity is referenced
+  in its canonical index file(s). Run-chain parity instead compares two lists
+  of invoked validators with each other, in both directions, ignoring order.
 
   Index file definitions:
     ADRs   → docs/README.md + SUMMARY.md (nav)
@@ -139,6 +146,16 @@ Behavior:
     Discovery matrix → platform/workflow/discovery-to-composition.md (slug)
     README table    → README.md Module System table (leaf, table-scoped)
     Active modules  → HARNESS.md ⇄ manifest (bidirectional set-equality)
+    Run chains      → two pairs. A validator counts only when a line runs it
+                      with bash; a comment or a prose mention does not.
+      - .github/workflows/harness.yml ⇄ AGENTS.md "Build and Test" block: the
+        same set of validators run against the repository (first argument
+        absent, `.`, or harness.manifest.yaml; loops over samples and
+        compositions do not count). Checked only in the auto-harness
+        repository (project id development-harness-framework), where a missing
+        file, heading, or block fails.
+      - the two templates under platform/templates/ci/: each validator run the
+        same number of times. A template that runs none fails.
 
   For the ADR/PRD/OPP nav rows only: when there is no SUMMARY.md at the
   project root and docs/SUMMARY.md exists, that file is read instead, and the
@@ -153,8 +170,8 @@ Behavior:
   prose (a bare-id grep would pass with the nav row deleted). Per OPP-0055.
 
 Exit codes:
-  0  every entity has its canonical index row
-  1  one or more entities are unreferenced (drift)
+  0  every entity has its canonical index row and the run-chain pairs match
+  1  one or more entities are unreferenced, or a run-chain pair differs (drift)
   2  usage error
 USAGE
     exit 0
@@ -602,13 +619,169 @@ if [[ -d platform/validators ]]; then
 fi
 
 # ----------------------------------------------------------------------
+# Check 16 — Run chains that are meant to name the same validators
+# ----------------------------------------------------------------------
+#
+# Two pairs are meant to run the same validators: this repository's CI workflow
+# and the AGENTS.md "Build and Test" block, and the two consumer CI templates.
+# Each drifted while nothing compared them (corrected by hand on 2026-12-30).
+# Other run-chain lists are deliberately partial and are not checked. Order is
+# never compared.
+#
+# INVOCATION: a line that, from its start, reads: optional YAML `- `, optional
+# `run: `, optional `if ` and `! `, then `bash <path>validate-<name>.sh`, with
+# the name ending there (quote, space, `;|&>`, or end of line). Lines continued
+# with a trailing `\` are joined first.
+#
+# REPOSITORY-LEVEL INVOCATION (pair a): an invocation whose first argument,
+# after any `--flag`, is absent, `.`, or `harness.manifest.yaml`. The workflow
+# also runs some validators over each sample project and composition, passing
+# a variable ("$sample/harness.manifest.yaml", "$c"). Those lines must not
+# stand in for the run against the repository itself. A validator counts for
+# pair (a) if it has at least one repository-level invocation.
+#
+# Pair (b) compares how many times each template invokes each name, with any
+# argument, so a second job that runs a validator cannot cover for the first.
+#
+# LIMITS. Not counted: comments, prose, a `[ -f ... ]` file test, a script run
+# after `&&`, behind a VAR=value prefix or without `bash`, and (pair a) a
+# repository run written with any other first argument, such as "$MANIFEST".
+# Each of these shows up as a difference unless both sides are written the same
+# way. Counted although it may never run or cannot fail the job: a step under
+# `if: false`, a line ending `|| true`, a line inside a heredoc body.
+#
+# THIS REPOSITORY is recognized by the project id in harness.manifest.yaml (the
+# same id install.sh uses). It does not depend on any file being compared, and
+# a consumer has its own id, including one that copied platform/ to its root
+# and copied a CI template. Here a missing file, heading, or block is a
+# failure; elsewhere pair (a) is skipped.
+
+# invocations — reads a file on stdin; prints one line per invocation: the
+# script name followed by the rest of its command line. LC_ALL=C so a stray
+# invalid byte cannot abort sed.
+invocations() {
+  local q="\"'" re
+  re="^[[:space:]]*(-[[:space:]]+)?(run:[[:space:]]+)?(if[[:space:]]+)?(![[:space:]]+)?"
+  re+="bash[[:space:]]+[$q]?([^[:space:]$q;|&#]*/)?(validate-[A-Za-z0-9_-]+\\.sh)"
+  re+="[$q]?([[:space:];|&>].*)?$"
+  LC_ALL=C awk '
+      /^[[:space:]]*#/ && buf == "" { next }
+      /\\$/ { sub(/\\$/, ""); buf = buf $0; next }
+      { print buf $0; buf = "" }
+      END { if (buf != "") print buf }
+    ' | LC_ALL=C sed -nE "s,${re},\\6\\7,p"
+}
+
+# repository_runs — the sorted unique names with a repository-level invocation.
+repository_runs() {
+  local q="\"'" re
+  re="^[^[:space:];|&>]+([[:space:]]+--[^[:space:]]+)*"
+  re+="([[:space:]]*$|[[:space:]]*[;|&>#]|[[:space:]]+[0-9]>"
+  re+="|[[:space:]]+[$q]?(harness\\.manifest\\.yaml|\\.)[$q]?([[:space:];|&>]|$))"
+  invocations | { LC_ALL=C grep -E -- "$re" || true; } | LC_ALL=C sed -E 's/[[:space:];|&>].*//' | LC_ALL=C sort -u
+}
+
+# all_runs — every invoked name, one line per invocation.
+all_runs() {
+  invocations | LC_ALL=C sed -E 's/[[:space:];|&>].*//' | LC_ALL=C sort
+}
+
+run_chain_failure() {
+  checks_run=$((checks_run + 1))
+  violations=$((violations + 1))
+  echo "✗ $1" >&2
+}
+
+# assert_same_runs LABEL_A RUNS_A LABEL_B RUNS_B
+#   One assertion per name in either list: both must have it the same number
+#   of times. Pass de-duplicated lists to compare sets.
+assert_same_runs() {
+  local label_a="$1" runs_a="$2" label_b="$3" runs_b="$4" script n_a n_b
+  while IFS= read -r script; do
+    [[ -n "$script" ]] || continue
+    checks_run=$((checks_run + 1))
+    n_a="$(grep -cxF -- "$script" <<<"$runs_a" || true)"
+    n_b="$(grep -cxF -- "$script" <<<"$runs_b" || true)"
+    if [[ "$n_a" -eq 0 ]]; then
+      echo "✗ $label_a: does not run $script, which $label_b runs" >&2
+      violations=$((violations + 1))
+    elif [[ "$n_b" -eq 0 ]]; then
+      echo "✗ $label_b: does not run $script, which $label_a runs" >&2
+      violations=$((violations + 1))
+    elif [[ "$n_a" -ne "$n_b" ]]; then
+      echo "✗ $label_a: runs $script $n_a time(s), but $label_b runs it $n_b time(s)" >&2
+      violations=$((violations + 1))
+    fi
+  done < <(printf '%s\n%s\n' "$runs_a" "$runs_b" | LC_ALL=C sort -u)
+}
+
+harness_repo=0
+if [[ -f harness.manifest.yaml ]] \
+   && LC_ALL=C grep -Eq '^[[:space:]]+id:[[:space:]]*development-harness-framework[[:space:]]*$' harness.manifest.yaml; then
+  harness_repo=1
+fi
+
+# (a) This repository's CI ⇄ AGENTS.md. A consumer's AGENTS.md and workflow are
+# its own business.
+ci_workflow=".github/workflows/harness.yml"
+gh_template="platform/templates/ci/github-actions.yml"
+gl_template="platform/templates/ci/gitlab-ci.yml"
+if [[ "$harness_repo" -eq 1 ]]; then
+  for chain_file in "$ci_workflow" AGENTS.md "$gh_template" "$gl_template"; do
+    [[ -f "$chain_file" ]] || run_chain_failure "$chain_file: expected to exist for run-chain parity"
+  done
+fi
+
+if [[ "$harness_repo" -eq 1 && -f "$ci_workflow" && -f AGENTS.md ]]; then
+  # The first fenced block under the "## Build and Test" heading, and nothing
+  # else in the file. The first output line says what was found.
+  agents_section="$(LC_ALL=C awk '
+      /^## Build and Test[[:space:]]*$/ && !heading { heading=1; section=1; next }
+      section && fence && /^```/        { exit }
+      section && fence                  { body = body $0 "\n"; next }
+      section && /^##?[[:space:]]/      { section=0 }
+      section && /^```/                 { fence=1 }
+      END {
+        print (fence ? "fence" : (heading ? "heading" : "none"))
+        printf "%s", body
+      }
+    ' AGENTS.md)"
+  case "${agents_section%%$'\n'*}" in
+    none)
+      run_chain_failure 'AGENTS.md: expected a "## Build and Test" heading' ;;
+    heading)
+      run_chain_failure 'AGENTS.md: expected a ``` fenced block under "## Build and Test", before the next heading' ;;
+    fence)
+      agents_runs="$(repository_runs <<<"${agents_section#fence}")"
+      if [[ -z "$agents_runs" ]]; then
+        run_chain_failure 'AGENTS.md: the "Build and Test" block runs no validator (expected bash platform/validators/validate-*.sh lines)'
+      else
+        assert_same_runs 'AGENTS.md ("Build and Test" block)' "$agents_runs" \
+          "$ci_workflow" "$(repository_runs < "$ci_workflow")"
+      fi ;;
+  esac
+fi
+
+# (b) The two consumer CI templates. A template that runs nothing is a failure,
+# so two emptied templates cannot agree with each other.
+for chain_file in "$gh_template" "$gl_template"; do
+  if [[ -f "$chain_file" && -z "$(all_runs < "$chain_file")" ]]; then
+    run_chain_failure "$chain_file: runs no validator (expected bash …/validate-*.sh lines)"
+  fi
+done
+if [[ -f "$gh_template" && -f "$gl_template" ]]; then
+  assert_same_runs "$gh_template" "$(all_runs < "$gh_template")" \
+    "$gl_template" "$(all_runs < "$gl_template")"
+fi
+
+# ----------------------------------------------------------------------
 # Result
 # ----------------------------------------------------------------------
 
 if [[ "$violations" -gt 0 ]]; then
   echo "" >&2
   echo "✗ List-completeness drift detected: $violations of $checks_run assertions failed." >&2
-  echo "  Add the missing index row(s) — see the failed assertions above." >&2
+  echo "  Add the missing index row(s) or run line(s) — see the failed assertions above." >&2
   exit 1
 fi
 

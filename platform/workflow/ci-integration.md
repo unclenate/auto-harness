@@ -15,6 +15,10 @@ happen automatically on every pull request.
 
 ## What the Validators Check
 
+The table below is a subset: the basic structural checks, to show what a harness job does. The full
+consumer chain, grouped by when each validator applies, is listed in
+[`platform/templates/ci/README.md`](../templates/ci/README.md).
+
 | Validator | What it checks | When it runs |
 |-----------|---------------|--------------|
 | `validate-manifest.sh` | Schema, project fields, module group names | Every PR and push |
@@ -25,82 +29,46 @@ happen automatically on every pull request.
 | `validate-agent-pack.sh` | Agent entrypoints (AGENTS.md, CLAUDE.md, settings) present | Every PR and push |
 | `validate-doc-references.sh` | Markdown links resolve on disk and render safely (scans consumer docs; a top-level `platform/` is optional) | Every PR and push |
 
-All validators require Ruby 3.0+. `validate-placeholders.sh` additionally requires `ripgrep` (`rg`).
+The chain needs Ruby 3.0+, and `validate-placeholders.sh` needs `ripgrep` (`rg`). See
+[Requirements](../validators/README.md#requirements).
 
 > **install.sh exit codes (three-state).** `platform/bootstrap/install.sh` exits `0` for clean installs *and* for installs whose only conflicts are informational (e.g., a consumer-authored `CLAUDE.md` intentionally left untouched). It exits `1` only when a blocking conflict requires user action before re-running (e.g., unparseable manifest, symlink target collision). It exits `2` for usage errors. CI pipelines that gate on `install.sh` can rely on `0` meaning "harness is coherent — proceed" without filtering informational notices.
 
 ---
 
-## Minimal Working Workflow
+## Start from a Shipped Template
 
-Create `.github/workflows/harness.yml` in your project repository:
+Do not write the harness job by hand. Copy the template for your CI provider. Neither template runs
+every validator: [`platform/templates/ci/README.md`](../templates/ci/README.md) lists what they do run.
+Add any others that your active modules call for.
 
-```yaml
-name: Harness Checks
+| Provider | Template | Copy to |
+|----------|----------|---------|
+| GitHub Actions | [`github-actions.yml`](../templates/ci/github-actions.yml) | `.github/workflows/harness.yml` |
+| GitLab CI | [`gitlab-ci.yml`](../templates/ci/gitlab-ci.yml) | `.gitlab-ci.yml` |
 
-on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main]
-
-env:
-  PLATFORM_ROOT: ${{ github.workspace }}/path/to/platform
-  MANIFEST: ${{ github.workspace }}/harness.manifest.yaml
-  PROJECT_ROOT: ${{ github.workspace }}
-
-jobs:
-  harness:
-    name: Harness Validators
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.3"
-
-      - name: Install ripgrep
-        run: sudo apt-get update && sudo apt-get install -y ripgrep
-
-      - name: Validate manifest structure
-        run: bash $PLATFORM_ROOT/validators/validate-manifest.sh $MANIFEST
-
-      - name: Validate module graph
-        run: bash $PLATFORM_ROOT/validators/validate-module-graph.sh $MANIFEST
-
-      - name: Validate required artifacts
-        run: bash $PLATFORM_ROOT/validators/validate-required-artifacts.sh $MANIFEST $PROJECT_ROOT
-
-      - name: Validate companion rules
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: |
-          bash $PLATFORM_ROOT/validators/validate-companions.sh \
-            $MANIFEST $PROJECT_ROOT "$BASE_REF"
-
-      - name: Validate placeholders
-        run: bash $PLATFORM_ROOT/validators/validate-placeholders.sh $PROJECT_ROOT
-
-      - name: Validate agent pack
-        run: bash $PLATFORM_ROOT/validators/validate-agent-pack.sh $MANIFEST $PROJECT_ROOT
-
-      - name: Validate doc references
-        run: bash $PLATFORM_ROOT/validators/validate-doc-references.sh $PROJECT_ROOT
-```
+[`platform/templates/ci/README.md`](../templates/ci/README.md) says what each step does and how to fill
+in the header. The templates assume auto-harness is mounted at `.harness/`. If yours is somewhere else,
+change the validator paths.
 
 ---
 
 ## Setting PLATFORM_ROOT
 
 The `PLATFORM_ROOT` variable must point to the `platform/` directory. How you set it depends on
-how auto-harness is included in your project:
+how auto-harness is included in your project. The shipped templates write the `.harness/` path out in
+each step; if you would rather set the location once, define these variables and use them in the steps:
+
+```yaml
+env:
+  # PLATFORM_ROOT: pick one of the options below
+  MANIFEST: ${{ github.workspace }}/harness.manifest.yaml
+  PROJECT_ROOT: ${{ github.workspace }}
+
+steps:
+  - name: Validate required artifacts
+    run: bash $PLATFORM_ROOT/validators/validate-required-artifacts.sh $MANIFEST $PROJECT_ROOT
+```
 
 **Option A — Submodule (recommended).** Mount auto-harness as a git submodule at a path of your
 choosing (`.harness` by default). Set `HARNESS_SUBMODULE_ROOT` to the mount path and derive
@@ -168,67 +136,39 @@ Disabling validators during early discovery or brownfield adoption — and the d
 
 ## Ruby Dependency
 
-All validators except `validate-placeholders.sh` call the Ruby library at
-`platform/validators/lib/harness_registry.rb`. No gems are required — it uses only Ruby stdlib
-(`yaml`). Ruby 3.0+ is sufficient.
+Running the chain needs Ruby 3.0+. Most validators use it, many through the shared library at
+`platform/validators/lib/harness_registry.rb`, which is why `PLATFORM_ROOT` (or the `.harness/` paths in
+the templates) must point at a complete `platform/` directory and not at copied scripts. No gems are
+required. [Requirements](../validators/README.md#requirements) lists what to install.
 
-The `ruby/setup-ruby` action handles installation. If your runner already has Ruby (most
-`ubuntu-latest` images do), you can omit the setup step, but pinning the version is recommended
-for reproducibility.
+The templates install Ruby with `ruby/setup-ruby` (GitHub Actions) or use a `ruby` image (GitLab). Keep
+the version pinned.
 
 ---
 
 ## Ripgrep Dependency
 
-`validate-placeholders.sh` uses `rg` (ripgrep) for fast pattern scanning. On `ubuntu-latest`:
+`validate-placeholders.sh` uses `rg` (ripgrep) for fast pattern scanning. Install it explicitly rather
+than relying on the runner image. The GitHub Actions template, on Ubuntu:
 
 ```yaml
 - name: Install ripgrep
   run: sudo apt-get update && sudo apt-get install -y ripgrep
 ```
 
-On `macos-latest`, ripgrep is pre-installed.
+On a macOS runner, run `brew install ripgrep`, as this repository's own workflow does.
 
 ---
 
 ## Full Example: Node/TypeScript SaaS Project
 
-For a project using the `node-web-saas-postgres` composition, a complete workflow combining
-harness checks with stack checks looks like this:
+For a project using the `node-web-saas-postgres` composition, keep the jobs from the
+[GitHub Actions template](../templates/ci/github-actions.yml) as they are and add a `stack` job beside
+them under `jobs:`:
 
 ```yaml
-name: CI
-
-on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main]
-
 jobs:
-  harness:
-    name: Harness Validators
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.3"
-      - run: sudo apt-get update && sudo apt-get install -y ripgrep
-      - run: bash platform/validators/validate-manifest.sh harness.manifest.yaml
-      - run: bash platform/validators/validate-module-graph.sh harness.manifest.yaml
-      - run: bash platform/validators/validate-required-artifacts.sh harness.manifest.yaml .
-      - name: Companion rules (PRs only)
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: |
-          bash platform/validators/validate-companions.sh \
-            harness.manifest.yaml . "$BASE_REF"
-      - run: bash platform/validators/validate-placeholders.sh .
-      - run: bash platform/validators/validate-agent-pack.sh harness.manifest.yaml .
+  # ... the jobs from the template ...
 
   stack:
     name: Stack Checks

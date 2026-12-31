@@ -369,7 +369,8 @@ jobs:
             bash platform/validators/validate-crypto-inventory.sh "$sample/harness.manifest.yaml" "$sample"
             bash platform/validators/validate-eval-strategy.sh "$sample/harness.manifest.yaml" "$sample"
             # A project that only mounts the harness must pass on the text the
-            # harness ships, and is still checked on its own entry-point files.
+            # harness ships. Its own files are checked without the harness's
+            # exemptions, even though a sample sits inside the harness tree.
             bash platform/validators/validate-skill-content.sh "$sample/harness.manifest.yaml" "$sample"
             echo "::endgroup::"
           done

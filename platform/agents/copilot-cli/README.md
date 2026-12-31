@@ -74,7 +74,7 @@ Copilot CLI's session model is per-prompt confirmation with two built-in sub-age
 | Copilot surface | Harness tier scope | Notes |
 | --------------- | ------------------ | ----- |
 | Explore sub-agent | Tier 0–1 | Read-only codebase analysis; safe to delegate |
-| Task sub-agent | Tier 2–3 | Edits, builds, tests; treat as Tier 3 when it invokes `gh` for PRs |
+| Task sub-agent | Tier 2–3 | Edits, builds, tests; Tier 3 when it invokes `gh` for PRs |
 | Custom CLI agent | Declared by the agent | Custom agents must declare their tier; review gate enforces |
 | `COPILOT_CUSTOM_INSTRUCTIONS_DIRS` env var | Outside repo governance | A user setting this var can inject instructions the harness does not see — document the prohibition in `AGENTS.md` |
 

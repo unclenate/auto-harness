@@ -13,27 +13,59 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ## 2026-12-31 — Two consumer-CI defects fixed: the skill-content step failed out of the box; the companions step could pass without a base
 
-Both were found by an independent review on 2026-12-30 and reproduced before fixing.
+Both were found by an independent review on 2026-12-30 and reproduced before fixing. A second, adversarial
+review of the first version of this fix found more, listed below.
 
 **The consumer template's skill-content step failed for any project that mounts the harness.** The harness's
-governance skill quotes the phrases the scan looks for, in order to explain them, and the nine exemptions
-for that text live in the harness repository's own root `.skill-content-ignore`. The validator read only the
-project's ignore file. A project with the harness at `.harness/` and no ignore file of its own got nine
-failures on text it did not write. `validate-skill-content.sh` now also reads the mounted harness's own
-ignore file and applies those patterns only to text inside the harness tree. They never exempt a project's
-own files, and the over-broad-pattern guard applies to both files. Output for this repository is unchanged.
+governance skill quotes the phrases the scan looks for, in order to explain them, and the patterns that
+excuse those quotations live in the harness repository's own root `.skill-content-ignore`. The validator read
+only the project's ignore file. A project with the harness at `.harness/` and no ignore file of its own got
+nine failures (three quotations, each counted once per module that recommends the skill) on text it did not
+write. `validate-skill-content.sh` now also reads the mounted harness's own ignore file and applies those
+patterns only to text shipped with the harness: inside the harness tree, and not inside the project being
+checked when that project itself sits inside the harness tree, as a sample project does. The
+over-broad-pattern guard applies to both files. Output for this repository is unchanged.
 
-**`validate-companions.sh` passed when it could not find the base branch.** With no base it found no changed
-files and printed that it was skipping. It now honours `HARNESS_REQUIRE_BASE=1`, as the two other diff-based
-validators do since 2026-12-27: with it, an unresolvable base is exit 2. This repository's CI and the GitHub
-Actions consumer template set it. The default without the variable is unchanged.
+**An exemption now has to be near the text it excuses.** For phrases matched across lines, the validator
+used to test an exemption pattern against the whole file, so a pattern that excused one quotation excused
+every other occurrence of any flagged phrase in that file, including one added later. It now reports each
+occurrence and tests exemptions against the 200 characters on either side of it. This predates the change
+above but would have been shipped to every consumer by it. **It is a tightening that can turn a passing
+project red**: a project whose own ignore pattern matched somewhere else in the file than beside the flagged
+phrase will now fail, and should move the excusing words next to the quotation.
 
-The sample-project loop in CI now runs `validate-skill-content.sh` on each sample, which is how the first
-defect would have been caught. Running it found one sample whose own `CLAUDE.md` tripped the scan with an
-ordinary sentence about review tiers; the sentence is reworded.
+**`validate-companions.sh` passed when it could not compare with the base branch.** With no base it found no
+changed files and printed that it was skipping. It now honours `HARNESS_REQUIRE_BASE=1`, as the two other
+diff-based validators do since 2026-12-27. With it, exit 2 when the base cannot be resolved, and also when it
+resolves but shares no history with the checkout, which is what a shallow clone gives and which the first
+version of this fix still passed. This repository's CI and the GitHub Actions consumer template set it. The
+default without the variable is unchanged.
 
-Nine tests are added. One behaviour change for a project that copies the updated GitHub Actions template: a
-checkout without the base branch's history now fails the companions step instead of passing it.
+Other changes:
+
+- The sample-project loop in CI now runs `validate-skill-content.sh` on each sample, which is how the first
+  defect would have been caught. Its first run found one sample whose own `CLAUDE.md` tripped the scan with
+  an ordinary sentence about review tiers; the sentence is reworded.
+- A sentence in `platform/agents/copilot-cli/README.md` tripped the scan for any consumer that activated that
+  agent pack. It is reworded. The reviewer activated every module one at a time in a consumer project and
+  found no other.
+- One of the three patterns in this repository's `.skill-content-ignore` matched nothing and is removed.
+- Fourteen tests are added.
+
+Known limits, not fixed here:
+
+- A project that vendors the harness (copies it in, as opposed to a pinned submodule) can edit the vendored
+  ignore file, and the kernel's rule that guards `.skill-content-ignore` names the root file only. Such a
+  project can equally edit the vendored validator, so this adds no capability, but the off-switch is not
+  governed there.
+- The over-broad guard rejects patterns that match everything. It does not reject a short, common word, which
+  with the 200-character rule now excuses only hits near that word.
+- An unreadable or non-UTF-8 ignore file gives a Ruby stack trace and exit 1, not a clean exit 2.
+- With `HARNESS_REQUIRE_BASE=1`, a base given as `HEAD` or as the current branch still yields no changed
+  files and a pass. That needs a misconfigured caller.
+
+Behaviour changes for a project that copies the updated GitHub Actions template: a checkout without the base
+branch's history now fails the companions step instead of passing it; and the exemption rule above.
 
 ## 2026-12-30 — Run-chain lists brought back in line; PRD-0018 gains an as-built note
 

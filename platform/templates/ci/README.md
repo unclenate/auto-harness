@@ -58,8 +58,15 @@ that cannot be found is a failure (exit 2). Without it the validator prints a no
 exits 0, which a check list shows as a pass. The failure appears only when the checkout has no
 `origin/<base>` ref, which in practice means `fetch-depth: 0` was removed from the checkout step; keep it.
 The GitLab template does not set the variable, because whether the target branch's remote ref is always
-present there was not verified. `validate-companions.sh` has no such setting: in a shallow checkout it
-reports no changed files and passes.
+present there was not verified. The companions step in the GitHub Actions template sets the same
+variable, for the same reason: without it, a checkout that lacks the base branch, or holds it with no
+shared history (a shallow clone), reports no changed files and passes.
+
+`validate-skill-content` also reads the harness's own exemption file from the mounted harness
+(`.harness/.skill-content-ignore`) and applies it only to text shipped with the harness. Your project
+should need no ignore file of its own to pass on that text, and the harness's file does not excuse your own
+files. An exemption pattern, yours or the harness's, has to match within about 200 characters of the phrase
+it excuses; put the explaining words beside the quotation.
 
 `validate-catalog-counts` is omitted from consumer CI by default — that
 validator's recipes and assertions are specific to the auto-harness

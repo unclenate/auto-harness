@@ -31,7 +31,7 @@ This project ships an in-product agent (the Lattice copilot). When editing code 
 - **Tool additions:** update `docs/agentic-interface/prompt-tool-registry.md` (when present) in the same commit. The companion rule from `domains/agentic-interfaces` fires on these paths and is satisfied by a registry update.
 - **Renderer changes:** if the change broadens the catalog/schema/sandbox boundary, update `docs/agentic-interface/renderer-contract.md` (when present) and surface as a Tier-4 review.
 - **HITL drift:** any change that removes or weakens a checkpoint declared in `design.md` § 6 requires explicit human review *and* a same-commit design-doc update.
-- **Model/runtime upgrades:** treat as Tier 4. Run the golden-set interactions before merge. Pin the model + framework version explicitly.
+- **Model/runtime upgrades:** a Tier-4 review. Run the golden-set interactions before merge. Pin the model + framework version explicitly.
 
 ## Skill Load Order
 

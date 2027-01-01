@@ -101,7 +101,20 @@
 #   0  no hits, OR only name-class hits surfaced as warnings (default
 #      WARN posture)
 #   1  any cloud-identifier hit, OR name-class hits AND `--block`
-#   2  usage error (missing git, bad project-root, etc.)
+#   2  usage error (missing git, bad project-root, etc.), or
+#      HARNESS_REQUIRE_BASE=1 and there is nothing to compare with
+#
+# Base ref: origin/<base-branch> when it shares history with HEAD, else local
+# <base-branch>, else the first that resolves. A revision expression (containing
+# ~ ^ : or @{, or exactly @) is used as given and never prefixed. A base that
+# can name nothing is rejected with exit 2.
+#
+# Environment:
+#   HARNESS_REQUIRE_BASE=1  Fail (exit 2) when there is nothing to compare
+#      with: the base ref is not found; it shares no history with HEAD (a
+#      shallow clone); HEAD is already contained in it; or git diff fails.
+#      Without it, each of these exits 0. Outside a git work tree this script
+#      exits 2 with or without the variable.
 
 set -euo pipefail
 
@@ -121,7 +134,14 @@ Usage:
 Arguments:
   --block       Escalate hits to exit 1 (default: warn only, exit 0).
   project-root  Path to the project root (default: current working dir).
-  base-branch   Git ref to diff against (default: main).
+  base-branch   Branch or revision to diff against (default: main).
+                origin/<base-branch> is used when it shares history with HEAD,
+                else local <base-branch>, else the first that resolves. A
+                revision expression (containing ~ ^ : or @{, or exactly @) is
+                used as given and never prefixed. The ref used is printed. A
+                base that can name nothing (empty, starting '-' or '^', holding
+                a line break, or neither resolvable nor a well-formed ref name)
+                is exit 2.
 
 Watched files:
   docs/knowledge/shared-observations.md
@@ -148,10 +168,18 @@ OPP-0036 v2 path). The cloud-identifier class is BLOCK unconditionally:
 a real account id or customer ARN has no legitimate doctrine use, and
 placeholders are allow-listed by value.
 
+Environment:
+  HARNESS_REQUIRE_BASE=1  Fail (exit 2) when there is nothing to compare with:
+                          the base ref is not found; it shares no history with
+                          HEAD (a shallow clone); HEAD is already contained in
+                          it (the base is HEAD, or ahead of it); or git diff
+                          fails. Without it, each of these exits 0.
+                          Outside a git work tree the exit is 2 either way.
+
 Exit codes:
   0  no hits, OR only name-class hits (default WARN)
   1  any cloud-identifier hit, OR name-class hits with --block
-  2  usage error
+  2  usage error, or HARNESS_REQUIRE_BASE=1 and nothing to compare with
 USAGE
     exit 0
     ;;
@@ -221,19 +249,89 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   exit 2
 fi
 
-# Resolve the base ref. A pull-request checkout in CI has no local branch
-# named after the base; it has only the remote-tracking ref, so try
-# origin/<base> when <base> itself does not resolve. Until 2026-12-26 this
-# script tried only the local name, so in CI it skipped on every pull request.
-if ! git rev-parse --verify --quiet "$BASE_BRANCH" >/dev/null 2>&1; then
-  if git rev-parse --verify --quiet "origin/$BASE_BRANCH" >/dev/null 2>&1; then
-    BASE_BRANCH="origin/$BASE_BRANCH"
-  elif [[ "${HARNESS_REQUIRE_BASE:-}" == "1" ]]; then
-    echo "✗ Base ref $BASE_BRANCH not found (tried $BASE_BRANCH and origin/$BASE_BRANCH) and HARNESS_REQUIRE_BASE=1: refusing to skip the diff-based scan." >&2
+# One ref, chosen once, for both the checks and the diffs: origin/<base> when it
+# shares history with HEAD, else <base>. A pull-request checkout in CI has only
+# origin/<base>. This script is plain bash, so it repeats here the rule that the
+# Ruby validators take from lib/harness_registry.rb (comparison_ref).
+# A base argument that can name nothing is a usage error either way. The same
+# rule as base_rejection in the library.
+rejection=""
+case "$BASE_BRANCH" in
+  "") rejection="is empty" ;;
+  -*) rejection="starts with '-', so git would read it as an option" ;;
+  "^"*) rejection="starts with '^', which excludes a commit rather than naming one" ;;
+  *$'\n'*|*$'\r'*) rejection="contains a NUL or a line break" ;;
+  *[~^:]*|*"@{"*|@) ;;
+  *)
+    if ! git check-ref-format --allow-onelevel "$BASE_BRANCH" >/dev/null 2>&1 \
+       && ! git rev-parse --verify --quiet "$BASE_BRANCH^{commit}" >/dev/null 2>&1; then
+      rejection="is neither a revision git can resolve nor a well-formed ref name"
+    fi
+    ;;
+esac
+if [[ -n "$rejection" ]]; then
+  shown="${BASE_BRANCH//$'\n'/ }"
+  echo "✗ Base argument \"${shown//$'\r'/ }\" rejected: it $rejection." >&2
+  exit 2
+fi
+
+CANDIDATES=()
+case "$BASE_BRANCH" in
+  *[~^:]*|*"@{"*|@) CANDIDATES=("$BASE_BRANCH") ;;
+  *) CANDIDATES=("origin/$BASE_BRANCH" "$BASE_BRANCH") ;;
+esac
+REF=""
+FIRST_FOUND=""
+for candidate in "${CANDIDATES[@]}"; do
+  git rev-parse --verify --quiet "$candidate^{commit}" >/dev/null 2>&1 || continue
+  [[ -n "$FIRST_FOUND" ]] || FIRST_FOUND="$candidate"
+  if git merge-base "$candidate" HEAD >/dev/null 2>&1; then
+    REF="$candidate"
+    break
+  fi
+done
+REF="${REF:-$FIRST_FOUND}"
+
+if [[ -z "$REF" ]]; then
+  if [[ "${HARNESS_REQUIRE_BASE:-}" == "1" ]]; then
+    echo "✗ Base ref $BASE_BRANCH not found (tried ${CANDIDATES[*]}) and HARNESS_REQUIRE_BASE=1: refusing to skip the diff-based scan." >&2
     exit 2
-  else
-    echo "ℹ Base branch $BASE_BRANCH not present locally (tried origin/$BASE_BRANCH too); skipping diff-based scan."
-    exit 0
+  fi
+  echo "ℹ Base branch $BASE_BRANCH not present locally (tried origin/$BASE_BRANCH too); skipping diff-based scan."
+  exit 0
+fi
+REQUESTED_BASE="$BASE_BRANCH"
+BASE_BRANCH="$REF"
+
+# A base that resolves can still leave nothing to compare.
+if [[ "${HARNESS_REQUIRE_BASE:-}" == "1" ]]; then
+  if ! git merge-base "$BASE_BRANCH" HEAD >/dev/null 2>&1; then
+    echo "✗ Base ref $BASE_BRANCH resolves but shares no history with HEAD in this checkout, so there is nothing to compare, and HARNESS_REQUIRE_BASE=1: refusing to skip the diff-based scan." >&2
+    echo "  → the checkout is shallow; fetch full history (for example fetch-depth: 0)" >&2
+    exit 2
+  fi
+  if git merge-base --is-ancestor HEAD "$BASE_BRANCH" >/dev/null 2>&1; then
+    echo "✗ Base ref $BASE_BRANCH: HEAD is already contained in the base, so there is nothing to compare, and HARNESS_REQUIRE_BASE=1: refusing to skip the diff-based scan." >&2
+    echo "  → the base argument may name the branch being checked, or that branch is already merged into the base" >&2
+    exit 2
+  fi
+fi
+
+# Say which ref is compared and, when origin/<base> and local <base> both exist
+# but left HEAD's history at different points, that they differ. The same lines
+# as base_notes in the library.
+if git merge-base "$BASE_BRANCH" HEAD >/dev/null 2>&1; then
+  echo "ℹ Comparing with base ref $BASE_BRANCH."
+  if [[ "${#CANDIDATES[@]}" -eq 2 ]] \
+     && git rev-parse --verify --quiet "${CANDIDATES[0]}^{commit}" >/dev/null 2>&1 \
+     && git rev-parse --verify --quiet "${CANDIDATES[1]}^{commit}" >/dev/null 2>&1 \
+     && [[ "$(git merge-base "${CANDIDATES[0]}" HEAD 2>/dev/null)" != "$(git merge-base "${CANDIDATES[1]}" HEAD 2>/dev/null)" ]]; then
+    if [[ "$BASE_BRANCH" == "${CANDIDATES[0]}" ]]; then
+      why="the one a pull request would use"
+    else
+      why="${CANDIDATES[0]} shares no history with HEAD"
+    fi
+    echo "ℹ ${CANDIDATES[0]} and local $REQUESTED_BASE differ; compared with $BASE_BRANCH ($why). If origin is stale, fetch it, or pass the ref you mean (refs/heads/$REQUESTED_BASE names the local one)."
   fi
 fi
 
@@ -413,7 +511,12 @@ scan_added_lines() {
   # context (we only want added lines). git might return non-zero
   # exit when no diff exists or the file is unchanged — that's fine.
   local diff_output current_line hdr_minus diff_line content pattern short matched _hit_token
-  diff_output="$(git diff --unified=0 "$BASE_BRANCH"...HEAD -- "$file" 2>/dev/null || true)"
+  diff_output="$(git diff --unified=0 "$BASE_BRANCH"...HEAD -- "$file" 2>/dev/null)" || {
+    if [[ "${HARNESS_REQUIRE_BASE:-}" == "1" ]]; then
+      echo "✗ git diff of $file against $BASE_BRANCH failed, so there is nothing to compare, and HARNESS_REQUIRE_BASE=1: refusing to skip the diff-based scan." >&2
+      exit 2
+    fi
+  }
   [[ -z "$diff_output" ]] && return 0
 
   # Track the current new-file line number while walking the diff.

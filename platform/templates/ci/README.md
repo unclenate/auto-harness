@@ -53,14 +53,21 @@ Four are tied to a module and report "skipped" unless your manifest activates it
 3. `validate-privacy-by-design` — `management/privacy-by-design`
 4. `validate-crypto-inventory` — `management/crypto-agility`
 
-In the GitHub Actions template the redaction step sets `HARNESS_REQUIRE_BASE=1`. With it, a base branch
-that cannot be found is a failure (exit 2). Without it the validator prints a note, skips the scan, and
-exits 0, which a check list shows as a pass. The failure appears only when the checkout has no
-`origin/<base>` ref, which in practice means `fetch-depth: 0` was removed from the checkout step; keep it.
-The GitLab template does not set the variable, because whether the target branch's remote ref is always
-present there was not verified. The companions step in the GitHub Actions template sets the same
-variable, for the same reason: without it, a checkout that lacks the base branch, or holds it with no
-shared history (a shallow clone), reports no changed files and passes.
+In the GitHub Actions template the redaction and companions steps set `HARNESS_REQUIRE_BASE=1`. Both
+compare against `origin/<base>` when it shares history with the checkout, otherwise the local `<base>`,
+and print the ref used. A base argument that can name nothing (empty, starting `-` or `^`, or neither
+resolvable nor a well-formed ref name) fails with exit 2 with or without the variable.
+With the variable set, having nothing to compare is a failure (exit 2):
+
+- the base branch cannot be resolved (for example, `fetch-depth: 0` was removed from the checkout step);
+- the base shares no history with the checkout, as in a shallow clone;
+- the checked-out commit is already contained in the base: it is the base, or the base is ahead of it
+  (for example, a `pull_request_target` job left on its default checkout, or a job run on the base branch);
+- `git diff` itself fails.
+
+Without the variable each of these can report a pass having compared nothing. Keep `fetch-depth: 0` and
+run these two steps on pull requests. The GitLab template does not set the variable, because whether the
+target branch's remote ref is always present there was not verified.
 
 `validate-skill-content` also reads the harness's own exemption file from the mounted harness
 (`.harness/.skill-content-ignore`) and applies it only to text shipped with the harness. Your project

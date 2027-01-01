@@ -59,7 +59,8 @@
 # Exit codes:
 #   0  no unexempted hits (validation passed)
 #   1  unexempted denylist match(es) found
-#   2  usage error (missing manifest, bad project root, etc.)
+#   2  usage error (missing manifest, bad project root, etc.), or an
+#      exemption file that is invalid, over-broad, or cannot be read
 
 set -euo pipefail
 
@@ -107,6 +108,10 @@ Exemptions:
   One regex per line; # comments allowed. A line matching any pattern
   is exempted from scanning. Format mirrors .doc-reference-ignore,
   .placeholder-ignore, and .knowledge-redaction-ignore.
+  An exemption file that exists but cannot be read (permissions, a directory,
+  invalid UTF-8, a pipe or device
+  other than the null device) is an error, not an empty file. A dangling symlink counts as
+  no file for the project's own, and as an error for the harness's.
 
 Default posture is BLOCK (exit 1 on any unexempted hit). Unlike
 validate-knowledge-redaction.sh's WARN posture, the framework's own
@@ -117,7 +122,8 @@ feedback-validator-absorption-mechanisms).
 Exit codes:
   0  no unexempted hits
   1  unexempted hits found
-  2  usage error
+  2  usage error, or an exemption file that is invalid, over-broad, or cannot
+     be read
 USAGE
     exit 0
     ;;
@@ -314,10 +320,42 @@ end
 EXEMPTION_WINDOW = 200
 
 # Load exemption patterns from a .skill-content-ignore file (if present).
+# An exemption file that is there but cannot be read is an error (exit 2),
+# never an empty one. "Absent" means only that there is nothing at the path (or
+# a link to nothing); File.exist? would also answer false for a permission
+# error or a link loop.
+def ignore_file_unreadable!(shown_as, reason)
+  warn "✗ #{shown_as}: cannot read exemption file: #{reason}"
+  exit 2
+end
+
+def ignore_file_present?(ignore_path, shown_as)
+  stat = File.stat(ignore_path)
+  # A pipe or device would block or never end. A link to the null device is let
+  # through: it reads as an empty file, which someone may mean. A directory is
+  # left to fail when read.
+  unless stat.file? || stat.directory? || File.identical?(ignore_path, File::NULL)
+    ignore_file_unreadable!(shown_as, "not a regular file")
+  end
+  true
+rescue Errno::ENOENT, Errno::ENOTDIR
+  false
+rescue SystemCallError => e
+  ignore_file_unreadable!(shown_as, SystemCallError.new(nil, e.errno).message)
+end
+
 def load_ignore_patterns(ignore_path, shown_as)
   patterns = []
-  return patterns unless File.exist?(ignore_path)
-  File.readlines(ignore_path).each do |raw|
+  return patterns unless ignore_file_present?(ignore_path, shown_as)
+  begin
+    # bom|utf-8: a leading byte-order mark would otherwise become part of the
+    # first pattern and silently disable it.
+    lines = File.readlines(ignore_path, mode: "r:bom|utf-8")
+  rescue SystemCallError => e
+    ignore_file_unreadable!(shown_as, SystemCallError.new(nil, e.errno).message)
+  end
+  lines.each_with_index do |raw, idx|
+    ignore_file_unreadable!(shown_as, "invalid UTF-8 on line #{idx + 1}") unless raw.valid_encoding?
     line = raw.chomp
     next if line.strip.empty?
     next if line.strip.start_with?("#")
@@ -349,9 +387,19 @@ ignore_patterns = load_ignore_patterns(ignore_path, ".skill-content-ignore")
 harness_root = File.expand_path("..", platform_root)
 harness_ignore_path = File.join(harness_root, ".skill-content-ignore")
 harness_patterns = []
-if File.exist?(harness_ignore_path) &&
-   (!File.exist?(ignore_path) || File.realpath(harness_ignore_path) != File.realpath(ignore_path))
-  harness_patterns = load_ignore_patterns(harness_ignore_path, "#{harness_ignore_path} (shipped with the harness)")
+harness_shown_as = "#{harness_ignore_path} (shipped with the harness)"
+# In the harness's own repository the two paths are one file, already loaded.
+unless File.identical?(harness_root, project_root)
+  # A link to nothing counts as absent for the project's own file, but not
+  # here: silently dropping the harness's exemptions shows up as confusing
+  # failures on harness text the project cannot edit.
+  if File.symlink?(harness_ignore_path) && !ignore_file_present?(harness_ignore_path, harness_shown_as)
+    ignore_file_unreadable!(harness_shown_as, "dangling symlink (its target does not exist)")
+  end
+  # A project may link its ignore file to the harness's; load that once.
+  unless File.identical?(harness_ignore_path, ignore_path)
+    harness_patterns = load_ignore_patterns(harness_ignore_path, harness_shown_as)
+  end
 end
 # "Shipped with the harness" means: inside the harness tree (under the harness
 # root or the platform directory, symlinks resolved), and NOT inside the project

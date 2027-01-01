@@ -52,8 +52,8 @@
 #     3. If active: diff docs/knowledge/shared-observations.md against
 #        the base branch, collect the observations whose `### ` heading
 #        was ADDED, and validate each against the ADR-0002 shape.
-#     4. Outside a git tree / base ref absent (shallow CI, non-PR
-#        dogfood): exit 0 with an informational message.
+#     4. Nothing to compare with (outside a git tree, base ref absent,
+#        no shared history): see Environment below.
 #
 #   --scan-file mode:
 #     Bypass active-module gating and git. Read the given file, treat
@@ -73,7 +73,19 @@
 # Exit codes:
 #   0  validation passed (or module inactive, or nothing to lint)
 #   1  one or more newly-added observations violate the ADR-0002 shape
-#   2  usage error (missing manifest, bad project-root, missing git, …)
+#   2  usage error (missing manifest, bad project-root, missing git, …), or
+#      HARNESS_REQUIRE_BASE=1 and there is nothing to compare with
+#
+# Base ref: origin/<base-branch> when it shares history with HEAD, else local
+# <base-branch>, else the first that resolves. A revision expression (containing
+# ~ ^ : or @{, or exactly @) is used as given and never prefixed. A base that
+# can name nothing is rejected with exit 2.
+#
+# Environment:
+#   HARNESS_REQUIRE_BASE=1  Fail (exit 2) when there is nothing to compare
+#      with: not inside a git work tree; the base ref is not found; it shares
+#      no history with HEAD (a shallow clone); HEAD is already contained in it;
+#      or git diff fails. Without it, each of these exits 0.
 
 set -euo pipefail
 
@@ -112,13 +124,29 @@ ADR-0002 shape (per newly-added observation):
 
 Behavior (main mode): module-gated on management/knowledge-capture.
 Inactive → exit 0 (skip). Active → diff shared-observations.md vs. base,
-lint each observation whose `### ` heading was added. Outside a git tree
-or base ref absent → exit 0 (informational).
+lint each observation whose `### ` heading was added. The base ref is
+origin/<base-branch> when it shares history with HEAD, else local
+<base-branch>, else the first that resolves; a revision expression (containing
+~ ^ : or @{, or exactly @) is used as given and never prefixed. The ref used is
+printed. A base that can name nothing (empty, starting '-' or '^', holding a
+line break, or neither resolvable nor a well-formed ref name) is exit 2.
+The checks on the base apply only once the module is active and the
+observations file exists.
+
+Environment:
+  HARNESS_REQUIRE_BASE=1  Fail (exit 2) when there is nothing to compare with:
+                          not inside a git work tree; the base ref is not found;
+                          it shares no history with HEAD (a shallow clone); HEAD
+                          is already contained in it (the base is HEAD, or ahead
+                          of it); or git diff fails.
+                          Without it, each of these exits 0: the first two with
+                          a "skipping" note, the rest reporting no newly-added
+                          observations.
 
 Exit codes:
   0  passed (or module inactive, or nothing to lint)
   1  a newly-added observation violates the ADR-0002 shape
-  2  usage error
+  2  usage error, or HARNESS_REQUIRE_BASE=1 and nothing to compare with
 USAGE
     exit 0
     ;;
@@ -388,30 +416,65 @@ end
 
 Dir.chdir(project_root)
 
-unless system("git rev-parse --is-inside-work-tree > /dev/null 2>&1")
+# With HARNESS_REQUIRE_BASE=1 (set in CI), having nothing to compare with is a
+# failure, never a pass.
+required = ENV["HARNESS_REQUIRE_BASE"] == "1"
+skipping = "refusing to skip the diff-based observation scan"
+
+# A base argument that can name nothing is a usage error either way.
+if (rejection = HarnessRegistry.base_rejection(".", base_branch))
+  warn "✗ Base argument \"#{base_branch.gsub(/[\r\n]/, ' ')}\" rejected: it #{rejection}."
+  exit 2
+end
+
+unless system("git", "rev-parse", "--is-inside-work-tree", out: File::NULL, err: File::NULL)
+  if required
+    warn "✗ Not inside a git working tree, so there is nothing to compare, and HARNESS_REQUIRE_BASE=1: #{skipping}."
+    exit 2
+  end
   puts "ℹ Not inside a git working tree; skipping diff-based observation scan."
   exit 0
 end
 
-# Resolve the base ref. A pull-request checkout in CI has no local branch
-# named after the base, only the remote-tracking ref, so try origin/<base>
-# when <base> does not resolve. Until 2026-12-26 only the local name was
-# tried, so in CI this validator skipped on every pull request.
-unless system("git", "rev-parse", "--verify", "--quiet", base_branch, out: File::NULL, err: File::NULL)
-  remote = "origin/#{base_branch}"
-  if system("git", "rev-parse", "--verify", "--quiet", remote, out: File::NULL, err: File::NULL)
-    base_branch = remote
-  elsif ENV["HARNESS_REQUIRE_BASE"] == "1"
-    warn "✗ Base ref #{base_branch} not found (tried #{base_branch} and #{remote}) and HARNESS_REQUIRE_BASE=1: refusing to skip the diff-based observation scan."
+# One ref, chosen once, for both the checks and the diff: origin/<base> when it
+# shares history with HEAD, else <base> (the same rule as the other diff-based
+# validators). A pull-request checkout in CI has only origin/<base>. The working
+# directory is already the project root.
+ref = HarnessRegistry.comparison_ref(".", base_branch)
+if ref.nil?
+  if required
+    warn "✗ Base ref #{base_branch} not found (tried #{HarnessRegistry.base_candidates(base_branch).join(' and ')}) and HARNESS_REQUIRE_BASE=1: #{skipping}."
     exit 2
-  else
-    puts "ℹ Base ref #{base_branch} not present locally (tried #{remote} too); skipping diff-based observation scan."
-    exit 0
+  end
+  puts "ℹ Base ref #{base_branch} not present locally (tried origin/#{base_branch} too); skipping diff-based observation scan."
+  exit 0
+end
+requested_base = base_branch
+base_branch = ref
+
+# A base that resolves can still leave nothing to compare.
+if required
+  unless HarnessRegistry.shares_history_with_head?(".", ref)
+    warn "✗ Base ref #{ref} resolves but shares no history with HEAD in this checkout, so there is nothing to compare, and HARNESS_REQUIRE_BASE=1: #{skipping}."
+    warn "  → the checkout is shallow; fetch full history (for example fetch-depth: 0)"
+    exit 2
+  end
+  if HarnessRegistry.head_contained_in?(".", ref)
+    warn "✗ Base ref #{ref}: HEAD is already contained in the base, so there is nothing to compare, and HARNESS_REQUIRE_BASE=1: #{skipping}."
+    warn "  → the base argument may name the branch being checked, or that branch is already merged into the base"
+    exit 2
   end
 end
 
+puts HarnessRegistry.base_notes(".", requested_base, ref) if HarnessRegistry.shares_history_with_head?(".", ref)
+
 # Collect the headings whose `### ` line was ADDED in the diff vs. base.
-diff = `git diff --unified=0 #{base_branch}...HEAD -- #{obs_rel} 2>/dev/null`
+# Array form: a ref name or path is never read by a shell.
+diff = IO.popen(["git", "diff", "--unified=0", "#{base_branch}...HEAD", "--", obs_rel], err: File::NULL, &:read)
+if required && !$?.success?
+  warn "✗ git diff against #{base_branch} failed, so there is nothing to compare, and HARNESS_REQUIRE_BASE=1: #{skipping}."
+  exit 2
+end
 added_headings = Set.new
 diff.each_line do |l|
   # Added observation heading: `+### Heading text`. The `+++` file header

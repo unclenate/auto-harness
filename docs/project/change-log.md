@@ -11,6 +11,66 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 
 ---
 
+## 2026-12-31 — The three diff-based validators agree on the base, refuse to pass with nothing to compare, and no longer run a branch name as a command
+
+This follows the entry below and fixes three of the four limits it listed. It was built by an implementing
+agent, attacked twice by a reviewing agent, and remediated twice.
+
+**One rule for the base, in all three.** `validate-companions.sh`, `validate-observation-hygiene.sh` and
+`validate-knowledge-redaction.sh` each compare a change with a base branch, and each chose that base
+differently. All three now use `origin/<base>` when it shares history with the checkout, otherwise local
+`<base>`, otherwise the first that resolves; a revision expression such as `HEAD~1` is used as given. The
+same reference is used for the checks and for the comparison, and each validator prints which one it used.
+When the local and remote copies of the base differ, one extra line says so.
+
+**With `HARNESS_REQUIRE_BASE=1`, nothing to compare is never a pass.** Exit 2 when the base cannot be
+resolved, shares no history with the checkout, already contains the checkout (which covers a base that names
+the branch being checked), when `git diff` itself fails, or when not inside a git checkout. A reviewer ran
+all three over about twenty base shapes, including the one a pull request has in CI, and found none that
+exited 0 without comparing.
+
+**A shell injection is removed.** `validate-observation-hygiene.sh` built its `git diff` as a shell string
+containing the base name, so a branch named with shell characters was executed. It predates this work and
+was reproduced by creating a file through a crafted branch name. In CI the name is the pull request's base
+branch, so using it needed the ability to create one. Every git call in the three validators and the shared
+library now passes arguments as a list. The pattern that used to restrict base names is removed, since it
+existed to protect the shell; a name is rejected, with one line and exit 2, only if it starts with `-` or
+`^`, contains a NUL or a line break, or is neither a revision git can resolve nor a well-formed name.
+
+**Exemption files fail cleanly.** In `validate-skill-content.sh`, an ignore file that is unreadable, a
+directory, a pipe or device, a symlink loop, or not valid UTF-8 is a one-line error and exit 2, where it was
+a stack trace, a hang, or was silently treated as absent. A byte-order mark no longer disables the first
+pattern.
+
+**The kernel rule covers a vendored copy.** The sensitive path and companion trigger for the scanner's
+exemption file change from the root file to a `.skill-content-ignore` at any depth. No version bump: the
+release guide asks for one on a new rule, artifact or field, and this widens an existing pattern.
+
+**Behaviour that changes without the variable.** These apply to anyone running the validators locally:
+
+- The two sibling validators now prefer `origin/<base>` over local `<base>`. Where the two differ the result
+  can change in either direction: a stale local base no longer flags lines already merged; a local base that
+  sits at the checkout, or that carries unpushed commits, no longer hides the change. The case to know about
+  is a fork whose `origin` is stale while the local base tracks another remote: the validators will then
+  flag other people's commits. The new line naming the reference compared, and the hint when the two differ,
+  are there for that case; fetch `origin`, or pass `refs/heads/<base>` to name the local one.
+- `validate-companions.sh` no longer falls back to the local base when the comparison with `origin/<base>`
+  is empty. When the checkout is already contained in the remote base and the local base is older, a
+  failure can become "no changed files".
+- A base name that was rejected with a stack trace and exit 1 is now either compared, if git can resolve it
+  (`HEAD~1`, a name containing `+` or `#`), or rejected with one line and exit 2.
+- Two results became more lenient, and both are exit 2 with the variable set: in `validate-companions.sh` a
+  well-formed name that resolves to no commit now reports no changed files (exit 0) where it used to crash;
+  in the two siblings a revision expression on a branch with no local copy, such as `main~1` with only
+  `origin/main` present, is now "not found" and skipped where it used to be compared as `origin/main~1`.
+- An edit to a `.skill-content-ignore` below the repository root now needs a companion record.
+
+Still open: the over-broad-pattern guard does not reject a short, common word; the other three ignore files
+the kernel guards are still matched at the root only; the validators cannot run under a C or POSIX locale,
+which predates this work.
+
+Thirty-eight tests are added across the integration and registry suites.
+
 ## 2026-12-31 — Two consumer-CI defects fixed: the skill-content step failed out of the box; the companions step could pass without a base
 
 Both were found by an independent review on 2026-12-30 and reproduced before fixing. A second, adversarial
@@ -52,17 +112,16 @@ Other changes:
 - One of the three patterns in this repository's `.skill-content-ignore` matched nothing and is removed.
 - Fourteen tests are added.
 
-Known limits, not fixed here:
+Known limits when this entry was written. The first, third and fourth were fixed the same day; see the entry
+above.
 
 - A project that vendors the harness (copies it in, as opposed to a pinned submodule) can edit the vendored
-  ignore file, and the kernel's rule that guards `.skill-content-ignore` names the root file only. Such a
-  project can equally edit the vendored validator, so this adds no capability, but the off-switch is not
-  governed there.
+  ignore file, and the kernel's rule that guards `.skill-content-ignore` named the root file only.
 - The over-broad guard rejects patterns that match everything. It does not reject a short, common word, which
-  with the 200-character rule now excuses only hits near that word.
-- An unreadable or non-UTF-8 ignore file gives a Ruby stack trace and exit 1, not a clean exit 2.
-- With `HARNESS_REQUIRE_BASE=1`, a base given as `HEAD` or as the current branch still yields no changed
-  files and a pass. That needs a misconfigured caller.
+  with the 200-character rule now excuses only hits near that word. Still true.
+- An unreadable or non-UTF-8 ignore file gave a Ruby stack trace and exit 1, not a clean exit 2.
+- With `HARNESS_REQUIRE_BASE=1`, a base given as `HEAD` or as the current branch still yielded no changed
+  files and a pass.
 
 Behaviour changes for a project that copies the updated GitHub Actions template: a checkout without the base
 branch's history now fails the companions step instead of passing it; and the exemption rule above.

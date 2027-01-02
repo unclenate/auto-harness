@@ -120,6 +120,7 @@ bash $PLATFORM/validators/validate-eval-strategy.sh      harness.manifest.yaml .
 bash $PLATFORM/validators/validate-model-routing.sh      harness.manifest.yaml .
 bash $PLATFORM/validators/validate-agent-defense-in-depth.sh harness.manifest.yaml .
 bash $PLATFORM/validators/validate-privacy-by-design.sh  harness.manifest.yaml .
+# Next three: not run by this repository's CI. Each belongs to an overlay this repository does not activate (the first two management/digital-twin, the third management/work-package), exits 0 when that module is inactive, and is covered by fixture tests.
 bash $PLATFORM/validators/validate-twin-profile.sh       harness.manifest.yaml .
 bash $PLATFORM/validators/validate-scenario-manifest.sh  harness.manifest.yaml .
 bash $PLATFORM/validators/validate-lane-integrity.sh     harness.manifest.yaml . main

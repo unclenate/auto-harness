@@ -1853,6 +1853,361 @@ class TestValidateListCompleteness < Minitest::Test
     MD
   end
 
+  # Check 16: the two pairs of run chains. Kept apart from the complete fixture
+  # because check 13 reads AGENTS.md whenever it exists.
+  CI_WORKFLOW = ".github/workflows/harness.yml".freeze
+  GH_TEMPLATE = "platform/templates/ci/github-actions.yml".freeze
+  GL_TEMPLATE = "platform/templates/ci/gitlab-ci.yml".freeze
+
+  def write_chain_fixture(root, project_id: "development-harness-framework")
+    write_complete_fixture(root)
+    manifest = File.join(root, "harness.manifest.yaml")
+    File.write(manifest, File.read(manifest).sub("modules:\n", "project:\n  id: #{project_id}\nmodules:\n"))
+    %w[.github/workflows platform/validators platform/templates/ci].each do |dir|
+      FileUtils.mkdir_p(File.join(root, dir))
+    end
+    File.write(File.join(root, "platform/templates/README.md"),
+               "| CI | all | `templates/ci/github-actions.yml` |\n", mode: "a")
+    # Every line shape the real files use.
+    File.write(File.join(root, CI_WORKFLOW), <<~'YAML')
+      steps:
+        # bash platform/validators/validate-commented.sh .
+        - run: bash platform/validators/validate-alpha.sh harness.manifest.yaml
+        - name: loop
+          run: |
+            if ! bash platform/validators/validate-beta.sh >/dev/null 2>&1; then
+              echo "validate-echoed.sh failed"; fi
+            for c in compositions/*; do
+              bash platform/validators/validate-alpha.sh "$c"
+              bash platform/validators/validate-beta.sh "$sample/harness.manifest.yaml" "$sample"
+              bash platform/validators/validate-gamma.sh \
+                "$sample/harness.manifest.yaml"
+              bash platform/validators/validate-looponly.sh "$c" >/dev/null
+            done
+            bash platform/validators/validate-gamma.sh \
+              harness.manifest.yaml
+    YAML
+    File.write(File.join(root, "AGENTS.md"), <<~MD)
+      # Agents
+
+      - `harness-onboarding`
+
+      ## Build and Test
+
+      ```bash
+      bash platform/validators/validate-gamma.sh harness.manifest.yaml . main
+      bash platform/validators/validate-beta.sh .
+      bash platform/validators/validate-alpha.sh harness.manifest.yaml
+      ```
+
+      ## Working Conventions
+    MD
+    File.write(File.join(root, GH_TEMPLATE), <<~YAML)
+      steps:
+        - run: |
+            if [ ! -f .harness/platform/validators/validate-tested.sh ]; then exit 1; fi
+        - run: bash .harness/platform/validators/validate-alpha.sh harness.manifest.yaml
+        - run: |
+            bash .harness/platform/validators/validate-beta.sh \
+              harness.manifest.yaml
+    YAML
+    File.write(File.join(root, GL_TEMPLATE), <<~YAML)
+      script:
+        # - bash .harness/platform/validators/validate-commented.sh .
+        - bash .harness/platform/validators/validate-beta.sh .
+        - |
+          bash .harness/platform/validators/validate-alpha.sh \
+            harness.manifest.yaml
+    YAML
+  end
+
+  def edit_fixture(root, rel, from, to)
+    path = File.join(root, rel)
+    body = File.read(path)
+    assert_includes body, from, "fixture edit must hit something in #{rel}"
+    File.write(path, body.sub(from, to))
+  end
+
+  def run_chain_case(**options)
+    Dir.mktmpdir do |tmp|
+      write_chain_fixture(tmp, **options)
+      yield tmp if block_given?
+      return run_validator("validate-list-completeness.sh", tmp)
+    end
+  end
+
+  AGENTS_LABEL = 'AGENTS.md ("Build and Test" block)'.freeze
+
+  def test_matching_run_chains_pass
+    out, err, code = run_chain_case
+    assert_equal 0, code, "matching chains must pass. stderr: #{err}"
+    assert_match(/✓/, out)
+  end
+
+  def test_validator_in_ci_but_not_agents_block_fails
+    _out, err, code = run_chain_case do |tmp|
+      edit_fixture(tmp, "AGENTS.md", "bash platform/validators/validate-beta.sh .\n", "")
+    end
+    assert_equal 1, code
+    assert_includes err, "✗ #{AGENTS_LABEL}: does not run validate-beta.sh, which #{CI_WORKFLOW} runs"
+  end
+
+  def test_validator_in_agents_block_but_not_ci_fails
+    _out, err, code = run_chain_case do |tmp|
+      edit_fixture(tmp, "AGENTS.md", "```bash\n", "```bash\nbash platform/validators/validate-delta.sh .\n")
+    end
+    assert_equal 1, code
+    assert_includes err, "✗ #{CI_WORKFLOW}: does not run validate-delta.sh, which #{AGENTS_LABEL} runs"
+  end
+
+  def test_agents_mention_outside_build_block_does_not_satisfy
+    _out, err, code = run_chain_case do |tmp|
+      edit_fixture(tmp, "AGENTS.md", "bash platform/validators/validate-beta.sh .\n", "")
+      File.write(File.join(tmp, "AGENTS.md"),
+                 "\n```bash\nbash platform/validators/validate-beta.sh .\n```\n", mode: "a")
+      edit_fixture(tmp, "AGENTS.md", "# Agents\n",
+                   "# Agents\n\n```bash\nbash platform/validators/validate-beta.sh .\n```\n")
+      edit_fixture(tmp, "AGENTS.md", "## Build and Test\n",
+                   "## Build and Test\n\nbash platform/validators/validate-beta.sh .\n")
+    end
+    assert_equal 1, code
+    assert_includes err, "#{AGENTS_LABEL}: does not run validate-beta.sh"
+  end
+
+  def test_commented_out_invocation_does_not_count
+    [["AGENTS.md", "bash platform/validators/validate-beta.sh .", AGENTS_LABEL],
+     [CI_WORKFLOW, "- run: bash platform/validators/validate-alpha.sh", CI_WORKFLOW],
+     [GL_TEMPLATE, "- bash .harness/platform/validators/validate-beta.sh", GL_TEMPLATE],
+     [GH_TEMPLATE, "- run: bash .harness/platform/validators/validate-alpha.sh", GH_TEMPLATE]].each do |rel, line, label|
+      _out, err, code = run_chain_case { |tmp| edit_fixture(tmp, rel, line, "# #{line}") }
+      assert_equal 1, code, "a commented-out line in #{rel} must not count"
+      assert_includes err, "✗ #{label}: does not run validate-"
+    end
+  end
+
+  def test_template_missing_a_validator_fails_in_each_direction
+    _out, err, code = run_chain_case do |tmp|
+      edit_fixture(tmp, GL_TEMPLATE, "- bash .harness/platform/validators/validate-beta.sh .\n", "")
+    end
+    assert_equal 1, code
+    assert_includes err, "✗ #{GL_TEMPLATE}: does not run validate-beta.sh, which #{GH_TEMPLATE} runs"
+
+    _out, err, code = run_chain_case do |tmp|
+      edit_fixture(tmp, GH_TEMPLATE, "- run: bash .harness/platform/validators/validate-alpha.sh harness.manifest.yaml\n", "")
+    end
+    assert_equal 1, code
+    assert_includes err, "✗ #{GH_TEMPLATE}: does not run validate-alpha.sh, which #{GL_TEMPLATE} runs"
+  end
+
+  def test_loop_line_does_not_stand_in_for_the_repository_run
+    {
+      "validate-alpha.sh" => "- run: bash platform/validators/validate-alpha.sh harness.manifest.yaml\n",
+      "validate-beta.sh" => "if ! bash platform/validators/validate-beta.sh >/dev/null 2>&1; then\n",
+      "validate-gamma.sh" => "bash platform/validators/validate-gamma.sh \\\n        harness.manifest.yaml\n"
+    }.each do |script, line|
+      _out, err, code = run_chain_case { |tmp| edit_fixture(tmp, CI_WORKFLOW, line, "\n") }
+      assert_equal 1, code, "the loop run of #{script} must not cover the deleted main run"
+      assert_includes err, "✗ #{CI_WORKFLOW}: does not run #{script}, which #{AGENTS_LABEL} runs"
+    end
+  end
+
+  def test_flag_before_the_argument_is_still_a_repository_run
+    _out, err, code = run_chain_case do |tmp|
+      edit_fixture(tmp, CI_WORKFLOW, "validate-alpha.sh harness.manifest.yaml",
+                   "validate-alpha.sh --block harness.manifest.yaml")
+    end
+    assert_equal 0, code, err
+  end
+
+  def test_second_template_invocation_does_not_cover_for_the_first
+    line = "- run: bash .harness/platform/validators/validate-alpha.sh harness.manifest.yaml\n"
+    extra = "  - run: bash .harness/platform/validators/validate-alpha.sh harness.manifest.yaml\n"
+    _out, err, code = run_chain_case { |tmp| File.write(File.join(tmp, GH_TEMPLATE), extra, mode: "a") }
+    assert_equal 1, code
+    assert_includes err, "✗ #{GH_TEMPLATE}: runs validate-alpha.sh 2 time(s), but #{GL_TEMPLATE} runs it 1 time(s)"
+
+    _out, err, code = run_chain_case do |tmp|
+      File.write(File.join(tmp, GL_TEMPLATE), "  - bash .harness/platform/validators/validate-alpha.sh\n", mode: "a")
+      assert_includes File.read(File.join(tmp, GH_TEMPLATE)), line
+    end
+    assert_equal 1, code
+    assert_includes err, "✗ #{GH_TEMPLATE}: runs validate-alpha.sh 1 time(s), but #{GL_TEMPLATE} runs it 2 time(s)"
+  end
+
+  def test_template_that_runs_no_validator_fails
+    [[GH_TEMPLATE], [GL_TEMPLATE], [GH_TEMPLATE, GL_TEMPLATE]].each do |emptied|
+      _out, err, code = run_chain_case(project_id: "a-consumer") do |tmp|
+        emptied.each { |rel| File.write(File.join(tmp, rel), "steps: []\n") }
+      end
+      assert_equal 1, code, "#{emptied} emptied"
+      emptied.each { |rel| assert_includes err, "✗ #{rel}: runs no validator" }
+    end
+  end
+
+  def test_longer_file_name_is_not_an_invocation
+    { CI_WORKFLOW => CI_WORKFLOW, "AGENTS.md" => AGENTS_LABEL, GL_TEMPLATE => GL_TEMPLATE }.each do |rel, label|
+      _out, err, code = run_chain_case do |tmp|
+        path = File.join(tmp, rel)
+        File.write(path, File.read(path).gsub("validate-beta.sh", "validate-beta.sh.disabled"))
+      end
+      assert_equal 1, code, "#{rel}: .sh.disabled must not count"
+      assert_includes err, "✗ #{label}: does not run validate-beta.sh"
+    end
+  end
+
+  def test_comment_ending_in_a_backslash_does_not_swallow_the_next_line
+    out, err, code = run_chain_case do |tmp|
+      edit_fixture(tmp, GL_TEMPLATE, "- bash .harness/platform/validators/validate-beta.sh .\n",
+                   "# see below \\\n  - bash .harness/platform/validators/validate-beta.sh .\n")
+    end
+    assert_equal 0, code, "stderr: #{err}\nstdout: #{out}"
+  end
+
+  def test_invalid_utf8_in_a_chain_file_does_not_abort_the_extraction
+    # Not a comment line, so the byte reaches sed. BSD sed rejects it in a
+    # UTF-8 locale unless the extraction forces the C locale.
+    Dir.mktmpdir do |tmp|
+      write_chain_fixture(tmp)
+      [CI_WORKFLOW, "AGENTS.md", GH_TEMPLATE, GL_TEMPLATE].each do |rel|
+        # First line: sed stops at the byte, so everything after it would be lost.
+        path = File.join(tmp, rel)
+        File.binwrite(path, "stray \xFF byte\n".b + File.binread(path))
+      end
+      _out, err, status = Open3.capture3({ "LC_ALL" => "en_US.UTF-8" }, "bash",
+                                         File.join(SCRIPT_DIR, "validate-list-completeness.sh"), tmp)
+      assert_equal 0, status.exitstatus, "stderr: #{err}"
+    end
+  end
+
+  def test_a_command_quoted_later_in_a_line_is_not_an_invocation
+    _out, err, code = run_chain_case do |tmp|
+      File.write(File.join(tmp, CI_WORKFLOW),
+                 "      echo \"rerun: bash platform/validators/validate-quoted.sh .\"\n", mode: "a")
+      File.write(File.join(tmp, GL_TEMPLATE),
+                 "  - name: bash .harness/platform/validators/validate-quoted.sh\n", mode: "a")
+    end
+    assert_equal 0, code, "stderr: #{err}"
+  end
+
+  def test_longer_file_name_on_one_side_adds_no_name
+    out, err, code = run_chain_case do |tmp|
+      edit_fixture(tmp, "AGENTS.md", "```bash\n", "```bash\nbash platform/validators/validate-old.sh.disabled .\n")
+      File.write(File.join(tmp, GL_TEMPLATE),
+                 "  - bash .harness/platform/validators/validate-old.sh.disabled\n", mode: "a")
+    end
+    assert_equal 0, code, "stderr: #{err}\nstdout: #{out}"
+  end
+
+  def test_run_with_no_argument_is_a_repository_run
+    _out, err, code = run_chain_case do |tmp|
+      edit_fixture(tmp, CI_WORKFLOW, "validate-alpha.sh harness.manifest.yaml", "validate-alpha.sh")
+    end
+    assert_equal 0, code, "stderr: #{err}"
+  end
+
+  # [edit to AGENTS.md, expected message]: every way the block can be lost.
+  def test_lost_build_block_fails_in_the_harness_repository_only
+    no_heading = 'AGENTS.md: expected a "## Build and Test" heading'
+    no_fence = "AGENTS.md: expected a ``` fenced block under"
+    cases = [
+      ["## Build and Test\n", "## Build and test\n", no_heading],
+      ["## Build and Test\n", "## Build & Test\n", no_heading],
+      ["## Build and Test\n", "### Build and Test\n", no_heading],
+      ["## Build and Test\n", "## Build and Test (CI)\n", no_heading],
+      ["```bash\n", "~~~bash\n", "block runs no validator"],
+      ["```bash\n", "  ```bash\n", "block runs no validator"],
+      ["## Build and Test\n", "## Build and Test\n\n## Other\n", no_fence],
+      ["## Build and Test\n", "## Build and Test\n\n```bash\nnpm test\n```\n", "block runs no validator"]
+    ]
+    cases.each do |from, to, message|
+      _out, err, code = run_chain_case { |tmp| edit_fixture(tmp, "AGENTS.md", from, to) }
+      assert_equal 1, code, "#{to.inspect} must fail here"
+      assert_includes err, message
+
+      _out, err, code = run_chain_case(project_id: "a-consumer") { |tmp| edit_fixture(tmp, "AGENTS.md", from, to) }
+      assert_equal 0, code, "#{to.inspect} is a consumer's own business. stderr: #{err}"
+    end
+  end
+
+  def test_harness_project_id_is_recognized_quoted_or_with_a_trailing_comment
+    rename = ["## Build and Test\n", "## Build and test\n"]
+    ['"development-harness-framework"', "'development-harness-framework'",
+     "development-harness-framework # the harness itself"].each do |id|
+      _out, err, code = run_chain_case(project_id: id) { |tmp| edit_fixture(tmp, "AGENTS.md", *rename) }
+      assert_equal 1, code, "id written as #{id} must still be this repository. stderr: #{err}"
+      assert_includes err, 'expected a "## Build and Test" heading'
+    end
+    %w[development-harness-framework-x x-development-harness-framework].each do |id|
+      _out, err, code = run_chain_case(project_id: id) { |tmp| edit_fixture(tmp, "AGENTS.md", *rename) }
+      assert_equal 0, code, "#{id} is another project. stderr: #{err}"
+    end
+  end
+
+  def test_section_without_a_fence_does_not_borrow_the_next_one
+    _out, err, code = run_chain_case do |tmp|
+      edit_fixture(tmp, "AGENTS.md", "## Build and Test\n", "## Build and Test\n\nSee below.\n\n## Commands\n")
+    end
+    assert_equal 1, code
+    assert_includes err, "AGENTS.md: expected a ``` fenced block"
+  end
+
+  def test_only_the_first_fence_of_the_section_is_read
+    out, err, code = run_chain_case do |tmp|
+      edit_fixture(tmp, "AGENTS.md", "## Working Conventions\n",
+                   "```bash\nbash platform/validators/validate-extra.sh .\n```\n\n## Working Conventions\n")
+    end
+    assert_equal 0, code, "a second fence is not part of the chain. stderr: #{err}"
+    assert_match(/✓/, out)
+  end
+
+  def test_run_chain_file_absent_fails_in_the_harness_repository
+    [CI_WORKFLOW, "AGENTS.md", GH_TEMPLATE, GL_TEMPLATE].each do |gone|
+      _out, err, code = run_chain_case { |tmp| FileUtils.rm(File.join(tmp, gone)) }
+      assert_equal 1, code, "#{gone} removed"
+      assert_includes err, "✗ #{gone}: expected to exist for run-chain parity"
+    end
+  end
+
+  def test_run_chain_files_absent_is_noop_for_a_consumer
+    [CI_WORKFLOW, "AGENTS.md", GH_TEMPLATE, GL_TEMPLATE].each do |gone|
+      _out, err, code = run_chain_case(project_id: "a-consumer") do |tmp|
+        FileUtils.rm(File.join(tmp, gone))
+        # A difference only the CI/AGENTS pair could report.
+        edit_fixture(tmp, "AGENTS.md", "validate-alpha.sh", "validate-zeta.sh") unless gone == "AGENTS.md"
+      end
+      assert_equal 0, code, "without #{gone}. stderr: #{err}"
+    end
+  end
+
+  def test_consumer_with_platform_at_root_and_its_own_build_block_passes
+    _out, err, code = run_chain_case(project_id: "a-consumer") do |tmp|
+      edit_fixture(tmp, "AGENTS.md", "bash platform/validators/validate-beta.sh .\n", "")
+      File.write(File.join(tmp, CI_WORKFLOW), "name: Harness Validators\n")
+    end
+    assert_equal 0, code, err
+  end
+
+  def test_run_chain_check_reads_the_repository_s_own_files
+    # A renamed heading, a reshaped run line, or a changed project id would
+    # switch check 16 off, so break a copy of each real file.
+    harness_root = File.expand_path("..", PLATFORM_DIR)
+    files = ["harness.manifest.yaml", "AGENTS.md", CI_WORKFLOW, GH_TEMPLATE, GL_TEMPLATE]
+    files.drop(1).each do |broken|
+      Dir.mktmpdir do |tmp|
+        files.each do |rel|
+          FileUtils.mkdir_p(File.dirname(File.join(tmp, rel)))
+          FileUtils.cp(File.join(harness_root, rel), File.join(tmp, rel))
+        end
+        path = File.join(tmp, broken)
+        # sast-coverage is run exactly once in each of the four files.
+        File.write(path, File.readlines(path).reject { |l| l.match?(/bash \S*validate-sast-coverage\.sh/) }.join)
+        _out, err, code = run_validator("validate-list-completeness.sh", tmp)
+        assert_equal 1, code, "removing a run line from #{broken} must fail"
+        assert_match(/does not run validate-sast-coverage\.sh/, err)
+      end
+    end
+  end
+
   # OPP-0063 F1: a consumer that publishes its docs from docs/ keeps its table
   # of contents at docs/SUMMARY.md, with links relative to docs/.
   DOCS_ROOTED_NAV = "* [ADR-0001: Test](adr/ADR-0001-test.md)\n* [PRD-0001: Test](requirements/PRD-0001-test.md)\n* [OPP-0001: Test](opportunities/OPP-0001-test.md)\n".freeze

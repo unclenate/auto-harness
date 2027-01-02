@@ -35,19 +35,14 @@ why a rule was not triggered. -->
 
 ## Validator run
 
-<!-- Paste output or summary. If any validator was intentionally skipped or
+<!-- Run the full chain listed in AGENTS.md under "Build and Test", then paste
+the output or a summary below. If any validator was intentionally skipped or
 disabled, name it and say why. -->
 
-```bash
-bash platform/validators/validate-manifest.sh harness.manifest.yaml
-bash platform/validators/validate-module-graph.sh harness.manifest.yaml
-bash platform/validators/validate-required-artifacts.sh harness.manifest.yaml .
-bash platform/validators/validate-placeholders.sh .
-bash platform/validators/validate-agent-pack.sh harness.manifest.yaml .
-bash platform/validators/validate-companions.sh harness.manifest.yaml . main
+```text
 ```
 
-- [ ] All validators exit 0 locally
+- [ ] Every validator in the `AGENTS.md` "Build and Test" block exits 0 locally
 - [ ] Ruby unit tests pass (`ruby -I platform/validators/lib platform/validators/test/test_harness_registry.rb`)
 - [ ] Ruby integration tests pass (`ruby -I platform/validators/lib platform/validators/test/test_validators_integration.rb`)
 

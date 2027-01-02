@@ -2129,6 +2129,20 @@ class TestValidateListCompleteness < Minitest::Test
     end
   end
 
+  def test_harness_project_id_is_recognized_quoted_or_with_a_trailing_comment
+    rename = ["## Build and Test\n", "## Build and test\n"]
+    ['"development-harness-framework"', "'development-harness-framework'",
+     "development-harness-framework # the harness itself"].each do |id|
+      _out, err, code = run_chain_case(project_id: id) { |tmp| edit_fixture(tmp, "AGENTS.md", *rename) }
+      assert_equal 1, code, "id written as #{id} must still be this repository. stderr: #{err}"
+      assert_includes err, 'expected a "## Build and Test" heading'
+    end
+    %w[development-harness-framework-x x-development-harness-framework].each do |id|
+      _out, err, code = run_chain_case(project_id: id) { |tmp| edit_fixture(tmp, "AGENTS.md", *rename) }
+      assert_equal 0, code, "#{id} is another project. stderr: #{err}"
+    end
+  end
+
   def test_section_without_a_fence_does_not_borrow_the_next_one
     _out, err, code = run_chain_case do |tmp|
       edit_fixture(tmp, "AGENTS.md", "## Build and Test\n", "## Build and Test\n\nSee below.\n\n## Commands\n")

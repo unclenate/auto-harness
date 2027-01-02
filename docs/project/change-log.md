@@ -16,21 +16,30 @@ It is not a git commit log — it captures *decisions and their rationale*, not 
 `validate-list-completeness.sh` gains a sixteenth check. In this repository it compares the validators listed
 in `AGENTS.md` "Build and Test" with the validators `.github/workflows/harness.yml` runs against the
 repository: the two sets must be equal. It also compares the two consumer CI templates with each other: each
-validator must be run the same number of times in both. Deleting one line from any of the four files now
+validator must be run the same number of times in both. Deleting a line that runs a validator against the repository, or any validator line in a template, now
 fails and names the validator. In a consumer project the first comparison does not run.
 
 Two things an adversarial review found in the first version, both fixed before this change was opened:
 
-- It compared sets of names. The workflow runs eight validators twice, once on the repository and once in a
-  loop over the sample projects, so deleting the main step for any of those eight went unseen. The check now
+- It compared sets of names. The workflow runs nine validators twice, once on the repository and once in a
+  loop (eight over the sample projects, one over the shipped compositions), so deleting the main step for any
+  of those nine went unseen. The check now
   counts only runs against the repository, and compares the templates by count.
 - A missing or renamed "Build and Test" heading was treated as nothing to check. In this repository, a
   missing file, heading, fenced block, or a block that runs no validator is now a failure. The repository is
   recognised by its project id in `harness.manifest.yaml`.
 
-Limits, stated in the script: a step disabled with `if: false`, or followed by `|| true`, still counts as a
-run; a validator removed from both templates at once passes, because nothing else is compared with them; the
-`harness-governance` skill's run chain is not checked.
+Limits, stated in the script. The check reads command lines; it does not know whether CI executes them or
+honours their exit status. So a step under `if: false` or `continue-on-error: true`, a line followed by
+`|| true`, or a validator called with `--help` still counts as a run. A line in the sample loop is not
+compared with anything. A validator whose repository run takes some other first argument is outside the
+first comparison. A validator removed from both templates at once passes, because nothing else is compared
+with them. The `harness-governance` skill's run chain is not checked.
+
+A second independent review of the fixed version, run after this change was opened, found that the check
+could still be switched off by a legitimate edit: writing the project id in quotes or with a trailing
+comment. Both forms are now recognised, and a manifest that cannot be read is a failure. The same review
+corrected three statements in this entry and in the observation.
 
 Corrected by hand, because they are deliberately partial lists:
 

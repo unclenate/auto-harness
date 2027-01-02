@@ -646,9 +646,17 @@ fi
 # LIMITS. Not counted: comments, prose, a `[ -f ... ]` file test, a script run
 # after `&&`, behind a VAR=value prefix or without `bash`, and (pair a) a
 # repository run written with any other first argument, such as "$MANIFEST".
-# Each of these shows up as a difference unless both sides are written the same
-# way. Counted although it may never run or cannot fail the job: a step under
-# `if: false`, a line ending `|| true`, a line inside a heredoc body.
+# An uncounted line shows up as a difference only when the other side counts
+# the same validator. If one side uses an uncounted form and the other omits
+# the validator, nothing is reported. So a validator whose repository run takes
+# another first argument is outside pair (a) altogether.
+#
+# The check reads command lines. It does not know whether CI executes them or
+# honors their exit status. A counted line may never run or be unable to fail
+# the job: a step or job under `if: false`, `continue-on-error: true`, a line
+# ending `|| true`, a `--help` flag, an earlier `exit 0`, a line inside a
+# heredoc body, a workflow whose trigger never fires. A second "Build and Test"
+# heading placed earlier in AGENTS.md is the one that is read.
 #
 # THIS REPOSITORY is recognized by the project id in harness.manifest.yaml (the
 # same id install.sh uses). It does not depend on any file being compared, and
@@ -715,10 +723,18 @@ assert_same_runs() {
   done < <(printf '%s\n%s\n' "$runs_a" "$runs_b" | LC_ALL=C sort -u)
 }
 
+# The id may be quoted and may carry a trailing comment: both are the same YAML
+# value, and a signal that one of them switched off would be the silent
+# disabling this check exists to catch. A manifest that exists but cannot be
+# read is a failure, not "some other project".
 harness_repo=0
-if [[ -f harness.manifest.yaml ]] \
-   && LC_ALL=C grep -Eq '^[[:space:]]+id:[[:space:]]*development-harness-framework[[:space:]]*$' harness.manifest.yaml; then
-  harness_repo=1
+if [[ -f harness.manifest.yaml ]]; then
+  if [[ ! -r harness.manifest.yaml ]]; then
+    echo "✗ harness.manifest.yaml: cannot be read, so run-chain parity cannot tell whose repository this is" >&2
+    violations=$((violations + 1))
+  elif LC_ALL=C grep -Eq "^[[:space:]]+id:[[:space:]]*[\"']?development-harness-framework[\"']?[[:space:]]*(#.*)?\$" harness.manifest.yaml; then
+    harness_repo=1
+  fi
 fi
 
 # (a) This repository's CI ⇄ AGENTS.md. A consumer's AGENTS.md and workflow are
